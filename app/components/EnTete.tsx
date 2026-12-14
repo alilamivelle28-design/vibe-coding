@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 // Deuxième ligne : le reste du menu.
 const liens = [
   { href: "/annonces", texte: "Annonces" },
+  { href: "/campus", texte: "Campus" },
   { href: "/profil", texte: "Mon profil" },
 ] as const;
 

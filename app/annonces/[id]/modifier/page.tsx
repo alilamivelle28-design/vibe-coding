@@ -26,11 +26,11 @@ async function FormulaireRempli({ params }: { params: Promise<{ id: string }> })
   // Seulement mes annonces : la base refuserait de toute façon la modification de celle d'un autre.
   const { data } = await supabase
     .from("annonces")
-    .select("type, categorie, titre, description, remunere")
+    .select("type, categorie, titre, description, remunere, campus")
     .eq("id", id)
     .eq("auteur", moi)
     .maybeSingle();
   if (!data) notFound();
 
-  return <FormulaireAnnonce id={id} initiale={data} />;
+  return <FormulaireAnnonce id={id} initiale={{ ...data, campus: data.campus ?? "" }} />;
 }

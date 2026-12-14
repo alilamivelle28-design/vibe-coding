@@ -1,4 +1,4 @@
-import { CATEGORIES, TYPES_ANNONCE, type TypeAnnonce } from "@/lib/annonces";
+import { CAMPUS, CATEGORIES, TYPES_ANNONCE, type Campus, type TypeAnnonce } from "@/lib/annonces";
 
 export type Annonce = {
   id: string;
@@ -8,11 +8,12 @@ export type Annonce = {
   titre: string;
   description: string;
   remunere: boolean;
+  campus: Campus | null;
   cree_le: string;
   profils_publics: { prenom: string; competences?: { libelle: string }[] } | null;
 };
 
-export const COLONNES_ANNONCE = "id, auteur, type, categorie, titre, description, remunere, cree_le, profils_publics(prenom, competences(libelle))";
+export const COLONNES_ANNONCE = "id, auteur, type, categorie, titre, description, remunere, campus, cree_le, profils_publics(prenom, competences(libelle))";
 
 // Sur la carte, on montre quelques compétences de l'auteur (publiques, comme le prénom).
 const COMPETENCES_SUR_CARTE = 4;
@@ -30,6 +31,7 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
           {TYPES_ANNONCE[annonce.type]}
         </span>
         <span className="rounded-full border border-noir px-2.5 py-1">{CATEGORIES[annonce.categorie]}</span>
+        {annonce.campus && <span className="rounded-full bg-white px-2.5 py-1">📍 {CAMPUS[annonce.campus]}</span>}
         {annonce.remunere && <span className="rounded-full bg-ciel px-2.5 py-1">Rémunéré</span>}
       </div>
       <h2 className="mt-4 font-titres text-2xl uppercase leading-tight">{annonce.titre}</h2>
@@ -79,6 +81,13 @@ export function LigneAnnonce({ annonce, children }: { annonce: Annonce; children
               {TYPES_ANNONCE[annonce.type]}
             </span>
             <span className="rounded-full border border-noir px-2.5 py-0.5">{CATEGORIES[annonce.categorie]}</span>
+            {annonce.campus && (
+              <span className="rounded-full bg-gris px-2.5 py-0.5">
+                <span aria-hidden>📍 </span>
+                <span className="sr-only">Campus de </span>
+                {CAMPUS[annonce.campus]}
+              </span>
+            )}
             {annonce.remunere && <span className="rounded-full bg-ciel px-2.5 py-0.5">Rémunéré</span>}
           </div>
           <h2 className="mt-2 break-words font-titres text-xl uppercase leading-tight sm:text-2xl">{annonce.titre}</h2>
