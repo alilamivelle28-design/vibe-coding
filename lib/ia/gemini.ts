@@ -3,9 +3,10 @@ import "server-only";
 // la clé est lue dans les variables d'environnement de Vercel et n'est jamais envoyée au navigateur.
 import { PROMPT_CV } from "./prompts";
 
-// « gemini-flash-latest » suit automatiquement le dernier modèle Flash de Google (disponible en version gratuite).
+// « gemini-3.5-flash-lite » : modèle stable, rapide, qui lit les PDF et réfléchit au minimum par défaut.
+// (« gemini-flash-latest » ne répondait pas en 45 secondes, même pour un CV d'une page.)
 // On peut en choisir un autre sans toucher au code avec la variable Vercel GEMINI_MODELE (ce n'est pas un secret).
-const MODELE = process.env.GEMINI_MODELE || "gemini-flash-latest";
+const MODELE = process.env.GEMINI_MODELE || "gemini-3.5-flash-lite";
 // Lire un PDF peut prendre du temps : on laisse 45 secondes à l'IA (la fonction Vercel a droit à 60 secondes).
 const DELAI_MAX_MS = 45_000;
 
@@ -37,9 +38,6 @@ export async function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<Resulta
         ],
         generationConfig: {
           temperature: 0.2,
-          // Les modèles Flash récents « réfléchissent » avant de répondre, ce qui les ralentit beaucoup.
-          // Repérer des compétences dans un CV est simple : une réflexion courte suffit et répond bien plus vite.
-          thinkingConfig: { thinkingLevel: "low" },
           responseMimeType: "application/json",
           responseSchema: {
             type: "OBJECT",
