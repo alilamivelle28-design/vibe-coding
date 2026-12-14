@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Logo from "./Logo";
 import { createClient } from "@/lib/supabase/server";
 
 const liens = [
@@ -11,8 +12,8 @@ const liens = [
 export default function EnTete() {
   return (
     <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
-      <Link href="/annonces" className="font-titres text-2xl uppercase tracking-wide">
-        Entraide<span className="text-rouge">.</span>
+      <Link href="/annonces">
+        <Logo />
       </Link>
       <nav className="flex items-center gap-4 text-sm font-semibold uppercase tracking-wide sm:gap-5">
         {liens.map((lien) => (

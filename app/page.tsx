@@ -1,3 +1,4 @@
+import Logo from "./components/Logo";
 import FormulaireConnexion from "./components/FormulaireConnexion";
 import Telephones from "./components/Telephones";
 
@@ -24,8 +25,8 @@ export default function Home() {
   return (
     <>
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-        <a href="#" className="font-titres text-2xl uppercase tracking-wide">
-          Entraide<span className="text-rouge">.</span>
+        <a href="#">
+          <Logo />
         </a>
         <nav className="flex items-center gap-5 text-sm font-semibold uppercase tracking-wide">
           <a href="#solutions" className="hidden hover:text-rouge sm:inline">Deux solutions</a>
