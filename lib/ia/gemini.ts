@@ -2,7 +2,7 @@ import "server-only";
 // Appel à l'IA Gemini (Google). Ce fichier ne s'exécute que sur le serveur :
 // la clé est lue dans les variables d'environnement de Vercel et n'est jamais envoyée au navigateur.
 import { CATEGORIES } from "../annonces.ts";
-import { PROMPT_ANNONCE, PROMPT_CV } from "./prompts.ts";
+import { PROMPT_ANNONCE, PROMPT_CV, PROMPT_DEMANDE } from "./prompts.ts";
 
 // « gemini-3.5-flash-lite » : modèle stable, rapide, qui lit les PDF et réfléchit au minimum par défaut.
 // (« gemini-flash-latest » ne répondait pas en 45 secondes, même pour un CV d'une page.)
@@ -95,5 +95,35 @@ export function proposerAnnonce(phrase: string, type: "propose" | "cherche"): Pr
       required: ["titre", "description", "categorie"],
     },
     0.4,
+  );
+}
+
+// Ce que l'IA voit d'une annonce pour aider à écrire une demande de contact : son contenu public, jamais de coordonnées.
+export type AnnoncePourDemande = { type: string; categorie: string; titre: string; description: string; prenom: string };
+
+// Les balises < et > du texte de l'étudiant sont neutralisées : il ne peut pas fermer <annonce> ou <idee> pour glisser des ordres.
+const neutraliser = (texte: string) => texte.replaceAll("<", "‹").replaceAll(">", "›");
+
+// Envoie l'annonce (déjà vidée de toute coordonnée) et, si l'étudiant en a écrit une, son idée brute : rien d'autre,
+// ni le nom ni le profil de celui qui demande. La réponse est ensuite contrôlée par lireReponseDemande.
+export function proposerDemande(annonce: AnnoncePourDemande, idee: string): Promise<ResultatIA> {
+  const blocAnnonce = [
+    `Type : ${annonce.type}`,
+    `Catégorie : ${annonce.categorie}`,
+    `Titre : ${annonce.titre}`,
+    `Description : ${annonce.description}`,
+    `Prénom de l'auteur : ${annonce.prenom}`,
+  ].join("\n");
+  const blocIdee = idee ? `\n<idee>\n${neutraliser(idee)}\n</idee>` : "\n(L'étudiant n'a pas écrit d'idée : pars de l'annonce.)";
+  return demanderJSON(
+    "demande",
+    PROMPT_DEMANDE,
+    [{ text: `<annonce>\n${neutraliser(blocAnnonce)}\n</annonce>${blocIdee}\nRéponds avec le JSON demandé.` }],
+    {
+      type: "OBJECT",
+      properties: { message: { type: "STRING" } },
+      required: ["message"],
+    },
+    0.5,
   );
 }
