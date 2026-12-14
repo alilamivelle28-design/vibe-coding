@@ -1,32 +1,52 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
+import MenuCompte from "./MenuCompte";
 import { createClient } from "@/lib/supabase/server";
 
+// Deuxième ligne : le reste du menu.
 const liens = [
   { href: "/annonces", texte: "Annonces" },
-  { href: "/annonces/nouvelle", texte: "Publier" },
+  { href: "/profil", texte: "Mon profil" },
 ] as const;
 
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge";
+
 // En-tête des pages réservées aux étudiants connectés.
+// Ligne 1 : logo à gauche, « + Publier » et le menu du compte à droite.
+// Ligne 2 : le reste du menu, qui défile de côté sur un petit écran.
 export default function EnTete() {
   return (
-    <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
-      <Link href="/annonces">
-        <Logo />
-      </Link>
-      <nav className="flex items-center gap-4 text-sm font-semibold uppercase tracking-wide sm:gap-5">
-        {liens.map((lien) => (
-          <Link key={lien.href} href={lien.href} className="hover:text-rouge">
-            {lien.texte}
-          </Link>
-        ))}
-        <Link href="/profil" className="flex items-center gap-1.5 hover:text-rouge">
-          Mon profil
-          <Suspense fallback={null}>
-            <PastilleDemandes />
-          </Suspense>
+    <header className="mx-auto w-full max-w-6xl px-5 pt-5 pb-3">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/annonces" aria-label="Entraide, retour aux annonces" className={focus}>
+          <Logo />
         </Link>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <Link
+            href="/annonces/nouvelle"
+            aria-label="Publier une annonce"
+            className={`inline-flex items-center gap-1 whitespace-nowrap bg-violet px-3 py-2 font-titres text-base uppercase tracking-wide text-noir hover:bg-violet-fonce sm:px-4 sm:text-lg ${focus}`}
+          >
+            <span aria-hidden>+</span> Publier
+          </Link>
+          <MenuCompte>
+            <Suspense fallback={null}>
+              <PastilleDemandes />
+            </Suspense>
+          </MenuCompte>
+        </div>
+      </div>
+      <nav aria-label="Menu principal" className="-mx-5 mt-3 overflow-x-auto px-5">
+        <ul className="flex gap-5 whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
+          {liens.map((lien) => (
+            <li key={lien.href}>
+              <Link href={lien.href} className={`inline-block py-1 hover:text-rouge ${focus}`}>
+                {lien.texte}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </header>
   );
@@ -42,11 +62,9 @@ async function PastilleDemandes() {
   if (!count) return null;
 
   return (
-    <span
-      aria-label={`${count} demande${count > 1 ? "s" : ""} en attente`}
-      className="grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white"
-    >
+    <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
       {count}
+      <span className="sr-only">, demande{count > 1 ? "s" : ""} en attente</span>
     </span>
   );
 }

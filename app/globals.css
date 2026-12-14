@@ -8,6 +8,10 @@
   --rouge: #e3001b;
   --ciel: #6ea6c8;
   --gris: #efefec;
+  /* Violets choisis par Lauriane (relevés sur sa capture de référence). */
+  --violet: #c3a9e3;
+  --violet-fonce: #9465cd;
+  --lavande: #f2ecf9;
 }
 
 @theme inline {
@@ -16,6 +20,9 @@
   --color-rouge: var(--rouge);
   --color-ciel: var(--ciel);
   --color-gris: var(--gris);
+  --color-violet: var(--violet);
+  --color-violet-fonce: var(--violet-fonce);
+  --color-lavande: var(--lavande);
   --font-titres: var(--police-titres);
   --font-manuscrit: var(--police-manuscrit);
   --font-sans: var(--police-texte);
