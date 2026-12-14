@@ -1,6 +1,7 @@
 // L'assistant de rédaction d'annonce : contrôle de la phrase brute envoyée à l'IA et de la proposition qu'elle renvoie.
 // Rien n'est publié ici : la proposition remplit le formulaire, l'étudiant la relit et la modifie avant de publier.
 import { CATEGORIES, DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX, TITRE_MIN } from "./annonces.ts";
+import { MESSAGE_MAX, MESSAGE_MIN } from "./demandes.ts";
 
 export const PHRASE_MAX = 300;
 
@@ -63,4 +64,34 @@ export function lireReponseRedaction(reponse: string): PropositionAnnonce | null
     typeof categorie === "string" && Object.hasOwn(CATEGORIES, categorie.trim()) ? categorie.trim() : "autre";
 
   return { titre: propreTitre, description: propreDescription, categorie: propreCategorie };
+}
+
+// --- L'assistant de rédaction de la demande de contact ---
+// Rien n'est envoyé ici : la proposition remplit la case du message, l'étudiant la relit et la modifie avant d'envoyer.
+
+// L'idée brute est facultative : sans elle, l'IA part de l'annonce seule.
+export const IDEE_MAX = 300;
+
+// Vérifie l'idée brute avant de l'envoyer à l'IA. Renvoie un message d'erreur ou null.
+export function verifierIdee(idee: unknown): string | null {
+  if (idee === undefined || idee === null) return null;
+  if (typeof idee !== "string") return "Ton idée doit être un texte.";
+  if (idee.length > IDEE_MAX) return `Résume ton idée en ${IDEE_MAX} caractères au plus, ou vide la case.`;
+  return null;
+}
+
+// Lit la réponse brute de l'IA. Renvoie un message prêt à relire, ou null s'il est inutilisable.
+export function lireReponseDemande(reponse: string): string | null {
+  const texte = reponse.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  let donnees: unknown;
+  try {
+    donnees = JSON.parse(texte);
+  } catch {
+    return null;
+  }
+  if (typeof donnees !== "object" || donnees === null || Array.isArray(donnees)) return null;
+  const { message } = donnees as Record<string, unknown>;
+  if (typeof message !== "string") return null;
+  const propre = couper(nettoyerTexte(masquerCoordonnees(message)), MESSAGE_MAX);
+  return propre.length >= MESSAGE_MIN ? propre : null;
 }
