@@ -10,6 +10,7 @@ import {
   validateAnnonce,
   type BrouillonAnnonce,
 } from "@/lib/annonces";
+import { PHRASE_MAX, type PropositionAnnonce } from "@/lib/redaction";
 import { createClient } from "@/lib/supabase/client";
 
 const champ =
@@ -31,11 +32,53 @@ export default function FormulaireAnnonce({
   const [annonce, setAnnonce] = useState<BrouillonAnnonce>(initiale);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  // L'assistant de rédaction : une phrase brute → une proposition qui remplit les champs, à relire avant de publier.
+  const [phrase, setPhrase] = useState("");
+  const [redaction, setRedaction] = useState(false);
+  const [infoIA, setInfoIA] = useState<string | null>(null);
+  const [erreurIA, setErreurIA] = useState<string | null>(null);
   const router = useRouter();
 
   function changer<K extends keyof BrouillonAnnonce>(cle: K, valeur: BrouillonAnnonce[K]) {
     setAnnonce((actuelle) => ({ ...actuelle, [cle]: valeur }));
     setErreur(null);
+  }
+
+  // N'empêche jamais d'écrire à la main : les champs restent modifiables pendant que l'IA rédige.
+  async function proposer() {
+    setInfoIA(null);
+    setErreurIA(null);
+    if (!phrase.trim()) {
+      setErreurIA("Écris d'abord quelques mots sur ce que tu proposes ou cherches (ex. : « je fais des photos »).");
+      return;
+    }
+    setRedaction(true);
+    let message: string | null = null;
+    try {
+      const reponse = await fetch("/api/annonce-ia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phrase, type: annonce.type }),
+        signal: AbortSignal.timeout(50_000),
+      });
+      const resultat = (await reponse.json()) as Partial<PropositionAnnonce> & { erreur?: string };
+      if (reponse.ok && resultat.titre && resultat.description && resultat.categorie) {
+        setAnnonce((actuelle) => ({
+          ...actuelle,
+          titre: resultat.titre!,
+          description: resultat.description!,
+          categorie: resultat.categorie!,
+        }));
+        setErreur(null);
+        setInfoIA("C'est une proposition : relis et modifie le titre, la description et la catégorie avant de publier.");
+      } else {
+        message = resultat.erreur ?? "L'IA n'a pas pu rédiger ton annonce. Tu peux l'écrire à la main.";
+      }
+    } catch {
+      message = "L'IA ne répond pas pour le moment. Tu peux écrire ton annonce à la main.";
+    }
+    setErreurIA(message);
+    setRedaction(false);
   }
 
   async function envoyer(evenement: React.FormEvent<HTMLFormElement>) {
@@ -100,6 +143,52 @@ export default function FormulaireAnnonce({
           ))}
         </div>
       </fieldset>
+
+      {!id && (
+        <div className="mt-5 border-l-8 border-rouge bg-gris/40 p-4">
+          <label htmlFor="phrase" className="block font-titres text-base uppercase tracking-wide">
+            Pas d&apos;inspiration ? L&apos;IA rédige pour toi
+          </label>
+          <p className="text-sm text-noir/70">
+            Écris une phrase toute simple, l&apos;IA propose un titre, une description et une catégorie. Tu relis et tu
+            modifies avant de publier. N&apos;y mets pas tes coordonnées.
+          </p>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input
+              id="phrase"
+              value={phrase}
+              maxLength={PHRASE_MAX}
+              onChange={(e) => {
+                setPhrase(e.target.value);
+                setErreurIA(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (!redaction) proposer();
+                }
+              }}
+              placeholder="Ex. : je fais des photos"
+              className="min-w-0 flex-1 border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge"
+            />
+            <button
+              type="button"
+              onClick={proposer}
+              disabled={redaction}
+              className="border border-noir bg-white px-4 py-3 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white disabled:opacity-60"
+            >
+              {redaction ? "L'IA rédige…" : "Proposer un texte"}
+            </button>
+          </div>
+          <p role="status" aria-live="polite" className="mt-2 text-sm">
+            {redaction && (
+              <span className="animate-pulse">L&apos;IA rédige… Tu peux continuer à écrire à la main en attendant.</span>
+            )}
+            {!redaction && infoIA && <span className="font-semibold">{infoIA}</span>}
+            {!redaction && erreurIA && <span className="font-semibold text-rouge">{erreurIA}</span>}
+          </p>
+        </div>
+      )}
 
       <label htmlFor="categorie" className={etiquette}>
         Catégorie

@@ -1,7 +1,8 @@
 import "server-only";
 // Appel à l'IA Gemini (Google). Ce fichier ne s'exécute que sur le serveur :
 // la clé est lue dans les variables d'environnement de Vercel et n'est jamais envoyée au navigateur.
-import { PROMPT_CV } from "./prompts";
+import { CATEGORIES } from "../annonces.ts";
+import { PROMPT_ANNONCE, PROMPT_CV } from "./prompts.ts";
 
 // « gemini-3.5-flash-lite » : modèle stable, rapide, qui lit les PDF et réfléchit au minimum par défaut.
 // (« gemini-flash-latest » ne répondait pas en 45 secondes, même pour un CV d'une page.)
@@ -12,9 +13,17 @@ const DELAI_MAX_MS = 45_000;
 
 export type ResultatIA = { ok: true; texte: string } | { ok: false; raison: "sans_cle" | "lente" | "panne" };
 
-// Envoie le CV (PDF) à Gemini et renvoie la réponse brute (texte JSON), sans jamais la faire confiance : elle est
-// ensuite contrôlée par lireReponseIA.
-export async function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<ResultatIA> {
+type Partie = { text: string } | { inlineData: { mimeType: string; data: string } };
+
+// Un appel à Gemini qui demande une réponse JSON. On ne journalise que le modèle, le statut et la durée : jamais le
+// contenu envoyé (CV, phrase) ni la réponse.
+async function demanderJSON(
+  quoi: string,
+  consignes: string,
+  parties: Partie[],
+  schema: object,
+  temperature: number,
+): Promise<ResultatIA> {
   const cle = process.env.GEMINI_API_KEY;
   if (!cle) return { ok: false, raison: "sans_cle" };
 
@@ -25,42 +34,66 @@ export async function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<Resulta
       headers: { "Content-Type": "application/json", "x-goog-api-key": cle },
       signal: AbortSignal.timeout(DELAI_MAX_MS),
       body: JSON.stringify({
-        // Les consignes vont dans systemInstruction ; le CV va à part, comme une simple pièce jointe.
-        systemInstruction: { parts: [{ text: PROMPT_CV }] },
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { inlineData: { mimeType: "application/pdf", data: Buffer.from(pdf).toString("base64") } },
-              { text: "Voici le CV à analyser. Réponds avec le JSON demandé." },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: { competences: { type: "ARRAY", items: { type: "STRING" } } },
-            required: ["competences"],
-          },
-        },
+        // Les consignes vont dans systemInstruction ; le contenu de l'étudiant va à part, comme une simple donnée.
+        systemInstruction: { parts: [{ text: consignes }] },
+        contents: [{ role: "user", parts: parties }],
+        generationConfig: { temperature, responseMimeType: "application/json", responseSchema: schema },
       }),
     });
     if (!reponse.ok) {
-      // Le statut seul suffit à comprendre la panne (clé refusée, modèle inconnu, quota) ; on ne journalise jamais le CV.
-      console.error("Gemini a refusé la demande", reponse.status, MODELE, `${Date.now() - debut} ms`);
+      // Le statut seul suffit à comprendre la panne (clé refusée, modèle inconnu, quota).
+      console.error(`Gemini a refusé la demande (${quoi})`, reponse.status, MODELE, `${Date.now() - debut} ms`);
       return { ok: false, raison: "panne" };
     }
     const donnees = (await reponse.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     const texte = donnees.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    console.info("Gemini a répondu", MODELE, `${Date.now() - debut} ms`);
+    console.info(`Gemini a répondu (${quoi})`, MODELE, `${Date.now() - debut} ms`);
     return { ok: true, texte };
   } catch (erreur) {
     const lente = erreur instanceof Error && (erreur.name === "TimeoutError" || erreur.name === "AbortError");
-    console.error(lente ? "Gemini trop lent" : "Gemini injoignable", MODELE, `${Date.now() - debut} ms`);
+    console.error(lente ? `Gemini trop lent (${quoi})` : `Gemini injoignable (${quoi})`, MODELE, `${Date.now() - debut} ms`);
     return { ok: false, raison: lente ? "lente" : "panne" };
   }
+}
+
+// Envoie le CV (PDF) à Gemini et renvoie la réponse brute (texte JSON), sans jamais lui faire confiance : elle est
+// ensuite contrôlée par lireReponseIA.
+export function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<ResultatIA> {
+  return demanderJSON(
+    "CV",
+    PROMPT_CV,
+    [
+      { inlineData: { mimeType: "application/pdf", data: Buffer.from(pdf).toString("base64") } },
+      { text: "Voici le CV à analyser. Réponds avec le JSON demandé." },
+    ],
+    {
+      type: "OBJECT",
+      properties: { competences: { type: "ARRAY", items: { type: "STRING" } } },
+      required: ["competences"],
+    },
+    0.2,
+  );
+}
+
+// Envoie la phrase brute (déjà vidée de toute coordonnée) et le type d'annonce, rien d'autre : ni nom, ni profil.
+// La réponse est ensuite contrôlée par lireReponseRedaction.
+export function proposerAnnonce(phrase: string, type: "propose" | "cherche"): Promise<ResultatIA> {
+  const sens = type === "cherche" ? "L'étudiant CHERCHE quelque chose." : "L'étudiant PROPOSE quelque chose.";
+  return demanderJSON(
+    "annonce",
+    PROMPT_ANNONCE,
+    [{ text: `${sens}\n<phrase>\n${phrase.replaceAll("<", "‹").replaceAll(">", "›")}\n</phrase>\nRéponds avec le JSON demandé.` }],
+    {
+      type: "OBJECT",
+      properties: {
+        titre: { type: "STRING" },
+        description: { type: "STRING" },
+        categorie: { type: "STRING", enum: Object.keys(CATEGORIES) },
+      },
+      required: ["titre", "description", "categorie"],
+    },
+    0.4,
+  );
 }
