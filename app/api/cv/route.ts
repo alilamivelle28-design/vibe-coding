@@ -4,7 +4,7 @@ import { lireReponseIA, verifierFichierCV } from "@/lib/competences";
 import { extraireCompetencesDuCV } from "@/lib/ia/gemini";
 import { createClient } from "@/lib/supabase/server";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const MESSAGES_PANNE = {
   sans_cle: "L'assistant IA n'est pas encore branché.",
