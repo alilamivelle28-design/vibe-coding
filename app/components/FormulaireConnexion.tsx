@@ -101,7 +101,7 @@ export default function FormulaireConnexion() {
         setRetour({ type: "erreur", texte: messageErreurAuth(error) });
         return;
       }
-      router.push("/profil");
+      router.push("/annonces");
       return;
     }
 

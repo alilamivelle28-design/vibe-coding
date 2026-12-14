@@ -54,3 +54,54 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
     </article>
   );
 }
+
+// Version « ligne » pour le flux d'annonces : une annonce par ligne, sur toute la largeur.
+// À gauche une vignette (je propose / je cherche), au milieu le texte, à droite (ou dessous sur téléphone) l'action.
+export function LigneAnnonce({ annonce, children }: { annonce: Annonce; children?: React.ReactNode }) {
+  const propose = annonce.type === "propose";
+  const competences = (annonce.profils_publics?.competences ?? []).map((c) => c.libelle);
+
+  return (
+    <article className="flex overflow-hidden rounded-[20px] border border-noir/10 bg-white transition hover:border-noir/40">
+      <div
+        aria-hidden
+        className={`flex w-1.5 shrink-0 items-center justify-center text-center text-white sm:w-40 sm:p-2 ${
+          propose ? "bg-noir" : "bg-rouge"
+        }`}
+      >
+        <p className="hidden -rotate-3 font-manuscrit text-3xl leading-none sm:block">{TYPES_ANNONCE[annonce.type]}</p>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+            {/* Sur téléphone, la vignette devient un liseré : le type passe ici. Lu aussi par les lecteurs d'écran. */}
+            <span className={`rounded-full px-2.5 py-0.5 text-white sm:sr-only ${propose ? "bg-noir" : "bg-rouge"}`}>
+              {TYPES_ANNONCE[annonce.type]}
+            </span>
+            <span className="rounded-full border border-noir px-2.5 py-0.5">{CATEGORIES[annonce.categorie]}</span>
+            {annonce.remunere && <span className="rounded-full bg-ciel px-2.5 py-0.5">Rémunéré</span>}
+          </div>
+          <h2 className="mt-2 break-words font-titres text-xl uppercase leading-tight sm:text-2xl">{annonce.titre}</h2>
+          <p className="mt-1 line-clamp-3 break-words leading-relaxed text-noir/80 sm:line-clamp-2">{annonce.description}</p>
+          <p className="mt-2 text-sm text-noir/60">
+            Par <span className="font-semibold text-noir">{annonce.profils_publics?.prenom ?? "un étudiant"}</span>
+            {" · "}le {dateCourte.format(new Date(annonce.cree_le))}
+          </p>
+          {competences.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label="Ses compétences">
+              {competences.slice(0, COMPETENCES_SUR_CARTE).map((c) => (
+                <li key={c} className="rounded-full bg-gris px-2.5 py-0.5">
+                  {c}
+                </li>
+              ))}
+              {competences.length > COMPETENCES_SUR_CARTE && (
+                <li className="rounded-full bg-gris px-2.5 py-0.5">+{competences.length - COMPETENCES_SUR_CARTE}</li>
+              )}
+            </ul>
+          )}
+        </div>
+        {children && <div className="sm:w-56 sm:shrink-0">{children}</div>}
+      </div>
+    </article>
+  );
+}

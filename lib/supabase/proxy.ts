@@ -23,7 +23,18 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Ne rien mettre entre createServerClient et getClaims (sinon déconnexions aléatoires).
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // Déjà connecté : la page d'accueil (connexion) renvoie directement vers le flux d'annonces.
+  if (request.nextUrl.pathname === "/" && data?.claims?.sub) {
+    const redirection = NextResponse.redirect(new URL("/annonces", request.url));
+    // Garde les cookies de session rafraîchis juste au-dessus.
+    response.cookies.getAll().forEach((cookie) => redirection.cookies.set(cookie));
+    response.headers.forEach((valeur, cle) => {
+      if (cle.toLowerCase() === "cache-control") redirection.headers.set(cle, valeur);
+    });
+    return redirection;
+  }
 
   return response;
 }

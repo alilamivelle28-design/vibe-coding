@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CLE_ECARTEES, decisionSwipe, lireEcartees, type Decision } from "@/lib/swipe";
-import CarteAnnonce, { type Annonce } from "./CarteAnnonce";
+import CarteAnnonce, { LigneAnnonce, type Annonce } from "./CarteAnnonce";
 import FenetreDemande from "./FenetreDemande";
 
 type Mode = "liste" | "swipe";
@@ -135,14 +135,15 @@ export default function VueAnnonces({
         </div>
       )}
 
-      <div className={`mt-8 gap-5 sm:grid-cols-2 lg:grid-cols-3 ${mode === "swipe" ? "hidden md:grid" : "grid"}`}>
+      {/* Le flux : une annonce par ligne, sur toute la largeur. */}
+      <ul className={`mt-8 flex-col gap-4 ${mode === "swipe" ? "hidden md:flex" : "flex"}`}>
         {annonces.map((annonce) => (
-          <CarteAnnonce key={annonce.id} annonce={annonce}>
-            <div className="mt-5">
+          <li key={annonce.id}>
+            <LigneAnnonce annonce={annonce}>
               {annonce.auteur === moi ? (
-                <p className="text-sm font-semibold text-noir/60">C&apos;est ton annonce</p>
+                <p className="text-sm font-semibold text-noir/60 sm:text-center">C&apos;est ton annonce</p>
               ) : dejaDemandee(annonce.id) ? (
-                <p className="text-sm font-semibold">Demande envoyée ✓</p>
+                <p className="text-sm font-semibold sm:text-center">Demande envoyée ✓</p>
               ) : (
                 <button
                   type="button"
@@ -152,10 +153,10 @@ export default function VueAnnonces({
                   Demander le contact
                 </button>
               )}
-            </div>
-          </CarteAnnonce>
+            </LigneAnnonce>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <FenetreDemande annonce={enDemande?.annonce ?? null} fermer={fermerDemande} />
     </>
