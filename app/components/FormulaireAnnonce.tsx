@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  CAMPUS,
   DESCRIPTION_MAX,
   FAMILLES_CATEGORIES,
   TITRE_MAX,
@@ -16,7 +17,14 @@ import { createClient } from "@/lib/supabase/client";
 const champ =
   "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
 const etiquette = "mt-5 block font-titres text-base uppercase tracking-wide";
-const vide: BrouillonAnnonce = { type: "propose", categorie: "", titre: "", description: "", remunere: false };
+const vide: BrouillonAnnonce = {
+  type: "propose",
+  categorie: "",
+  titre: "",
+  description: "",
+  remunere: false,
+  campus: "",
+};
 
 // Sert à publier (sans id) et à modifier (avec l'id de l'annonce).
 // Sans `apresEnvoi`, on part sur « Mes annonces » une fois l'annonce enregistrée.
@@ -29,7 +37,8 @@ export default function FormulaireAnnonce({
   initiale?: BrouillonAnnonce;
   apresEnvoi?: () => void;
 }) {
-  const [annonce, setAnnonce] = useState<BrouillonAnnonce>(initiale);
+  // Le formulaire envoie toujours un campus : vide tant que l'étudiant n'a rien choisi (anciennes annonces comprises).
+  const [annonce, setAnnonce] = useState<BrouillonAnnonce>({ ...initiale, campus: initiale.campus ?? "" });
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   // L'assistant de rédaction : une phrase brute → une proposition qui remplit les champs, à relire avant de publier.
@@ -95,6 +104,7 @@ export default function FormulaireAnnonce({
       titre: annonce.titre.trim(),
       description: annonce.description.trim(),
       remunere: annonce.remunere,
+      campus: annonce.campus,
     };
     const supabase = createClient();
     setEnvoi(true);
@@ -189,6 +199,26 @@ export default function FormulaireAnnonce({
           </p>
         </div>
       )}
+
+      <label htmlFor="campus" className={etiquette}>
+        Campus
+      </label>
+      <select
+        id="campus"
+        value={annonce.campus}
+        onChange={(e) => changer("campus", e.target.value)}
+        aria-describedby="erreur-annonce"
+        className={champ}
+      >
+        <option value="" disabled>
+          Choisis ton campus
+        </option>
+        {Object.entries(CAMPUS).map(([valeur, texte]) => (
+          <option key={valeur} value={valeur}>
+            {texte}
+          </option>
+        ))}
+      </select>
 
       <label htmlFor="categorie" className={etiquette}>
         Catégorie

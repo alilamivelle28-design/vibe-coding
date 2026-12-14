@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CATEGORIES, FAMILLES_CATEGORIES, TITRE_MAX, validateAnnonce } from "./annonces.ts";
+import { CAMPUS, CATEGORIES, FAMILLES_CATEGORIES, TITRE_MAX, validateAnnonce } from "./annonces.ts";
 
 const valide = {
   type: "propose",
@@ -41,4 +41,22 @@ test("les catégories du site sont les mêmes que celles de la base", () => {
   const bloc = sql.match(/categorie in \(([^)]*)\)/)?.[1] ?? "";
   const dansLaBase = [...bloc.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
   assert.deepEqual(dansLaBase, Object.keys(CATEGORIES).sort());
+});
+
+test("demande un campus de la liste quand le formulaire en envoie un", () => {
+  assert.equal(validateAnnonce({ ...valide, campus: "lyon" }), null);
+  assert.match(validateAnnonce({ ...valide, campus: "" }) ?? "", /campus/);
+  assert.match(validateAnnonce({ ...valide, campus: "marseille" }) ?? "", /campus/);
+  assert.match(validateAnnonce({ ...valide, campus: "toString" }) ?? "", /campus/);
+});
+
+test("compte les 7 campus de l'ESP", () => {
+  assert.deepEqual(Object.values(CAMPUS), ["Paris", "Lyon", "Bordeaux", "Toulouse", "Nantes", "Lille", "Strasbourg"]);
+});
+
+test("les campus du site sont les mêmes que ceux de la base", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/006_campus.sql", import.meta.url), "utf8");
+  const bloc = sql.match(/campus in \(([^)]*)\)/)?.[1] ?? "";
+  const dansLaBase = [...bloc.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(dansLaBase, Object.keys(CAMPUS).sort());
 });

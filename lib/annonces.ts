@@ -39,6 +39,25 @@ export const CATEGORIES: Record<string, string> = Object.assign(
   ...FAMILLES_CATEGORIES.map((famille) => famille.categories),
 );
 
+// Les 7 campus de l'ESP (liste officielle : https://espub.org/).
+// Les clés doivent rester identiques à la liste de supabase/migrations/006_campus.sql (vérifié par un test).
+export const CAMPUS = {
+  paris: "Paris",
+  lyon: "Lyon",
+  bordeaux: "Bordeaux",
+  toulouse: "Toulouse",
+  nantes: "Nantes",
+  lille: "Lille",
+  strasbourg: "Strasbourg",
+} as const;
+
+export type Campus = keyof typeof CAMPUS;
+
+// Page officielle de chaque campus sur le site de l'école.
+export function lienCampus(campus: Campus): string {
+  return `https://espub.org/campus/${campus}/`;
+}
+
 export const TITRE_MIN = 3;
 export const TITRE_MAX = 80;
 export const DESCRIPTION_MIN = 10;
@@ -50,6 +69,8 @@ export type BrouillonAnnonce = {
   titre: string;
   description: string;
   remunere: boolean;
+  // Absent : on ne vérifie pas le campus (ex. la proposition de l'IA). Présent : il doit faire partie de la liste.
+  campus?: string;
 };
 
 export function estTypeAnnonce(valeur: unknown): valeur is TypeAnnonce {
@@ -60,9 +81,14 @@ export function estCategorie(valeur: unknown): valeur is string {
   return typeof valeur === "string" && Object.hasOwn(CATEGORIES, valeur);
 }
 
+export function estCampus(valeur: unknown): valeur is Campus {
+  return typeof valeur === "string" && Object.hasOwn(CAMPUS, valeur);
+}
+
 export function validateAnnonce(annonce: BrouillonAnnonce): string | null {
   if (!estTypeAnnonce(annonce.type)) return "Choisis si tu proposes ou si tu cherches.";
   if (!estCategorie(annonce.categorie)) return "Choisis une catégorie.";
+  if (annonce.campus !== undefined && !estCampus(annonce.campus)) return "Choisis ton campus.";
 
   const titre = annonce.titre.trim();
   if (titre.length < TITRE_MIN) return `Le titre doit faire au moins ${TITRE_MIN} caractères.`;
