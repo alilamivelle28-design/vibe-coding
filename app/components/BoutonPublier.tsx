@@ -29,9 +29,10 @@ export default function BoutonPublier() {
       <Link
         href="/annonces/nouvelle"
         onClick={ouvrir}
-        className="inline-flex items-center gap-2 bg-noir px-5 py-3 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
+        className="inline-flex items-center gap-2 whitespace-nowrap bg-noir px-4 py-3 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge sm:px-5"
       >
-        + Publier une annonce
+        {/* Sur téléphone, le texte court laisse la place au menu des filtres sur la même ligne. */}
+        + Publier<span className="hidden sm:inline"> une annonce</span>
       </Link>
 
       <dialog

@@ -7,6 +7,7 @@ import {
   COLONNES_EXPERIENCE,
   COLONNES_PROFIL,
   ligneAlternance,
+  PERSONNAGES,
   type Experience,
   type ProfilPublic,
 } from "@/lib/profil";
@@ -66,11 +67,20 @@ export default function FicheProfil({
 }) {
   const { profil, lienPhoto: photo, competences, experiences, annonces } = donnees;
   const estMoi = profil.id === moi;
+  // La bannière reprend les couleurs du personnage choisi (violet par défaut).
+  const { corps, fond } = PERSONNAGES[profil.personnage ?? "violet"] ?? PERSONNAGES.violet;
 
   return (
     <div className="grid gap-6">
       <section className="overflow-hidden rounded-[28px] bg-white">
-        <div aria-hidden className="h-24 bg-violet sm:h-32" />
+        <div
+          aria-hidden
+          className="h-24 sm:h-32"
+          style={{
+            backgroundColor: fond,
+            backgroundImage: `radial-gradient(circle at 85% 120%, ${corps} 0 30%, transparent 31%), radial-gradient(circle at 12% -30%, var(--jaune) 0 22%, transparent 23%)`,
+          }}
+        />
         <div className="px-6 pb-7 sm:px-8">
           <div className="-mt-12 flex flex-wrap items-end justify-between gap-4 sm:-mt-16">
             <Avatar
@@ -132,7 +142,7 @@ export default function FicheProfil({
       </section>
 
       {(profil.a_propos || estMoi) && (
-        <Bloc titre="À propos">
+        <Bloc titre="À propos" couleur="bg-jaune">
           {profil.a_propos ? (
             <p className="whitespace-pre-line leading-relaxed text-noir/85">{profil.a_propos}</p>
           ) : (
@@ -142,11 +152,11 @@ export default function FicheProfil({
       )}
 
       {(competences.length > 0 || estMoi) && (
-        <Bloc titre="Compétences">
+        <Bloc titre="Compétences" couleur="bg-violet">
           {competences.length ? (
             <ul className="flex flex-wrap gap-2">
               {competences.map((c) => (
-                <li key={c} className="rounded-full bg-ciel px-3 py-1 text-sm font-semibold">
+                <li key={c} className="rounded-full bg-lavande px-3 py-1 text-sm font-semibold">
                   {c}
                 </li>
               ))}
@@ -158,7 +168,7 @@ export default function FicheProfil({
       )}
 
       {(experiences.length > 0 || estMoi) && (
-        <Bloc titre="Expériences">
+        <Bloc titre="Expériences" couleur="bg-caramel">
           {experiences.length ? (
             <ol className="grid gap-5">
               {experiences.map((e) => (
@@ -182,7 +192,7 @@ export default function FicheProfil({
         </Bloc>
       )}
 
-      <Bloc titre={estMoi ? "Mes annonces" : `Les annonces de ${profil.prenom}`}>
+      <Bloc couleur="bg-rouge" titre={estMoi ? "Mes annonces" : `Les annonces de ${profil.prenom}`}>
         {annonces.length ? (
           <AnnoncesDuProfil annonces={annonces} moi={moi} demandees={demandees} />
         ) : (
@@ -202,10 +212,14 @@ export default function FicheProfil({
   );
 }
 
-function Bloc({ titre, children }: { titre: string; children: React.ReactNode }) {
+// Chaque bloc a sa pastille de couleur (palette ESP) devant le titre.
+function Bloc({ titre, couleur, children }: { titre: string; couleur: string; children: React.ReactNode }) {
   return (
     <section className="rounded-[28px] bg-white px-6 py-6 sm:px-8">
-      <h2 className="mb-4 font-titres text-2xl uppercase">{titre}</h2>
+      <h2 className="mb-4 flex items-center gap-3 font-titres text-2xl uppercase">
+        <span aria-hidden className={`h-3 w-8 rounded-full ${couleur}`} />
+        {titre}
+      </h2>
       {children}
     </section>
   );

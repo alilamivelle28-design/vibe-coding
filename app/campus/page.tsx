@@ -12,6 +12,9 @@ import paris from "@/public/campus/paris.jpg";
 import strasbourg from "@/public/campus/strasbourg.jpg";
 import toulouse from "@/public/campus/toulouse.jpg";
 
+// Les cartes des campus alternent des fonds clairs de la palette ESP.
+const FONDS_CAMPUS = ["bg-lavande", "bg-rose", "bg-jaune/40", "bg-gris"];
+
 // Une photo par campus, tirée de sa page officielle sur espub.org (recadrée, sans déformation).
 const PHOTOS: Record<Campus, StaticImageData> = { paris, lyon, bordeaux, toulouse, nantes, lille, strasbourg };
 
@@ -46,11 +49,11 @@ async function ListeCampus() {
         </p>
       )}
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {(Object.entries(CAMPUS) as [Campus, string][]).map(([cle, nom]) => {
+        {(Object.entries(CAMPUS) as [Campus, string][]).map(([cle, nom], i) => {
           const n = compte.get(cle) ?? 0;
           return (
             <li key={cle}>
-              <article className="flex h-full flex-col overflow-hidden rounded-[20px] bg-gris">
+              <article className={`flex h-full flex-col overflow-hidden rounded-[20px] ${FONDS_CAMPUS[i % FONDS_CAMPUS.length]}`}>
                 {/* La ville est écrite sur la photo : la carte reste basse. */}
                 <Link
                   href={`/annonces?campus=${cle}`}

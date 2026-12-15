@@ -21,6 +21,9 @@ const etapes = [
   },
 ];
 
+// Une couleur de la palette ESP par étape (texte lisible sur chaque fond).
+const PASTILLES_ETAPES = ["bg-rouge text-white", "bg-violet text-noir", "bg-jaune text-noir", "bg-caramel-fonce text-white"];
+
 export default function Home() {
   return (
     <>
@@ -67,7 +70,7 @@ export default function Home() {
             de s&apos;entraider
           </h2>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <article className="relative overflow-hidden rounded-[28px] bg-gris p-7 sm:p-9">
+            <article className="relative overflow-hidden rounded-[28px] bg-jaune p-7 sm:p-9">
               <p className="font-manuscrit text-2xl text-rouge">Je cherche</p>
               <h3 className="mt-1 font-titres text-3xl uppercase">Demander de l&apos;aide</h3>
               <p className="mt-3 max-w-xs leading-relaxed text-noir/70">
@@ -79,8 +82,8 @@ export default function Home() {
               <div aria-hidden className="absolute hidden md:block -bottom-10 -right-6 h-40 w-40 rounded-full bg-rouge/90" />
               <div aria-hidden className="absolute hidden md:block -bottom-6 right-24 h-24 w-24 rotate-12 rounded-3xl bg-noir" />
             </article>
-            <article className="relative overflow-hidden rounded-[28px] bg-gris p-7 sm:p-9">
-              <p className="font-manuscrit text-2xl text-rouge">Je propose</p>
+            <article className="relative overflow-hidden rounded-[28px] bg-lavande p-7 sm:p-9">
+              <p className="font-manuscrit text-2xl text-violet-fonce">Je propose</p>
               <h3 className="mt-1 font-titres text-3xl uppercase">Proposer un service</h3>
               <p className="mt-3 max-w-xs leading-relaxed text-noir/70">
                 Photo, vidéo, développement, community management : montre ce que tu sais faire et rends service autour de toi.
@@ -88,7 +91,7 @@ export default function Home() {
               <a href="#connexion" className="mt-6 inline-block text-sm font-bold uppercase tracking-wide hover:text-rouge">
                 Se connecter pour publier →
               </a>
-              <div aria-hidden className="absolute hidden md:block -bottom-12 -right-4 h-44 w-44 rounded-[40%] bg-ciel" />
+              <div aria-hidden className="absolute hidden md:block -bottom-12 -right-4 h-44 w-44 rounded-[40%] bg-violet" />
               <div aria-hidden className="absolute hidden md:block bottom-6 right-28 h-16 w-16 rounded-full border-[6px] border-noir" />
             </article>
           </div>
@@ -110,7 +113,7 @@ export default function Home() {
             <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
               {etapes.map((etape, i) => (
                 <li key={etape.titre} className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rouge font-titres text-lg text-white">
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-titres text-lg ${PASTILLES_ETAPES[i]}`}>
                     {i + 1}
                   </span>
                   <div>
