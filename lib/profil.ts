@@ -15,15 +15,31 @@ export const DESCRIPTION_EXPERIENCE_MAX = 400;
 // Les 6 personnages au choix, dans les couleurs du site (voir app/globals.css).
 // Les clés doivent rester identiques à la liste de supabase/migrations/008_photo_profil.sql (vérifié par un test).
 export const PERSONNAGES = {
-  violet: { nom: "Violet", corps: "#c3a9e3", joues: "#f59aa8", fond: "#f2ecf9" },
-  prune: { nom: "Prune", corps: "#9465cd", joues: "#f7b6c6", fond: "#f2ecf9" },
-  ciel: { nom: "Ciel", corps: "#6ea6c8", joues: "#f59aa8", fond: "#e4eff6" },
-  rouge: { nom: "Rouge", corps: "#e3001b", joues: "#ffc2cb", fond: "#fde6e9" },
-  lavande: { nom: "Lavande", corps: "#f2ecf9", joues: "#f59aa8", fond: "#c3a9e3" },
-  nuage: { nom: "Nuage", corps: "#efefec", joues: "#f59aa8", fond: "#6ea6c8" },
+  violet: { nom: "Violet", corps: "#c3a9e3", rayures: "#a687cf", joues: "#f59aa8", fond: "#f2ecf9" },
+  prune: { nom: "Prune", corps: "#9465cd", rayures: "#7a4cb4", joues: "#f7b6c6", fond: "#f2ecf9" },
+  ciel: { nom: "Ciel", corps: "#6ea6c8", rayures: "#538cb0", joues: "#f59aa8", fond: "#e4eff6" },
+  rouge: { nom: "Rouge", corps: "#e3001b", rayures: "#b80016", joues: "#ffc2cb", fond: "#fde6e9" },
+  lavande: { nom: "Lavande", corps: "#f2ecf9", rayures: "#d9c8ef", joues: "#f59aa8", fond: "#c3a9e3" },
+  nuage: { nom: "Nuage", corps: "#efefec", rayures: "#d4d4cf", joues: "#f59aa8", fond: "#6ea6c8" },
 } as const;
 
 export type Personnage = keyof typeof PERSONNAGES;
+
+// Les accessoires, combinables avec n'importe quelle couleur. Mêmes clés que 009_accessoire.sql (vérifié par un test).
+export const ACCESSOIRES = {
+  couronne: "Couronne",
+  baguette: "Baguette magique",
+  chapeau: "Chapeau de sorcier",
+  lunettes: "Lunettes",
+  noeud: "Nœud",
+  fleur: "Fleur",
+} as const;
+
+export type Accessoire = keyof typeof ACCESSOIRES;
+
+export function estAccessoire(valeur: unknown): valeur is Accessoire {
+  return typeof valeur === "string" && Object.hasOwn(ACCESSOIRES, valeur);
+}
 
 export function estPersonnage(valeur: unknown): valeur is Personnage {
   return typeof valeur === "string" && Object.hasOwn(PERSONNAGES, valeur);
@@ -41,6 +57,7 @@ export type ProfilPublic = {
   campus: Campus | null;
   a_propos: string | null;
   personnage: Personnage | null;
+  accessoire: Accessoire | null;
   photo: string | null; // chemin dans l'espace de stockage « photos »
   cree_le: string;
 };
@@ -53,7 +70,7 @@ export type Experience = {
   description: string | null;
 };
 
-export const COLONNES_PROFIL = "id, prenom, titre, formation, campus, a_propos, personnage, photo, cree_le";
+export const COLONNES_PROFIL = "id, prenom, titre, formation, campus, a_propos, personnage, accessoire, photo, cree_le";
 export const COLONNES_EXPERIENCE = "id, intitule, structure, periode, description";
 
 // Retire les espaces en trop ; garde les retours à la ligne si `lignes` (pour « à propos » et les descriptions).

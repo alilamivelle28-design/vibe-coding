@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Avatar, { Personnage } from "./Avatar";
-import { PERSONNAGES, PHOTO_COTE, PHOTO_TAILLE_MAX, type Personnage as CouleurPersonnage } from "@/lib/profil";
+import {
+  ACCESSOIRES,
+  PERSONNAGES,
+  PHOTO_COTE,
+  PHOTO_TAILLE_MAX,
+  type Accessoire,
+  type Personnage as CouleurPersonnage,
+} from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
 
 const boutonSecondaire =
@@ -18,7 +25,17 @@ async function preparerPhoto(fichier: File): Promise<Blob> {
   toile.height = PHOTO_COTE;
   const dessin = toile.getContext("2d");
   if (!dessin) throw new Error("canvas");
-  dessin.drawImage(image, (image.width - cote) / 2, (image.height - cote) / 2, cote, cote, 0, 0, PHOTO_COTE, PHOTO_COTE);
+  dessin.drawImage(
+    image,
+    (image.width - cote) / 2,
+    (image.height - cote) / 2,
+    cote,
+    cote,
+    0,
+    0,
+    PHOTO_COTE,
+    PHOTO_COTE,
+  );
   image.close();
   const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.85));
   if (!blob) throw new Error("jpeg");
@@ -32,13 +49,17 @@ export default function ChoixAvatar({
   photo,
   lienPhoto,
   personnage,
+  accessoire,
 }: {
   id: string;
   prenom: string;
   photo: string | null; // chemin de la photo actuelle dans l'espace « photos »
   lienPhoto: string | null; // lien temporaire pour l'afficher
   personnage: CouleurPersonnage | null;
+  accessoire: Accessoire | null;
 }) {
+  // Couleur affichée dans les choix d'accessoire : celle déjà choisie, sinon violet.
+  const couleur = personnage ?? "violet";
   const [envoi, setEnvoi] = useState<"photo" | "personnage" | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const router = useRouter();
@@ -90,13 +111,17 @@ export default function ChoixAvatar({
     setEnvoi(null);
   }
 
-  // Choisir un personnage le montre à la place de la photo : la photo est donc retirée.
-  async function choisir(couleur: CouleurPersonnage) {
+  // Choisir une couleur ou un accessoire montre le personnage à la place de la photo : la photo est donc retirée.
+  async function choisir(changement: { personnage?: CouleurPersonnage; accessoire?: Accessoire | null }) {
     setErreur(null);
     setEnvoi("personnage");
     const { error } = await createClient()
       .from("profils_publics")
-      .update({ personnage: couleur, photo: null })
+      .update({
+        personnage: changement.personnage ?? couleur,
+        accessoire: changement.accessoire === undefined ? accessoire : changement.accessoire,
+        photo: null,
+      })
       .eq("id", id);
     if (error) setErreur("Le personnage n'a pas pu être enregistré, réessaie.");
     else {
@@ -106,12 +131,18 @@ export default function ChoixAvatar({
     setEnvoi(null);
   }
 
+  const pastille = (choisi: boolean) =>
+    `block size-16 overflow-hidden rounded-full border-4 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge disabled:opacity-60 ${
+      choisi ? "border-noir" : "border-white"
+    }`;
+
   return (
     <div className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-start">
       <Avatar
         prenom={prenom}
         photo={lienPhoto}
         personnage={personnage}
+        accessoire={accessoire}
         className="size-28 border-4 border-white text-5xl sm:size-32"
       />
       <div className="min-w-0 flex-1">
@@ -140,23 +171,45 @@ export default function ChoixAvatar({
         </p>
 
         <p className="mt-5 text-sm font-semibold">Ou choisis ton personnage :</p>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-noir/60">Sa couleur</p>
         <ul className="mt-2 flex flex-wrap gap-3">
-          {(Object.keys(PERSONNAGES) as CouleurPersonnage[]).map((couleur) => {
-            const choisi = !photo && personnage === couleur;
+          {(Object.keys(PERSONNAGES) as CouleurPersonnage[]).map((c) => {
+            const choisi = !photo && personnage === c;
             return (
-              <li key={couleur}>
+              <li key={c}>
                 <button
                   type="button"
                   disabled={envoi !== null}
                   aria-pressed={choisi}
-                  aria-label={`Personnage ${PERSONNAGES[couleur].nom}`}
-                  onClick={() => choisir(couleur)}
-                  className={`block size-16 overflow-hidden rounded-full border-4 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge disabled:opacity-60 ${
-                    choisi ? "border-noir" : "border-white"
-                  }`}
+                  aria-label={`Personnage ${PERSONNAGES[c].nom}`}
+                  onClick={() => choisir({ personnage: c })}
+                  className={pastille(choisi)}
                 >
-                  <Personnage couleur={couleur} className="size-full" />
+                  <Personnage couleur={c} accessoire={accessoire} className="size-full" />
                 </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-noir/60">Son accessoire</p>
+        <ul className="mt-2 flex flex-wrap gap-3">
+          {([null, ...Object.keys(ACCESSOIRES)] as (Accessoire | null)[]).map((a) => {
+            const choisi = !photo && personnage !== null && accessoire === a;
+            return (
+              <li key={a ?? "aucun"} className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  disabled={envoi !== null}
+                  aria-pressed={choisi}
+                  aria-label={a ? ACCESSOIRES[a] : "Sans accessoire"}
+                  onClick={() => choisir({ accessoire: a })}
+                  className={pastille(choisi)}
+                >
+                  <Personnage couleur={couleur} accessoire={a} className="size-full" />
+                </button>
+                <span aria-hidden className="text-xs text-noir/70">
+                  {a ? ACCESSOIRES[a] : "Aucun"}
+                </span>
               </li>
             );
           })}

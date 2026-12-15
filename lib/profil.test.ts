@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CAMPUS } from "./annonces.ts";
-import { PERSONNAGES, estPersonnage, A_PROPOS_MAX, contientCoordonnees, initiales, nettoyer, ouNull, validerExperience, validerProfil } from "./profil.ts";
+import { ACCESSOIRES, PERSONNAGES, estAccessoire, estPersonnage, A_PROPOS_MAX, contientCoordonnees, initiales, nettoyer, ouNull, validerExperience, validerProfil } from "./profil.ts";
 
 const vide = { titre: "", formation: "", campus: "", a_propos: "" };
 
@@ -77,4 +77,13 @@ test("les personnages du site sont les mêmes que ceux de la base", () => {
   assert.deepEqual(cles.sort(), Object.keys(PERSONNAGES).sort());
   assert.equal(estPersonnage("ciel"), true);
   assert.equal(estPersonnage("toString"), false);
+});
+
+test("les accessoires du site sont les mêmes que ceux de la base", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/009_accessoire.sql", import.meta.url), "utf8");
+  const liste = sql.match(/profils_publics_accessoire_ok check \(accessoire in \(([^)]*)\)/)?.[1] ?? "";
+  const cles = [...liste.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(cles.sort(), Object.keys(ACCESSOIRES).sort());
+  assert.equal(estAccessoire("couronne"), true);
+  assert.equal(estAccessoire("constructor"), false);
 });

@@ -41,7 +41,7 @@ async function ContenuProfil() {
     { data: mesCompetences },
     { data: mesExperiences },
   ] = await Promise.all([
-    supabase.from("profils_publics").select("prenom, titre, formation, campus, a_propos, personnage, photo").eq("id", id).single(),
+    supabase.from("profils_publics").select("prenom, titre, formation, campus, a_propos, personnage, accessoire, photo").eq("id", id).single(),
     supabase.from("profils_prives").select("nom, email, telephone, adresse").eq("id", id).single(),
     supabase
       .from("annonces")
@@ -96,6 +96,7 @@ async function ContenuProfil() {
           photo={publics?.photo ?? null}
           lienPhoto={photo}
           personnage={publics?.personnage ?? null}
+          accessoire={publics?.accessoire ?? null}
         />
         <FormulaireProfil
           id={id}

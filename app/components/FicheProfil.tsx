@@ -71,6 +71,7 @@ export default function FicheProfil({
               prenom={profil.prenom}
               photo={photo}
               personnage={profil.personnage}
+              accessoire={profil.accessoire}
               className="size-24 border-4 border-white text-4xl sm:size-32 sm:text-5xl"
             />
             {estMoi && (
