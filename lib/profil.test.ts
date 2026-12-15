@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CAMPUS } from "./annonces.ts";
-import { A_PROPOS_MAX, contientCoordonnees, initiales, nettoyer, ouNull, validerExperience, validerProfil } from "./profil.ts";
+import { PERSONNAGES, estPersonnage, A_PROPOS_MAX, contientCoordonnees, initiales, nettoyer, ouNull, validerExperience, validerProfil } from "./profil.ts";
 
 const vide = { titre: "", formation: "", campus: "", a_propos: "" };
 
@@ -68,4 +68,13 @@ test("les campus du profil sont les mêmes que ceux de la base", () => {
   const liste = sql.match(/profils_publics_campus_ok check \(campus in \(([^)]*)\)/)?.[1] ?? "";
   const cles = [...liste.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
   assert.deepEqual(cles.sort(), Object.keys(CAMPUS).sort());
+});
+
+test("les personnages du site sont les mêmes que ceux de la base", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/008_photo_profil.sql", import.meta.url), "utf8");
+  const liste = sql.match(/profils_publics_personnage_ok check \(personnage in \(([^)]*)\)/)?.[1] ?? "";
+  const cles = [...liste.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(cles.sort(), Object.keys(PERSONNAGES).sort());
+  assert.equal(estPersonnage("ciel"), true);
+  assert.equal(estPersonnage("toString"), false);
 });

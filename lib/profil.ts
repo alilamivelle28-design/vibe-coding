@@ -12,6 +12,27 @@ export const STRUCTURE_MAX = 80;
 export const PERIODE_MAX = 40;
 export const DESCRIPTION_EXPERIENCE_MAX = 400;
 
+// Les 6 personnages au choix, dans les couleurs du site (voir app/globals.css).
+// Les clés doivent rester identiques à la liste de supabase/migrations/008_photo_profil.sql (vérifié par un test).
+export const PERSONNAGES = {
+  violet: { nom: "Violet", corps: "#c3a9e3", joues: "#f59aa8", fond: "#f2ecf9" },
+  prune: { nom: "Prune", corps: "#9465cd", joues: "#f7b6c6", fond: "#f2ecf9" },
+  ciel: { nom: "Ciel", corps: "#6ea6c8", joues: "#f59aa8", fond: "#e4eff6" },
+  rouge: { nom: "Rouge", corps: "#e3001b", joues: "#ffc2cb", fond: "#fde6e9" },
+  lavande: { nom: "Lavande", corps: "#f2ecf9", joues: "#f59aa8", fond: "#c3a9e3" },
+  nuage: { nom: "Nuage", corps: "#efefec", joues: "#f59aa8", fond: "#6ea6c8" },
+} as const;
+
+export type Personnage = keyof typeof PERSONNAGES;
+
+export function estPersonnage(valeur: unknown): valeur is Personnage {
+  return typeof valeur === "string" && Object.hasOwn(PERSONNAGES, valeur);
+}
+
+// La photo est réduite dans le navigateur avant l'envoi (carré de 480 px, JPEG) : 2 Mo au plus côté base.
+export const PHOTO_COTE = 480;
+export const PHOTO_TAILLE_MAX = 2 * 1024 * 1024;
+
 export type ProfilPublic = {
   id: string;
   prenom: string;
@@ -19,6 +40,8 @@ export type ProfilPublic = {
   formation: string | null;
   campus: Campus | null;
   a_propos: string | null;
+  personnage: Personnage | null;
+  photo: string | null; // chemin dans l'espace de stockage « photos »
   cree_le: string;
 };
 
@@ -30,7 +53,7 @@ export type Experience = {
   description: string | null;
 };
 
-export const COLONNES_PROFIL = "id, prenom, titre, formation, campus, a_propos, cree_le";
+export const COLONNES_PROFIL = "id, prenom, titre, formation, campus, a_propos, personnage, photo, cree_le";
 export const COLONNES_EXPERIENCE = "id, intitule, structure, periode, description";
 
 // Retire les espaces en trop ; garde les retours à la ligne si `lignes` (pour « à propos » et les descriptions).

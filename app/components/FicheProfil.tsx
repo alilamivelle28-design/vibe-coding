@@ -1,8 +1,9 @@
 import Link from "next/link";
+import Avatar from "./Avatar";
 import AnnoncesDuProfil from "./AnnoncesDuProfil";
 import { COLONNES_ANNONCE, type Annonce } from "./CarteAnnonce";
 import { CAMPUS } from "@/lib/annonces";
-import { COLONNES_EXPERIENCE, COLONNES_PROFIL, initiales, type Experience, type ProfilPublic } from "@/lib/profil";
+import { COLONNES_EXPERIENCE, COLONNES_PROFIL, type Experience, type ProfilPublic } from "@/lib/profil";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -32,10 +33,18 @@ export async function chargerProfil(supabase: Supabase, id: string) {
   if (!profil) return null;
   return {
     profil,
+    lienPhoto: await lienPhoto(supabase, profil.photo),
     competences: (competences ?? []).map((c: { libelle: string }) => c.libelle),
     experiences: experiences ?? [],
     annonces: annonces ?? [],
   };
+}
+
+// Les photos sont dans un espace privé : on crée un lien temporaire (1 h), seulement pour un étudiant connecté.
+export async function lienPhoto(supabase: Supabase, chemin: string | null): Promise<string | null> {
+  if (!chemin) return null;
+  const { data } = await supabase.storage.from("photos").createSignedUrl(chemin, 3600);
+  return data?.signedUrl ?? null;
 }
 
 // La fiche façon LinkedIn : en-tête (pastille, prénom, titre, formation, campus), à propos,
@@ -49,11 +58,8 @@ export default function FicheProfil({
   moi: string;
   demandees?: string[];
 }) {
-  const { profil, competences, experiences, annonces } = donnees;
+  const { profil, lienPhoto: photo, competences, experiences, annonces } = donnees;
   const estMoi = profil.id === moi;
-  const sousTitre = [profil.formation, profil.campus && `Campus de ${CAMPUS[profil.campus] ?? profil.campus}`].filter(
-    Boolean,
-  );
 
   return (
     <div className="grid gap-6">
@@ -61,12 +67,12 @@ export default function FicheProfil({
         <div aria-hidden className="h-24 bg-violet sm:h-32" />
         <div className="px-6 pb-7 sm:px-8">
           <div className="-mt-12 flex flex-wrap items-end justify-between gap-4 sm:-mt-16">
-            <div
-              aria-hidden
-              className="grid size-24 place-items-center rounded-full border-4 border-white bg-lavande font-titres text-4xl text-violet-fonce sm:size-32 sm:text-5xl"
-            >
-              {initiales(profil.prenom)}
-            </div>
+            <Avatar
+              prenom={profil.prenom}
+              photo={photo}
+              personnage={profil.personnage}
+              className="size-24 border-4 border-white text-4xl sm:size-32 sm:text-5xl"
+            />
             {estMoi && (
               <Link
                 href="/profil/modifier"
@@ -82,7 +88,27 @@ export default function FicheProfil({
           ) : (
             estMoi && <p className="mt-1 text-noir/60">Ajoute un titre pour dire en une ligne ce que tu fais.</p>
           )}
-          {sousTitre.length > 0 && <p className="mt-1 text-sm text-noir/70">{sousTitre.join(" · ")}</p>}
+          {(profil.formation || profil.campus) && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              {profil.formation && <span className="text-noir/70">{profil.formation}</span>}
+              {profil.campus && (
+                <Link
+                  href="/campus"
+                  className="rounded-full bg-gris px-3 py-1 font-semibold hover:bg-lavande"
+                >
+                  <span aria-hidden>📍 </span>Campus de {CAMPUS[profil.campus] ?? profil.campus}
+                </Link>
+              )}
+            </div>
+          )}
+          {estMoi && !profil.campus && (
+            <p className="mt-2 text-sm text-noir/60">
+              <Link href="/profil/modifier#profil-public" className="font-semibold text-noir underline underline-offset-4 hover:text-rouge">
+                Choisis ton campus
+              </Link>{" "}
+              pour qu&apos;on sache où te trouver.
+            </p>
+          )}
           <p className="mt-1 text-sm text-noir/50">Sur Entraide depuis {moisAnnee.format(new Date(profil.cree_le))}</p>
         </div>
       </section>

@@ -71,7 +71,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
             className={`${champ} font-sans normal-case tracking-normal`}
           />
         </label>
-        <label className={etiquette}>
+        <label className={`${etiquette} sm:col-span-2`}>
           Formation
           <input
             value={champs.formation}
@@ -81,22 +81,35 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
             className={`${champ} font-sans normal-case tracking-normal`}
           />
         </label>
-        <label className={etiquette}>
-          Campus
-          <select
-            value={champs.campus}
-            onChange={(e) => changer("campus", e.target.value)}
-            className={`${champ} font-sans normal-case tracking-normal`}
-          >
-            <option value="">Pas précisé</option>
-            {Object.entries(CAMPUS).map(([valeur, texte]) => (
-              <option key={valeur} value={valeur}>
-                {texte}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
+      <fieldset>
+        <legend className={etiquette}>Mon campus</legend>
+        <p className="mt-1 text-sm text-noir/70">Affiché sur ton profil, pour qu&apos;on sache où te trouver.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {[["", "Pas précisé"] as const, ...Object.entries(CAMPUS)].map(([valeur, texte]) => {
+            const choisi = champs.campus === valeur;
+            return (
+              <label
+                key={valeur || "aucun"}
+                className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rouge ${
+                  choisi ? "border-noir bg-noir text-white" : "border-noir/30 bg-white hover:border-noir"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="campus"
+                  value={valeur}
+                  checked={choisi}
+                  onChange={() => changer("campus", valeur)}
+                  className="sr-only"
+                />
+                {valeur && <span aria-hidden>📍 </span>}
+                {texte}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       <div>
         <label className={etiquette}>
           À propos

@@ -4,10 +4,12 @@ import BoutonPublier from "@/app/components/BoutonPublier";
 import BoutonSupprimer from "@/app/components/BoutonSupprimer";
 import CarteAnnonce, { COLONNES_ANNONCE, type Annonce } from "@/app/components/CarteAnnonce";
 import CarteDemande from "@/app/components/CarteDemande";
+import ChoixAvatar from "@/app/components/ChoixAvatar";
 import EditeurCompetences from "@/app/components/EditeurCompetences";
 import EditeurExperiences from "@/app/components/EditeurExperiences";
 import FormulaireProfil from "@/app/components/FormulaireProfil";
 import EnTete from "@/app/components/EnTete";
+import { lienPhoto } from "@/app/components/FicheProfil";
 import type { Demande } from "@/lib/demandes";
 import { COLONNES_EXPERIENCE, type Experience } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
@@ -39,7 +41,7 @@ async function ContenuProfil() {
     { data: mesCompetences },
     { data: mesExperiences },
   ] = await Promise.all([
-    supabase.from("profils_publics").select("prenom, titre, formation, campus, a_propos").eq("id", id).single(),
+    supabase.from("profils_publics").select("prenom, titre, formation, campus, a_propos, personnage, photo").eq("id", id).single(),
     supabase.from("profils_prives").select("nom, email, telephone, adresse").eq("id", id).single(),
     supabase
       .from("annonces")
@@ -59,6 +61,8 @@ async function ContenuProfil() {
   ]);
 
   // Les deux fonctions de la base renvoient des lignes au format Demande (voir 003_demandes.sql).
+  const photo = await lienPhoto(supabase, publics?.photo ?? null);
+
   const demandesRecues = (recues ?? []) as Demande[];
   const demandesEnvoyees = (envoyees ?? []) as Demande[];
 
@@ -86,6 +90,13 @@ async function ContenuProfil() {
           Visible par les étudiants connectés, avec ton prénom. Tout est facultatif. Jamais de coordonnées ici : elles
           restent privées jusqu&apos;à ton accord.
         </p>
+        <ChoixAvatar
+          id={id}
+          prenom={publics?.prenom ?? ""}
+          photo={publics?.photo ?? null}
+          lienPhoto={photo}
+          personnage={publics?.personnage ?? null}
+        />
         <FormulaireProfil
           id={id}
           initial={{
