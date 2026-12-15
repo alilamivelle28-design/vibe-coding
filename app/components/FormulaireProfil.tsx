@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CAMPUS } from "@/lib/annonces";
+import { estFormationDeLaListe, FAMILLES_FORMATIONS } from "@/lib/formations";
 import {
   A_PROPOS_MAX,
   FORMATION_MAX,
@@ -14,6 +15,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 
 const champ = "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-rouge";
+const AUTRE = "__autre__";
 const etiquette = "block font-titres text-base uppercase tracking-wide";
 const bouton =
   "bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-60";
@@ -21,6 +23,8 @@ const bouton =
 // Les champs publics du profil (titre, formation, campus, à propos). La base vérifie que c'est bien ma ligne.
 export default function FormulaireProfil({ id, initial }: { id: string; initial: ChampsProfil }) {
   const [champs, setChamps] = useState<ChampsProfil>(initial);
+  // Une formation déjà écrite à la main (hors liste) reste lisible : on ouvre directement « Autre ».
+  const [autre, setAutre] = useState(Boolean(initial.formation) && !estFormationDeLaListe(initial.formation));
   const [erreur, setErreur] = useState<string | null>(null);
   const [succes, setSucces] = useState(false);
   const [envoi, setEnvoi] = useState(false);
@@ -71,16 +75,48 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
             className={`${champ} font-sans normal-case tracking-normal`}
           />
         </label>
-        <label className={`${etiquette} sm:col-span-2`}>
-          Formation
-          <input
-            value={champs.formation}
-            maxLength={FORMATION_MAX}
-            placeholder="Ex. : M2 Data"
-            onChange={(e) => changer("formation", e.target.value)}
-            className={`${champ} font-sans normal-case tracking-normal`}
-          />
-        </label>
+        <div className="sm:col-span-2">
+          <label className={etiquette}>
+            Formation
+            <select
+              value={autre ? AUTRE : champs.formation}
+              onChange={(e) => {
+                if (e.target.value === AUTRE) {
+                  setAutre(true);
+                  changer("formation", "");
+                } else {
+                  setAutre(false);
+                  changer("formation", e.target.value);
+                }
+              }}
+              className={`${champ} font-sans normal-case tracking-normal`}
+            >
+              <option value="">Pas précisée</option>
+              {FAMILLES_FORMATIONS.map((famille) => (
+                <optgroup key={famille.nom} label={famille.nom}>
+                  {famille.formations.map((formation) => (
+                    <option key={formation} value={formation}>
+                      {formation}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+              <option value={AUTRE}>Autre (je l&apos;écris)</option>
+            </select>
+          </label>
+          {autre && (
+            <label className="mt-3 block text-sm font-semibold">
+              Ta formation
+              <input
+                value={champs.formation}
+                maxLength={FORMATION_MAX}
+                placeholder="Ex. : M2 Data"
+                onChange={(e) => changer("formation", e.target.value)}
+                className={champ}
+              />
+            </label>
+          )}
+        </div>
       </div>
       <fieldset>
         <legend className={etiquette}>Mon campus</legend>
