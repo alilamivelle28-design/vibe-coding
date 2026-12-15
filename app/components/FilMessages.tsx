@@ -2,33 +2,38 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import BoutonsReponse from "./BoutonsReponse";
 import {
   ajouterMessage,
   COLONNES_MESSAGE,
+  explicationStatut,
   heureMessage,
   jourMessage,
   memeJour,
   RAFRAICHISSEMENT_MS,
   TEXTE_MAX,
   validerTexte,
+  type Conversation,
   type Message,
 } from "@/lib/messagerie";
 import { createClient } from "@/lib/supabase/client";
 
-// Le fil d'une conversation : mes messages à droite (violet), ceux de l'autre à gauche (blanc).
+// Le fil d'une conversation : la demande de contact en premier, puis mes messages à droite (violet),
+// ceux de l'autre à gauche (blanc). Tant que la demande n'est pas acceptée, le champ d'écriture est bloqué.
 // Les nouveaux messages arrivent en direct (temps réel Supabase), avec un rafraîchissement de secours.
 // La base vérifie à chaque fois que je suis l'un des deux participants (012_messagerie.sql).
 export default function FilMessages({
-  demande,
+  conversation,
   moi,
-  prenom,
   initiaux,
 }: {
-  demande: string;
+  conversation: Conversation;
   moi: string;
-  prenom: string;
   initiaux: Message[];
 }) {
+  const { id: demande, prenom, statut, je_demande, demande_texte, demande_le } = conversation;
+  const ouverte = statut === "acceptee";
+  const explication = explicationStatut(conversation);
   const [messages, setMessages] = useState(initiaux);
   const [texte, setTexte] = useState("");
   const [envoi, setEnvoi] = useState(false);
@@ -61,7 +66,17 @@ export default function FilMessages({
     if ((data as Message[]).some((m) => m.auteur !== moi && !m.lu_le)) marquerLus();
   }, [supabase, demande, moi, marquerLus]);
 
+  // Demande pas encore acceptée : on regarde de temps en temps si la réponse est arrivée.
   useEffect(() => {
+    if (ouverte) return;
+    const minuteur = window.setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, RAFRAICHISSEMENT_MS);
+    return () => window.clearInterval(minuteur);
+  }, [ouverte, router]);
+
+  useEffect(() => {
+    if (!ouverte) return;
     marquerLus();
     const canal = supabase
       .channel(`messages-${demande}`)
@@ -82,7 +97,7 @@ export default function FilMessages({
       window.clearInterval(minuteur);
       supabase.removeChannel(canal);
     };
-  }, [supabase, demande, moi, marquerLus, recharger]);
+  }, [ouverte, supabase, demande, moi, marquerLus, recharger]);
 
   // Toujours voir le dernier message.
   useEffect(() => {
@@ -91,7 +106,7 @@ export default function FilMessages({
 
   async function envoyer(e?: React.FormEvent) {
     e?.preventDefault();
-    if (envoi) return;
+    if (envoi || !ouverte) return;
     const probleme = validerTexte(texte);
     if (probleme) {
       setErreur(probleme);
@@ -119,45 +134,73 @@ export default function FilMessages({
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto bg-papier px-4 py-4" aria-live="polite">
-        {messages.length === 0 ? (
-          <div className="grid h-full place-items-center text-center">
-            <div>
-              <p className="font-manuscrit text-3xl text-violet-fonce">c&apos;est le début de votre échange.</p>
-              <p className="mt-1 text-sm text-noir/70">Écris le premier message à {prenom} pour vous organiser.</p>
+        <ol className="flex flex-col gap-1.5">
+          {/* La demande de contact ouvre toujours le fil. */}
+          <li aria-hidden className="mb-1 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
+            Demande de contact · {jourMessage(demande_le)}
+          </li>
+          <li className={`flex ${je_demande ? "justify-end" : "justify-start"}`}>
+            <div
+              className={`max-w-[80%] rounded-[20px] border-2 border-dashed px-4 py-2 sm:max-w-[65%] ${
+                je_demande ? "rounded-br-md border-violet-fonce/50 bg-lavande" : "rounded-bl-md border-noir/20 bg-white"
+              }`}
+            >
+              <span className="sr-only">Demande de {je_demande ? "toi" : prenom} : </span>
+              <p className="whitespace-pre-line break-words leading-snug">{demande_texte}</p>
+              <p className="mt-0.5 text-right text-[11px] text-noir/50">{heureMessage(demande_le)}</p>
             </div>
-          </div>
-        ) : (
-          <ol className="flex flex-col gap-1.5">
-            {messages.map((m, i) => {
-              const deMoi = m.auteur === moi;
-              const nouveauJour = i === 0 || !memeJour(messages[i - 1].cree_le, m.cree_le);
-              const suiteDuMeme = !nouveauJour && messages[i - 1].auteur === m.auteur;
-              return (
-                <Fragment key={m.id}>
-                  {nouveauJour && (
-                    <li aria-hidden className="my-3 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
-                      {jourMessage(m.cree_le)}
-                    </li>
-                  )}
-                  <li className={`flex ${deMoi ? "justify-end" : "justify-start"} ${suiteDuMeme ? "" : "mt-2"}`}>
-                    <div
-                      className={`max-w-[80%] rounded-[20px] px-4 py-2 shadow-sm sm:max-w-[65%] ${
-                        deMoi ? "rounded-br-md bg-violet text-noir" : "rounded-bl-md border border-noir/10 bg-white"
-                      }`}
-                    >
-                      <span className="sr-only">{deMoi ? "Toi" : prenom} : </span>
-                      <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
-                      <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/50"}`}>
-                        {heureMessage(m.cree_le)}
-                        {deMoi && m.lu_le && <span> · Lu</span>}
-                      </p>
-                    </div>
+          </li>
+          {explication && (
+            <li className="mt-3 flex justify-center">
+              <div
+                role="status"
+                className={`w-full max-w-md rounded-[20px] p-4 text-center ${
+                  statut === "refusee" ? "bg-gris" : je_demande ? "bg-jaune/50" : "bg-lavande ring-2 ring-violet-fonce"
+                }`}
+              >
+                <p className={`text-xs font-bold uppercase tracking-wide ${!je_demande && statut === "en_attente" ? "text-violet-fonce" : ""}`}>
+                  {statut === "refusee" ? "Refusée" : je_demande ? "⏳ En attente" : "📩 Demande reçue"}
+                </p>
+                <p className="mt-1 text-sm">{explication}</p>
+                {statut === "en_attente" && !je_demande && <BoutonsReponse id={demande} prenom={prenom} />}
+              </div>
+            </li>
+          )}
+          {ouverte && messages.length === 0 && (
+            <li className="mt-6 text-center">
+              <p className="font-manuscrit text-3xl text-violet-fonce">demande acceptée !</p>
+              <p className="mt-1 text-sm text-noir/70">Écris le premier message à {prenom} pour vous organiser.</p>
+            </li>
+          )}
+          {messages.map((m, i) => {
+            const deMoi = m.auteur === moi;
+            const nouveauJour = !memeJour(i === 0 ? demande_le : messages[i - 1].cree_le, m.cree_le);
+            const suiteDuMeme = !nouveauJour && i > 0 && messages[i - 1].auteur === m.auteur;
+            return (
+              <Fragment key={m.id}>
+                {nouveauJour && (
+                  <li aria-hidden className="my-3 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
+                    {jourMessage(m.cree_le)}
                   </li>
-                </Fragment>
-              );
-            })}
-          </ol>
-        )}
+                )}
+                <li className={`flex ${deMoi ? "justify-end" : "justify-start"} ${suiteDuMeme ? "" : "mt-2"}`}>
+                  <div
+                    className={`max-w-[80%] rounded-[20px] px-4 py-2 shadow-sm sm:max-w-[65%] ${
+                      deMoi ? "rounded-br-md bg-violet text-noir" : "rounded-bl-md border border-noir/10 bg-white"
+                    }`}
+                  >
+                    <span className="sr-only">{deMoi ? "Toi" : prenom} : </span>
+                    <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
+                    <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/50"}`}>
+                      {heureMessage(m.cree_le)}
+                      {deMoi && m.lu_le && <span> · Lu</span>}
+                    </p>
+                  </div>
+                </li>
+              </Fragment>
+            );
+          })}
+        </ol>
         <div ref={bas} />
       </div>
 
@@ -186,13 +229,14 @@ export default function FilMessages({
               }
             }}
             rows={1}
+            disabled={!ouverte}
             maxLength={TEXTE_MAX + 50}
-            placeholder={`Écris à ${prenom}…`}
-            className="max-h-40 min-h-11 flex-1 resize-none rounded-[20px] border border-noir/30 bg-papier px-4 py-2.5 text-base outline-none [field-sizing:content] focus:border-noir focus:ring-2 focus:ring-violet"
+            placeholder={ouverte ? `Écris à ${prenom}…` : statut === "refusee" ? "Conversation fermée" : "En attente d'acceptation…"}
+            className="max-h-40 min-h-11 flex-1 resize-none rounded-[20px] border border-noir/30 bg-papier px-4 py-2.5 text-base outline-none [field-sizing:content] focus:border-noir focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
             type="submit"
-            disabled={envoi || !texte.trim()}
+            disabled={!ouverte || envoi || !texte.trim()}
             className="h-11 shrink-0 bg-noir px-4 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-50"
           >
             {envoi ? "…" : "Envoyer"}

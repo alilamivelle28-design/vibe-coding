@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ajouterMessage, dateCourte, jourMessage, TEXTE_MAX, totalNonLus, validerTexte, type Message } from "./messagerie.ts";
+import { ajouterMessage, dateCourte, etiquetteStatut, explicationStatut, jourMessage, TEXTE_MAX, totalNonLus, validerTexte, type Message } from "./messagerie.ts";
 
 test("accepte un message normal, même très court", () => {
   assert.equal(validerTexte("ok"), null);
@@ -46,4 +46,19 @@ test("dates courtes à l'heure de Paris", () => {
   assert.equal(jourMessage("2026-12-15T09:05:00Z", maintenant), "Aujourd'hui");
   assert.equal(jourMessage("2026-12-14T09:05:00Z", maintenant), "Hier");
   assert.equal(jourMessage("2026-12-10T09:05:00Z", maintenant), "jeudi 10 décembre");
+});
+
+test("une demande non acceptée est marquée « En attente » et on explique pourquoi on ne peut pas écrire", () => {
+  assert.equal(etiquetteStatut({ statut: "en_attente", je_demande: true })?.texte, "En attente");
+  assert.equal(etiquetteStatut({ statut: "en_attente", je_demande: false })?.texte, "Demande reçue");
+  assert.notEqual(
+    etiquetteStatut({ statut: "en_attente", je_demande: true })?.couleur,
+    etiquetteStatut({ statut: "en_attente", je_demande: false })?.couleur,
+  );
+  assert.equal(etiquetteStatut({ statut: "refusee", je_demande: false })?.texte, "Refusée");
+  assert.equal(etiquetteStatut({ statut: "acceptee", je_demande: true }), null);
+  assert.equal(explicationStatut({ statut: "acceptee", je_demande: true, prenom: "Mat" }), null);
+  assert.match(explicationStatut({ statut: "en_attente", je_demande: true, prenom: "Mat" }) ?? "", /En attente de la réponse de Mat/);
+  assert.match(explicationStatut({ statut: "en_attente", je_demande: false, prenom: "lola" }) ?? "", /lola attend ta réponse/);
+  assert.match(explicationStatut({ statut: "refusee", je_demande: false, prenom: "lola" }) ?? "", /refusé/);
 });
