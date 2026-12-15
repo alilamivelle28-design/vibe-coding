@@ -10,7 +10,7 @@ test("liste les 24 formations du site, sans doublon", () => {
 
 test("chaque formation de la liste passe les règles du profil (longueur, pas de coordonnées)", () => {
   for (const formation of FORMATIONS) {
-    assert.equal(validerProfil({ titre: "", formation, campus: "", a_propos: "" }), null, formation);
+    assert.equal(validerProfil({ alternance: false, entreprise: "", poste: "", formation, campus: "", a_propos: "" }), null, formation);
   }
 });
 

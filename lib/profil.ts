@@ -1,8 +1,9 @@
-// Le profil public (façon LinkedIn) : titre, formation, campus, à propos et expériences.
+// Le profil public (façon LinkedIn) : alternance, formation, campus, à propos et expériences.
 // Les mêmes limites sont vérifiées par la base (supabase/migrations/007_profil_public.sql).
 import { estCampus, type Campus } from "./annonces.ts";
 
-export const TITRE_MAX = 100;
+// « titre » n'est plus affiché (remplacé par l'alternance, 011_alternance.sql) mais reste en base.
+export const ALTERNANCE_MAX = 80;
 export const FORMATION_MAX = 100;
 export const A_PROPOS_MIN = 10;
 export const A_PROPOS_MAX = 800;
@@ -57,7 +58,9 @@ export const PHOTO_TAILLE_MAX = 2 * 1024 * 1024;
 export type ProfilPublic = {
   id: string;
   prenom: string;
-  titre: string | null;
+  alternance: boolean;
+  alternance_entreprise: string | null;
+  alternance_poste: string | null;
   formation: string | null;
   campus: Campus | null;
   a_propos: string | null;
@@ -75,7 +78,7 @@ export type Experience = {
   description: string | null;
 };
 
-export const COLONNES_PROFIL = "id, prenom, titre, formation, campus, a_propos, personnage, accessoire, photo, cree_le";
+export const COLONNES_PROFIL = "id, prenom, alternance, alternance_entreprise, alternance_poste, formation, campus, a_propos, personnage, accessoire, photo, cree_le";
 export const COLONNES_EXPERIENCE = "id, intitule, structure, periode, description";
 
 // Retire les espaces en trop ; garde les retours à la ligne si `lignes` (pour « à propos » et les descriptions).
@@ -108,13 +111,23 @@ function verifier({ nom, valeur, min, max, sansNumero }: Champ): string | null {
   return null;
 }
 
-export type ChampsProfil = { titre: string; formation: string; campus: string; a_propos: string };
+export type ChampsProfil = {
+  alternance: boolean;
+  entreprise: string;
+  poste: string;
+  formation: string;
+  campus: string;
+  a_propos: string;
+};
 
 // Renvoie un message d'erreur, ou null si le profil peut être enregistré. Tous les champs sont facultatifs.
 export function validerProfil(champs: ChampsProfil): string | null {
   if (champs.campus && !estCampus(champs.campus)) return "Choisis un campus de la liste.";
   return (
-    verifier({ nom: "Le titre", valeur: nettoyer(champs.titre), min: 2, max: TITRE_MAX }) ??
+    (champs.alternance
+      ? (verifier({ nom: "L'entreprise", valeur: nettoyer(champs.entreprise), min: 2, max: ALTERNANCE_MAX }) ??
+        verifier({ nom: "L'intitulé du poste", valeur: nettoyer(champs.poste), min: 2, max: ALTERNANCE_MAX }))
+      : null) ??
     verifier({ nom: "La formation", valeur: nettoyer(champs.formation), min: 2, max: FORMATION_MAX }) ??
     verifier({ nom: "« À propos »", valeur: nettoyer(champs.a_propos, true), min: A_PROPOS_MIN, max: A_PROPOS_MAX })
   );
@@ -150,4 +163,15 @@ export function initiales(prenom: string): string {
     .slice(0, 2)
     .map((m) => m[0].toUpperCase())
     .join("");
+}
+
+// La ligne affichée sous le prénom : « En alternance chez X · Poste », ou null si la personne n'est pas en alternance.
+export function ligneAlternance(profil: {
+  alternance: boolean;
+  alternance_entreprise: string | null;
+  alternance_poste: string | null;
+}): string | null {
+  if (!profil.alternance) return null;
+  const chez = profil.alternance_entreprise ? `En alternance chez ${profil.alternance_entreprise}` : "En alternance";
+  return profil.alternance_poste ? `${chez} · ${profil.alternance_poste}` : chez;
 }

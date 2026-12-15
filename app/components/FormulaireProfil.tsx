@@ -4,23 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CAMPUS } from "@/lib/annonces";
 import { estFormationDeLaListe, FAMILLES_FORMATIONS } from "@/lib/formations";
-import {
-  A_PROPOS_MAX,
-  FORMATION_MAX,
-  ouNull,
-  TITRE_MAX,
-  validerProfil,
-  type ChampsProfil,
-} from "@/lib/profil";
+import { A_PROPOS_MAX, FORMATION_MAX, ouNull, ALTERNANCE_MAX, validerProfil, type ChampsProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
 
-const champ = "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-rouge";
+const champ =
+  "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-rouge";
 const AUTRE = "__autre__";
 const etiquette = "block font-titres text-base uppercase tracking-wide";
 const bouton =
   "bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-60";
 
-// Les champs publics du profil (titre, formation, campus, à propos). La base vérifie que c'est bien ma ligne.
+// Les champs publics du profil (alternance, formation, campus, à propos). La base vérifie que c'est bien ma ligne.
 export default function FormulaireProfil({ id, initial }: { id: string; initial: ChampsProfil }) {
   const [champs, setChamps] = useState<ChampsProfil>(initial);
   // Une formation déjà écrite à la main (hors liste) reste lisible : on ouvre directement « Autre ».
@@ -30,7 +24,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
   const [envoi, setEnvoi] = useState(false);
   const router = useRouter();
 
-  function changer(nom: keyof ChampsProfil, valeur: string) {
+  function changer(nom: Exclude<keyof ChampsProfil, "alternance">, valeur: string) {
     setChamps((c) => ({ ...c, [nom]: valeur }));
     setErreur(null);
     setSucces(false);
@@ -47,7 +41,10 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
     const { error } = await createClient()
       .from("profils_publics")
       .update({
-        titre: ouNull(champs.titre),
+        alternance: champs.alternance,
+        // Hors alternance, la base exige que l'entreprise et le poste soient vides.
+        alternance_entreprise: champs.alternance ? ouNull(champs.entreprise) : null,
+        alternance_poste: champs.alternance ? ouNull(champs.poste) : null,
         formation: ouNull(champs.formation),
         campus: champs.campus || null,
         a_propos: ouNull(champs.a_propos, true),
@@ -65,16 +62,56 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
   return (
     <form onSubmit={enregistrer} className="mt-5 grid gap-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className={`${etiquette} sm:col-span-2`}>
-          Titre
-          <input
-            value={champs.titre}
-            maxLength={TITRE_MAX}
-            placeholder="Ex. : Photographe et monteuse vidéo"
-            onChange={(e) => changer("titre", e.target.value)}
-            className={`${champ} font-sans normal-case tracking-normal`}
-          />
-        </label>
+        <fieldset className="sm:col-span-2">
+          <legend className={etiquette}>Alternance</legend>
+          <label className="mt-2 inline-flex cursor-pointer items-center gap-3 text-sm font-semibold">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={champs.alternance}
+              onClick={() => {
+                setChamps((c) => ({ ...c, alternance: !c.alternance }));
+                setErreur(null);
+                setSucces(false);
+              }}
+              className={`relative h-7 w-12 shrink-0 rounded-full border-2 border-noir transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge ${
+                champs.alternance ? "bg-violet-fonce" : "bg-white"
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`absolute top-0.5 size-5 rounded-full bg-noir transition-all ${
+                  champs.alternance ? "left-[22px]" : "left-0.5"
+                }`}
+              />
+            </button>
+            Je suis en alternance : {champs.alternance ? "oui" : "non"}
+          </label>
+          {champs.alternance && (
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-semibold">
+                Entreprise
+                <input
+                  value={champs.entreprise}
+                  maxLength={ALTERNANCE_MAX}
+                  placeholder="Ex. : Agence Lumière"
+                  onChange={(e) => changer("entreprise", e.target.value)}
+                  className={champ}
+                />
+              </label>
+              <label className="block text-sm font-semibold">
+                Intitulé du poste
+                <input
+                  value={champs.poste}
+                  maxLength={ALTERNANCE_MAX}
+                  placeholder="Ex. : Assistante vidéo"
+                  onChange={(e) => changer("poste", e.target.value)}
+                  className={champ}
+                />
+              </label>
+            </div>
+          )}
+        </fieldset>
         <div className="sm:col-span-2">
           <label className={etiquette}>
             Formation

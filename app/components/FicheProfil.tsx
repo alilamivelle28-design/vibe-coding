@@ -3,7 +3,13 @@ import Avatar from "./Avatar";
 import AnnoncesDuProfil from "./AnnoncesDuProfil";
 import { COLONNES_ANNONCE, type Annonce } from "./CarteAnnonce";
 import { CAMPUS } from "@/lib/annonces";
-import { COLONNES_EXPERIENCE, COLONNES_PROFIL, type Experience, type ProfilPublic } from "@/lib/profil";
+import {
+  COLONNES_EXPERIENCE,
+  COLONNES_PROFIL,
+  ligneAlternance,
+  type Experience,
+  type ProfilPublic,
+} from "@/lib/profil";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -47,7 +53,7 @@ export async function lienPhoto(supabase: Supabase, chemin: string | null): Prom
   return data?.signedUrl ?? null;
 }
 
-// La fiche façon LinkedIn : en-tête (pastille, prénom, titre, formation, campus), à propos,
+// La fiche façon LinkedIn : en-tête (pastille, prénom, alternance, formation, campus), à propos,
 // compétences, expériences, annonces. `estMoi` ajoute le bouton « Modifier le profil » et des conseils.
 export default function FicheProfil({
   donnees,
@@ -84,19 +90,27 @@ export default function FicheProfil({
             )}
           </div>
           <h1 className="mt-4 font-titres text-4xl uppercase sm:text-5xl">{profil.prenom}</h1>
-          {profil.titre ? (
-            <p className="mt-1 text-lg">{profil.titre}</p>
+          {ligneAlternance(profil) ? (
+            <p className="mt-1 text-lg">{ligneAlternance(profil)}</p>
           ) : (
-            estMoi && <p className="mt-1 text-noir/60">Ajoute un titre pour dire en une ligne ce que tu fais.</p>
+            estMoi &&
+            !profil.alternance && (
+              <p className="mt-1 text-noir/60">
+                En alternance ?{" "}
+                <Link
+                  href="/profil/modifier#profil-public"
+                  className="font-semibold text-noir underline underline-offset-4 hover:text-rouge"
+                >
+                  Indique-le
+                </Link>
+              </p>
+            )
           )}
           {(profil.formation || profil.campus) && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               {profil.formation && <span className="text-noir/70">{profil.formation}</span>}
               {profil.campus && (
-                <Link
-                  href="/campus"
-                  className="rounded-full bg-gris px-3 py-1 font-semibold hover:bg-lavande"
-                >
+                <Link href="/campus" className="rounded-full bg-gris px-3 py-1 font-semibold hover:bg-lavande">
                   <span aria-hidden>📍 </span>Campus de {CAMPUS[profil.campus] ?? profil.campus}
                 </Link>
               )}
@@ -104,7 +118,10 @@ export default function FicheProfil({
           )}
           {estMoi && !profil.campus && (
             <p className="mt-2 text-sm text-noir/60">
-              <Link href="/profil/modifier#profil-public" className="font-semibold text-noir underline underline-offset-4 hover:text-rouge">
+              <Link
+                href="/profil/modifier#profil-public"
+                className="font-semibold text-noir underline underline-offset-4 hover:text-rouge"
+              >
                 Choisis ton campus
               </Link>{" "}
               pour qu&apos;on sache où te trouver.
