@@ -31,7 +31,7 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
           <Logo />
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <ChoixLangue />
+          <ChoixLangue className="hidden md:flex" />
           <Link
             href="/annonces/nouvelle"
             aria-label={t.publierUneAnnonce}

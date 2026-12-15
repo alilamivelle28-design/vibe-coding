@@ -19,12 +19,14 @@ export default async function Home() {
         <nav className="flex items-center gap-5 text-sm font-semibold uppercase tracking-wide">
           <a href="#solutions" className="hidden hover:text-rouge sm:inline">{v.lienSolutions}</a>
           <a href="#fonctionnement" className="hidden hover:text-rouge sm:inline">{v.lienFonctionnement}</a>
-          <ChoixLangue />
+          <ChoixLangue className="hidden sm:flex" />
           <a href="#connexion" className="border border-noir px-4 py-2 hover:bg-noir hover:text-white">
             {v.lienConnexion}
           </a>
         </nav>
       </header>
+      {/* Sur téléphone, le choix de la langue passe sous l'en-tête (il n'y a pas la place à côté du logo). */}
+      <ChoixLangue className="-mt-3 mb-2 justify-end px-5 sm:hidden" />
 
       <main className="flex-1">
         {/* Connexion + aperçu de l'interface */}

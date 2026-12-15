@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useTextes } from "@/lib/i18n/client";
 import BoutonTheme from "./BoutonTheme";
+import ChoixLangue from "./ChoixLangue";
 
 const element = "block w-full px-4 py-3 text-left text-sm font-semibold uppercase tracking-wide hover:bg-gris focus-visible:bg-gris focus-visible:outline-none";
 
@@ -82,6 +83,10 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
           </li>
           <li className="border-t border-noir/15">
             <BoutonTheme className={element} />
+          </li>
+          {/* Sur téléphone, la langue se choisit ici (sur ordinateur, elle est aussi dans l'en-tête). */}
+          <li className="border-t border-noir/15 px-4 py-2">
+            <ChoixLangue />
           </li>
           <li className="border-t border-noir/15">
             <form action="/auth/deconnexion" method="post">
