@@ -34,6 +34,8 @@ export async function chargerProfil(supabase: Supabase, id: string) {
       .from("annonces")
       .select(COLONNES_ANNONCE)
       .eq("auteur", id)
+      // Une annonce de tâche pourvue (événement) ne s'affiche plus.
+      .eq("cloturee", false)
       .order("cree_le", { ascending: false })
       .overrideTypes<Annonce[], { merge: false }>(),
   ]);

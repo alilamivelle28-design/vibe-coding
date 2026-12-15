@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 const liens = [
   { href: "/annonces", texte: "Annonces" },
   { href: "/campus", texte: "Campus" },
+  { href: "/evenements", texte: "Événements" },
   { href: "/messagerie", texte: "Messagerie" },
 ] as const;
 

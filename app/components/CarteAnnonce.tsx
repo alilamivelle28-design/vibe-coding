@@ -12,6 +12,8 @@ export type Annonce = {
   description: string;
   remunere: boolean;
   campus: Campus | null;
+  // Rempli par la base quand l'annonce vient d'une tâche d'un événement de l'école (014_evenements.sql).
+  evenement?: string | null;
   cree_le: string;
   // L'auteur : seulement des champs PUBLICS (profils_publics), jamais ses coordonnées.
   profils_publics: {
@@ -31,7 +33,7 @@ export type Annonce = {
 };
 
 export const COLONNES_ANNONCE =
-  "id, auteur, type, categorie, titre, description, remunere, campus, cree_le, profils_publics(prenom, personnage, accessoire, photo, campus, formation, alternance, alternance_entreprise, alternance_poste, competences(libelle))";
+  "id, auteur, type, categorie, titre, description, remunere, campus, evenement, cree_le, profils_publics(prenom, personnage, accessoire, photo, campus, formation, alternance, alternance_entreprise, alternance_poste, competences(libelle))";
 
 // Couleurs du type d'annonce, prises dans la palette ESP : violet pour « Je propose », jaune pour « Je cherche ».
 export const COULEUR_TYPE: Record<TypeAnnonce, string> = {
@@ -59,6 +61,7 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
         <span className="rounded-full border border-noir px-2.5 py-1">{CATEGORIES[annonce.categorie]}</span>
         {annonce.campus && <span className="rounded-full bg-white px-2.5 py-1">📍 {CAMPUS[annonce.campus]}</span>}
         {annonce.remunere && <span className="rounded-full bg-caramel-fonce px-2.5 py-1 text-white">Rémunéré</span>}
+        {annonce.evenement && <span className="rounded-full bg-rouge px-2.5 py-1 text-white">Événement de l&apos;école</span>}
       </div>
       <h2 className="mt-4 font-titres text-2xl uppercase leading-tight">{annonce.titre}</h2>
       <p className="mt-2 flex-1 whitespace-pre-line leading-relaxed text-noir/80">{annonce.description}</p>
@@ -132,6 +135,9 @@ export function LigneAnnonce({
             )}
             {annonce.remunere && (
               <span className="rounded-full bg-caramel-fonce px-2.5 py-0.5 text-white">Rémunéré</span>
+            )}
+            {annonce.evenement && (
+              <span className="rounded-full bg-rouge px-2.5 py-0.5 text-white">Événement de l&apos;école</span>
             )}
           </div>
           <h2 className="mt-2 break-words font-titres text-xl uppercase leading-tight sm:text-2xl">{annonce.titre}</h2>
