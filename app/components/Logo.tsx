@@ -6,7 +6,7 @@ import logoEsp from "@/public/logo-esp.png";
 export default function Logo() {
   return (
     <span className="flex items-center gap-3">
-      <Image src={logoEsp} alt="ESP" priority className="h-6 w-auto sm:h-7" />
+      <Image src={logoEsp} alt="ESP" priority className="h-6 w-auto sm:h-7 dark:invert" />
       <span aria-hidden className="h-7 w-px bg-noir/30 sm:h-8" />
       <span className="font-titres text-2xl uppercase tracking-wide">
         Entraide<span className="text-rouge">.</span>

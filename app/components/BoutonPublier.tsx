@@ -39,7 +39,7 @@ export default function BoutonPublier() {
         ref={fenetre}
         aria-labelledby="titre-pop-in"
         onClick={(e) => e.target === e.currentTarget && fermer()}
-        className="m-auto w-full max-w-xl bg-transparent p-0 backdrop:bg-noir/60"
+        className="m-auto w-full max-w-xl bg-transparent p-0 backdrop:bg-encre/60"
       >
         <div className="max-h-[90vh] overflow-y-auto bg-papier p-6">
           <div className="mb-4 flex items-start justify-between gap-4">

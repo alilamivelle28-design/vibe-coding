@@ -75,7 +75,7 @@ async function ListeEvenements({ searchParams }: { searchParams: Filtres }) {
         {estAdmin && (
           <Link
             href="/evenements/nouveau"
-            className={`inline-flex items-center gap-1 bg-violet px-4 py-2.5 font-titres text-lg uppercase tracking-wide hover:bg-violet-fonce ${focus}`}
+            className={`inline-flex items-center gap-1 bg-violet px-4 py-2.5 font-titres text-lg uppercase tracking-wide hover:bg-violet-fonce dark:hover:bg-violet dark:hover:brightness-125 ${focus}`}
           >
             <span aria-hidden>+</span> Ajouter un événement
           </Link>

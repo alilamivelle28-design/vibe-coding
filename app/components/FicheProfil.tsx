@@ -77,7 +77,7 @@ export default function FicheProfil({
       <section className="overflow-hidden rounded-[28px] bg-white">
         <div
           aria-hidden
-          className="h-24 sm:h-32"
+          className="h-24 sm:h-32 dark:opacity-60"
           style={{
             backgroundColor: fond,
             backgroundImage: `radial-gradient(circle at 85% 120%, ${corps} 0 30%, transparent 31%), radial-gradient(circle at 12% -30%, var(--jaune) 0 22%, transparent 23%)`,
