@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Demande } from "@/lib/demandes";
 import BoutonsReponse from "./BoutonsReponse";
 
@@ -23,6 +24,14 @@ export default function CarteDemande({ demande, recue = false }: { demande: Dema
           <Coordonnee nom="Téléphone" valeur={demande.telephone} />
           <Coordonnee nom="E-mail" valeur={demande.email} />
         </dl>
+      )}
+      {acceptee && (
+        <Link
+          href={`/messagerie/${demande.id}`}
+          className="mt-4 inline-block bg-noir px-4 py-2 font-titres text-base uppercase tracking-wide text-white hover:bg-rouge"
+        >
+          Écrire à {demande.prenom}
+        </Link>
       )}
       {recue && demande.statut === "en_attente" && <BoutonsReponse id={demande.id} prenom={demande.prenom} />}
     </article>

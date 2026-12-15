@@ -2,12 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
 import MenuCompte from "./MenuCompte";
+import { totalNonLus, type Conversation } from "@/lib/messagerie";
 import { createClient } from "@/lib/supabase/server";
 
 // Deuxième ligne : le reste du menu. « Mon profil » est seulement dans le menu du compte (l'icône).
 const liens = [
   { href: "/annonces", texte: "Annonces" },
   { href: "/campus", texte: "Campus" },
+  { href: "/messagerie", texte: "Messagerie" },
 ] as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge";
@@ -41,8 +43,13 @@ export default function EnTete() {
         <ul className="flex gap-5 whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
           {liens.map((lien) => (
             <li key={lien.href}>
-              <Link href={lien.href} className={`inline-block py-1 hover:text-rouge ${focus}`}>
+              <Link href={lien.href} className={`inline-flex items-center gap-1.5 py-1 hover:text-rouge ${focus}`}>
                 {lien.texte}
+                {lien.href === "/messagerie" && (
+                  <Suspense fallback={null}>
+                    <PastilleMessages />
+                  </Suspense>
+                )}
               </Link>
             </li>
           ))}
@@ -65,6 +72,21 @@ async function PastilleDemandes() {
     <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
       {count}
       <span className="sr-only">, demande{count > 1 ? "s" : ""} en attente</span>
+    </span>
+  );
+}
+
+// Nombre de messages reçus non lus, toutes conversations confondues (la base ne compte que les miennes).
+async function PastilleMessages() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("mes_conversations");
+  const total = totalNonLus((data ?? []) as Conversation[]);
+  if (!total) return null;
+
+  return (
+    <span className="grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 tracking-normal text-white">
+      {total}
+      <span className="sr-only"> message{total > 1 ? "s" : ""} non lu{total > 1 ? "s" : ""}</span>
     </span>
   );
 }
