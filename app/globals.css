@@ -12,6 +12,11 @@
   --violet: #c3a9e3;
   --violet-fonce: #9465cd;
   --lavande: #f2ecf9;
+  /* Couleurs d'accent relevées dans le CSS d'espub.org (décembre 2026), ajoutées à la demande de Lauriane. */
+  --jaune: #f4f14c;
+  --caramel: #b26704;
+  --caramel-fonce: #965703;
+  --rose: #f2d4d7;
 }
 
 @theme inline {
@@ -23,6 +28,10 @@
   --color-violet: var(--violet);
   --color-violet-fonce: var(--violet-fonce);
   --color-lavande: var(--lavande);
+  --color-jaune: var(--jaune);
+  --color-caramel: var(--caramel);
+  --color-caramel-fonce: var(--caramel-fonce);
+  --color-rose: var(--rose);
   --font-titres: var(--police-titres);
   --font-manuscrit: var(--police-manuscrit);
   --font-sans: var(--police-texte);

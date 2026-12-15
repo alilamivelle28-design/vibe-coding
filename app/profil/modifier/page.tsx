@@ -127,7 +127,7 @@ async function ContenuProfil() {
         </dl>
       </section>
 
-      <section id="mes-competences" className="mt-12 scroll-mt-6 rounded-[28px] bg-ciel p-7">
+      <section id="mes-competences" className="mt-12 scroll-mt-6 rounded-[28px] bg-jaune/50 p-7">
         <h2 className="font-titres text-3xl uppercase">Mes compétences</h2>
         <p className="mt-1 text-sm text-noir/80">
           Visibles par les étudiants connectés, avec ton prénom. Jamais tes coordonnées.
@@ -135,7 +135,7 @@ async function ContenuProfil() {
         <EditeurCompetences actuelles={(mesCompetences ?? []).map((c) => c.libelle)} />
       </section>
 
-      <section id="mes-experiences" className="mt-12 scroll-mt-6 rounded-[28px] bg-gris p-7">
+      <section id="mes-experiences" className="mt-12 scroll-mt-6 rounded-[28px] bg-rose p-7">
         <h2 className="font-titres text-3xl uppercase">Mes expériences</h2>
         <EditeurExperiences experiences={mesExperiences ?? []} />
       </section>
@@ -183,7 +183,7 @@ async function ContenuProfil() {
         {mesAnnonces?.length ? (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {mesAnnonces.map((annonce) => (
-              <CarteAnnonce key={annonce.id} annonce={annonce}>
+              <CarteAnnonce key={annonce.id} annonce={{ ...annonce, lienPhoto: photo }}>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     href={`/annonces/${annonce.id}/modifier`}

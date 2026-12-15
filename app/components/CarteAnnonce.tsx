@@ -1,5 +1,7 @@
 import Link from "next/link";
+import Avatar from "./Avatar";
 import { CAMPUS, CATEGORIES, TYPES_ANNONCE, type Campus, type TypeAnnonce } from "@/lib/annonces";
+import { ligneAlternance, PERSONNAGES, type Accessoire, type Personnage } from "@/lib/profil";
 
 export type Annonce = {
   id: string;
@@ -11,10 +13,31 @@ export type Annonce = {
   remunere: boolean;
   campus: Campus | null;
   cree_le: string;
-  profils_publics: { prenom: string; competences?: { libelle: string }[] } | null;
+  // L'auteur : seulement des champs PUBLICS (profils_publics), jamais ses coordonnées.
+  profils_publics: {
+    prenom: string;
+    personnage?: Personnage | null;
+    accessoire?: Accessoire | null;
+    photo?: string | null;
+    campus?: Campus | null;
+    formation?: string | null;
+    alternance?: boolean;
+    alternance_entreprise?: string | null;
+    alternance_poste?: string | null;
+    competences?: { libelle: string }[];
+  } | null;
+  // Lien temporaire vers la photo de l'auteur (espace privé), ajouté côté serveur : voir photosAnnonces.ts.
+  lienPhoto?: string | null;
 };
 
-export const COLONNES_ANNONCE = "id, auteur, type, categorie, titre, description, remunere, campus, cree_le, profils_publics(prenom, competences(libelle))";
+export const COLONNES_ANNONCE =
+  "id, auteur, type, categorie, titre, description, remunere, campus, cree_le, profils_publics(prenom, personnage, accessoire, photo, campus, formation, alternance, alternance_entreprise, alternance_poste, competences(libelle))";
+
+// Couleurs du type d'annonce, prises dans la palette ESP : violet pour « Je propose », jaune pour « Je cherche ».
+export const COULEUR_TYPE: Record<TypeAnnonce, string> = {
+  propose: "bg-violet text-noir",
+  cherche: "bg-jaune text-noir",
+};
 
 // Sur la carte, on montre quelques compétences de l'auteur (publiques, comme le prénom).
 const COMPETENCES_SUR_CARTE = 4;
@@ -22,35 +45,37 @@ const COMPETENCES_SUR_CARTE = 4;
 const dateCourte = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
 
 export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; children?: React.ReactNode }) {
-  const propose = annonce.type === "propose";
   const competences = (annonce.profils_publics?.competences ?? []).map((c) => c.libelle);
+  const { corps } = couleursAuteur(annonce);
 
   return (
-    <article className="flex flex-col rounded-[28px] bg-gris p-6">
+    // Le liseré du haut prend la couleur du personnage de l'auteur.
+    <article
+      className="flex flex-col rounded-[28px] border-t-8 bg-white p-6 shadow-sm"
+      style={{ borderTopColor: corps }}
+    >
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span className={`rounded-full px-2.5 py-1 text-white ${propose ? "bg-noir" : "bg-rouge"}`}>
-          {TYPES_ANNONCE[annonce.type]}
-        </span>
+        <span className={`rounded-full px-2.5 py-1 ${COULEUR_TYPE[annonce.type]}`}>{TYPES_ANNONCE[annonce.type]}</span>
         <span className="rounded-full border border-noir px-2.5 py-1">{CATEGORIES[annonce.categorie]}</span>
         {annonce.campus && <span className="rounded-full bg-white px-2.5 py-1">📍 {CAMPUS[annonce.campus]}</span>}
-        {annonce.remunere && <span className="rounded-full bg-ciel px-2.5 py-1">Rémunéré</span>}
+        {annonce.remunere && <span className="rounded-full bg-caramel-fonce px-2.5 py-1 text-white">Rémunéré</span>}
       </div>
       <h2 className="mt-4 font-titres text-2xl uppercase leading-tight">{annonce.titre}</h2>
       <p className="mt-2 flex-1 whitespace-pre-line leading-relaxed text-noir/80">{annonce.description}</p>
-      <p className="mt-4 text-sm text-noir/60">
-        {/* Pas de lien ici : cette carte sert aussi à la pile « swipe », où un lien gênerait le glissement. */}
-        Par <span className="font-semibold text-noir">{annonce.profils_publics?.prenom ?? "un étudiant"}</span>, le{" "}
-        {dateCourte.format(new Date(annonce.cree_le))}
-      </p>
+      {/* Pas de lien ici : cette carte sert aussi à la pile « swipe », où un lien gênerait le glissement. */}
+      <div className="mt-4">
+        <BandeauAuteur annonce={annonce} lien={false} />
+      </div>
+      <p className="mt-2 text-xs text-noir/60">Publiée le {dateCourte.format(new Date(annonce.cree_le))}</p>
       {competences.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label="Ses compétences">
           {competences.slice(0, COMPETENCES_SUR_CARTE).map((c) => (
-            <li key={c} className="rounded-full bg-ciel px-2.5 py-1">
+            <li key={c} className="rounded-full bg-lavande px-2.5 py-1">
               {c}
             </li>
           ))}
           {competences.length > COMPETENCES_SUR_CARTE && (
-            <li className="rounded-full bg-white px-2.5 py-1">+{competences.length - COMPETENCES_SUR_CARTE}</li>
+            <li className="rounded-full bg-gris px-2.5 py-1">+{competences.length - COMPETENCES_SUR_CARTE}</li>
           )}
         </ul>
       )}
@@ -71,24 +96,30 @@ export function LigneAnnonce({
   // Sur le profil de l'auteur, inutile de répéter son prénom et ses compétences.
   sansAuteur?: boolean;
 }) {
-  const propose = annonce.type === "propose";
   const competences = (annonce.profils_publics?.competences ?? []).map((c) => c.libelle);
+  const { corps } = couleursAuteur(annonce);
 
   return (
-    <article className="flex overflow-hidden rounded-[20px] border border-noir/10 bg-white transition hover:border-noir/40">
+    <article
+      className="flex overflow-hidden rounded-[20px] border-2 border-noir/10 bg-white transition hover:border-[var(--couleur-auteur)]"
+      style={{ "--couleur-auteur": corps } as React.CSSProperties}
+    >
       <div
         aria-hidden
-        className={`flex w-1.5 shrink-0 items-center justify-center text-center text-white sm:w-40 sm:p-2 ${
-          propose ? "bg-noir" : "bg-rouge"
-        }`}
+        className={`flex w-2 shrink-0 items-center justify-center text-center sm:w-40 sm:p-2 ${COULEUR_TYPE[annonce.type]}`}
       >
         <p className="hidden -rotate-3 font-manuscrit text-3xl leading-none sm:block">{TYPES_ANNONCE[annonce.type]}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
         <div className="min-w-0 flex-1">
+          {!sansAuteur && (
+            <div className="mb-3 flex">
+              <BandeauAuteur annonce={annonce} />
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             {/* Sur téléphone, la vignette devient un liseré : le type passe ici. Lu aussi par les lecteurs d'écran. */}
-            <span className={`rounded-full px-2.5 py-0.5 text-white sm:sr-only ${propose ? "bg-noir" : "bg-rouge"}`}>
+            <span className={`rounded-full px-2.5 py-0.5 sm:sr-only ${COULEUR_TYPE[annonce.type]}`}>
               {TYPES_ANNONCE[annonce.type]}
             </span>
             <span className="rounded-full border border-noir px-2.5 py-0.5">{CATEGORIES[annonce.categorie]}</span>
@@ -99,29 +130,24 @@ export function LigneAnnonce({
                 {CAMPUS[annonce.campus]}
               </span>
             )}
-            {annonce.remunere && <span className="rounded-full bg-ciel px-2.5 py-0.5">Rémunéré</span>}
+            {annonce.remunere && (
+              <span className="rounded-full bg-caramel-fonce px-2.5 py-0.5 text-white">Rémunéré</span>
+            )}
           </div>
           <h2 className="mt-2 break-words font-titres text-xl uppercase leading-tight sm:text-2xl">{annonce.titre}</h2>
-          <p className="mt-1 line-clamp-3 break-words leading-relaxed text-noir/80 sm:line-clamp-2">{annonce.description}</p>
-          <p className="mt-2 text-sm text-noir/60">
-            {sansAuteur ? (
-              <>Le {dateCourte.format(new Date(annonce.cree_le))}</>
-            ) : (
-              <>
-                Par <LienAuteur annonce={annonce} />
-                {" · "}le {dateCourte.format(new Date(annonce.cree_le))}
-              </>
-            )}
+          <p className="mt-1 line-clamp-3 break-words leading-relaxed text-noir/80 sm:line-clamp-2">
+            {annonce.description}
           </p>
+          <p className="mt-2 text-xs text-noir/60">Publiée le {dateCourte.format(new Date(annonce.cree_le))}</p>
           {!sansAuteur && competences.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label="Ses compétences">
               {competences.slice(0, COMPETENCES_SUR_CARTE).map((c) => (
-                <li key={c} className="rounded-full bg-gris px-2.5 py-0.5">
+                <li key={c} className="rounded-full bg-lavande px-2.5 py-0.5">
                   {c}
                 </li>
               ))}
               {competences.length > COMPETENCES_SUR_CARTE && (
-                <li className="rounded-full bg-gris px-2.5 py-0.5">+{competences.length - COMPETENCES_SUR_CARTE}</li>
+                <li className="rounded-full bg-lavande px-2.5 py-0.5">+{competences.length - COMPETENCES_SUR_CARTE}</li>
               )}
             </ul>
           )}
@@ -141,5 +167,49 @@ function LienAuteur({ annonce }: { annonce: Annonce }) {
     >
       {annonce.profils_publics?.prenom ?? "un étudiant"}
     </Link>
+  );
+}
+
+// Les couleurs de l'auteur : celles de son personnage (violet par défaut), pour teinter son bandeau.
+function couleursAuteur(annonce: Annonce) {
+  const p = annonce.profils_publics?.personnage;
+  return PERSONNAGES[p && p in PERSONNAGES ? p : "violet"];
+}
+
+// Le bandeau de l'auteur : sa pdp (photo, sinon personnage), son prénom, puis alternance, formation et campus.
+// Uniquement des infos publiques. `lien` : le prénom mène au profil (pas dans la pile swipe, où un lien gênerait).
+export function BandeauAuteur({ annonce, lien = true }: { annonce: Annonce; lien?: boolean }) {
+  const auteur = annonce.profils_publics;
+  const prenom = auteur?.prenom ?? "un étudiant";
+  const { corps, rayures } = couleursAuteur(annonce);
+  const details = [
+    auteur &&
+      ligneAlternance({
+        alternance: auteur.alternance ?? false,
+        alternance_entreprise: auteur.alternance_entreprise ?? null,
+        alternance_poste: auteur.alternance_poste ?? null,
+      }),
+    auteur?.formation,
+    auteur?.campus && `📍 ${CAMPUS[auteur.campus] ?? auteur.campus}`,
+  ].filter(Boolean);
+
+  return (
+    <div
+      className="flex min-w-0 items-center gap-3 rounded-[28px] py-1.5 pl-1.5 pr-4"
+      // Fond : une teinte claire de la couleur du personnage (texte lisible), contour : ses rayures.
+      style={{ backgroundColor: `color-mix(in srgb, ${corps} 30%, white)`, boxShadow: `inset 0 0 0 2px ${rayures}` }}
+    >
+      <Avatar
+        prenom={prenom}
+        photo={annonce.lienPhoto ?? null}
+        personnage={auteur?.personnage ?? (auteur?.photo ? null : "violet")}
+        accessoire={auteur?.accessoire ?? null}
+        className="size-11 border-2 border-white text-lg"
+      />
+      <div className="min-w-0 leading-tight">
+        {lien ? <LienAuteur annonce={annonce} /> : <span className="font-semibold text-noir">{prenom}</span>}
+        {details.length > 0 && <p className="line-clamp-2 text-xs text-noir/75">{details.join(" · ")}</p>}
+      </div>
+    </div>
   );
 }
