@@ -30,11 +30,20 @@ export type Conversation = {
 };
 
 // L'étiquette affichée dans la liste et en haut du fil (rien pour une conversation ouverte).
-export function etiquetteStatut(statut: StatutConversation): string | null {
-  if (statut === "en_attente") return "En attente";
-  if (statut === "refusee") return "Refusée";
+// Deux cas bien distincts : ma demande envoyée (« En attente », jaune) et une demande reçue à traiter
+// (« Demande reçue », violet foncé).
+export type Etiquette = { texte: string; couleur: "jaune" | "violet" | "gris" };
+export function etiquetteStatut(c: Pick<Conversation, "statut" | "je_demande">): Etiquette | null {
+  if (c.statut === "en_attente") return c.je_demande ? { texte: "En attente", couleur: "jaune" } : { texte: "Demande reçue", couleur: "violet" };
+  if (c.statut === "refusee") return { texte: "Refusée", couleur: "gris" };
   return null;
 }
+
+export const CLASSES_ETIQUETTE: Record<Etiquette["couleur"], string> = {
+  jaune: "bg-jaune text-noir",
+  violet: "bg-violet-fonce text-white",
+  gris: "bg-gris text-noir/70",
+};
 
 // La phrase qui explique pourquoi on ne peut pas (encore) écrire.
 export function explicationStatut(c: Pick<Conversation, "statut" | "je_demande" | "prenom">): string | null {

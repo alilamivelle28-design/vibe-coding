@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "./Avatar";
 import FilMessages from "./FilMessages";
-import { COLONNES_MESSAGE, dateCourte, etiquetteStatut, type Conversation, type Message } from "@/lib/messagerie";
+import { COLONNES_MESSAGE, CLASSES_ETIQUETTE, dateCourte, etiquetteStatut, type Conversation, type Message } from "@/lib/messagerie";
 import { estAccessoire, estPersonnage } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 
@@ -24,6 +24,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
     const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
     for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
   }
+  const etiquetteChoisie = choisie ? etiquetteStatut(choisie) : null;
   const lienPhoto = (c: Conversation) => (c.photo ? (liens.get(c.photo) ?? null) : null);
 
   let messages: Message[] = [];
@@ -56,7 +57,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
               const active = c.id === choisie?.id;
               const deMoi = c.dernier_texte ? c.dernier_auteur === moi : c.je_demande;
               const apercu = c.dernier_texte ?? c.demande_texte;
-              const etiquette = etiquetteStatut(c.statut);
+              const etiquette = etiquetteStatut(c);
               return (
                 <li key={c.id}>
                   <Link
@@ -78,10 +79,8 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                       </span>
                       <span className="flex items-center gap-1.5">
                         {etiquette && (
-                          <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.statut === "refusee" ? "bg-gris text-noir/70" : "bg-jaune text-noir"}`}
-                          >
-                            {etiquette}
+                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${CLASSES_ETIQUETTE[etiquette.couleur]}`}>
+                            {etiquette.texte}
                           </span>
                         )}
                         <span className="truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">{c.titre}</span>
@@ -129,11 +128,9 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                 <span className="min-w-0">
                   <span className="block truncate font-titres text-2xl uppercase leading-none">{choisie.prenom}</span>
                   <span className="flex items-center gap-1.5">
-                    {etiquetteStatut(choisie.statut) && (
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${choisie.statut === "refusee" ? "bg-gris text-noir/70" : "bg-jaune text-noir"}`}
-                      >
-                        {etiquetteStatut(choisie.statut)}
+                    {etiquetteChoisie && (
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${CLASSES_ETIQUETTE[etiquetteChoisie.couleur]}`}>
+                        {etiquetteChoisie.texte}
                       </span>
                     )}
                     <span className="truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">

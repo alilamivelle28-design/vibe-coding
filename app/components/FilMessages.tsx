@@ -154,10 +154,12 @@ export default function FilMessages({
             <li className="mt-3 flex justify-center">
               <div
                 role="status"
-                className={`w-full max-w-md rounded-[20px] p-4 text-center ${statut === "refusee" ? "bg-gris" : "bg-jaune/50"}`}
+                className={`w-full max-w-md rounded-[20px] p-4 text-center ${
+                  statut === "refusee" ? "bg-gris" : je_demande ? "bg-jaune/50" : "bg-lavande ring-2 ring-violet-fonce"
+                }`}
               >
-                <p className="text-xs font-bold uppercase tracking-wide">
-                  {statut === "refusee" ? "Refusée" : "⏳ En attente"}
+                <p className={`text-xs font-bold uppercase tracking-wide ${!je_demande && statut === "en_attente" ? "text-violet-fonce" : ""}`}>
+                  {statut === "refusee" ? "Refusée" : je_demande ? "⏳ En attente" : "📩 Demande reçue"}
                 </p>
                 <p className="mt-1 text-sm">{explication}</p>
                 {statut === "en_attente" && !je_demande && <BoutonsReponse id={demande} prenom={prenom} />}

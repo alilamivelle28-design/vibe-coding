@@ -49,9 +49,14 @@ test("dates courtes à l'heure de Paris", () => {
 });
 
 test("une demande non acceptée est marquée « En attente » et on explique pourquoi on ne peut pas écrire", () => {
-  assert.equal(etiquetteStatut("en_attente"), "En attente");
-  assert.equal(etiquetteStatut("refusee"), "Refusée");
-  assert.equal(etiquetteStatut("acceptee"), null);
+  assert.equal(etiquetteStatut({ statut: "en_attente", je_demande: true })?.texte, "En attente");
+  assert.equal(etiquetteStatut({ statut: "en_attente", je_demande: false })?.texte, "Demande reçue");
+  assert.notEqual(
+    etiquetteStatut({ statut: "en_attente", je_demande: true })?.couleur,
+    etiquetteStatut({ statut: "en_attente", je_demande: false })?.couleur,
+  );
+  assert.equal(etiquetteStatut({ statut: "refusee", je_demande: false })?.texte, "Refusée");
+  assert.equal(etiquetteStatut({ statut: "acceptee", je_demande: true }), null);
   assert.equal(explicationStatut({ statut: "acceptee", je_demande: true, prenom: "Mat" }), null);
   assert.match(explicationStatut({ statut: "en_attente", je_demande: true, prenom: "Mat" }) ?? "", /En attente de la réponse de Mat/);
   assert.match(explicationStatut({ statut: "en_attente", je_demande: false, prenom: "lola" }) ?? "", /lola attend ta réponse/);
