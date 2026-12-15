@@ -1,0 +1,57 @@
+// Page d'accueil des connectés : de quoi résumer chaque page de l'appli.
+
+// Les étapes qui font un profil complet, dans l'ordre où on les propose. Chaque lien mène au bon bloc
+// de « Modifier le profil ». Seulement des infos publiques : aucune coordonnée n'entre en compte.
+export type ProfilPourCompletude = {
+  photo: string | null;
+  personnage: string | null;
+  campus: string | null;
+  formation: string | null;
+  a_propos: string | null;
+  competences: number;
+  experiences: number;
+};
+
+export type EtapeProfil = { texte: string; lien: string; faite: boolean };
+
+export function etapesProfil(p: ProfilPourCompletude): EtapeProfil[] {
+  return [
+    { texte: "Choisis une photo ou un personnage", lien: "/profil/modifier#profil-public", faite: !!(p.photo || p.personnage) },
+    { texte: "Indique ton campus", lien: "/profil/modifier#profil-public", faite: !!p.campus },
+    { texte: "Indique ta formation", lien: "/profil/modifier#profil-public", faite: !!p.formation?.trim() },
+    { texte: "Présente-toi en quelques lignes", lien: "/profil/modifier#profil-public", faite: !!p.a_propos?.trim() },
+    { texte: "Dépose ton CV pour tes compétences", lien: "/profil/modifier#mes-competences", faite: p.competences > 0 },
+    { texte: "Ajoute une expérience", lien: "/profil/modifier#mes-experiences", faite: p.experiences > 0 },
+  ];
+}
+
+// Pourcentage d'étapes faites, arrondi (0 à 100).
+export function pourcentageProfil(etapes: EtapeProfil[]): number {
+  if (etapes.length === 0) return 100;
+  return Math.round((100 * etapes.filter((e) => e.faite).length) / etapes.length);
+}
+
+// Les compteurs de la messagerie, à partir de mes conversations (une par demande de contact).
+export function compteursMessagerie(conversations: { statut: string; je_demande: boolean; non_lus: number }[]) {
+  let nonLus = 0;
+  let recues = 0;
+  let envoyees = 0;
+  for (const c of conversations) {
+    nonLus += c.non_lus > 0 ? c.non_lus : 0;
+    if (c.statut === "en_attente") {
+      if (c.je_demande) envoyees++;
+      else recues++;
+    }
+  }
+  return { nonLus, recues, envoyees };
+}
+
+// « Bonjour » le jour, « Bonsoir » à partir de 18 h (heure de Paris).
+export function salutation(maintenant: Date = new Date()): string {
+  const heure = Number(
+    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" })
+      .formatToParts(maintenant)
+      .find((p) => p.type === "hour")?.value ?? 12,
+  );
+  return heure >= 18 || heure < 5 ? "Bonsoir" : "Bonjour";
+}

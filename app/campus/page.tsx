@@ -22,7 +22,7 @@ const PHOTOS: Record<Campus, StaticImageData> = { paris, lyon, bordeaux, toulous
 export default function PageCampus() {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Campus" }]} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16">
         <h1 className="font-titres text-5xl uppercase">Les campus</h1>
         <p className="mt-2 font-manuscrit text-3xl text-rouge">7 campus, une seule entraide.</p>

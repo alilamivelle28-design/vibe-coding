@@ -19,7 +19,7 @@ import { exigerConnexion } from "@/lib/supabase/connexion";
 export default function ModifierProfil() {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Profil", href: "/profil" }, { texte: "Modifier le profil" }]} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-4">
         <Suspense fallback={<p className="text-noir/60">Chargement de ton profil…</p>}>
           <ContenuProfil />
@@ -70,10 +70,7 @@ async function ContenuProfil() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link href="/profil" className="text-sm font-semibold underline underline-offset-4 hover:text-rouge">
-            ← Mon profil
-          </Link>
-          <h1 className="mt-2 font-titres text-5xl uppercase">Modifier le profil</h1>
+          <h1 className="font-titres text-5xl uppercase">Modifier le profil</h1>
         </div>
         <Link
           href="/profil"

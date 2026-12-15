@@ -39,7 +39,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
   }
 
   return (
-    <div className="grid h-[calc(100dvh-9.5rem)] min-h-[420px] overflow-hidden rounded-[28px] border-2 border-noir/10 bg-white grid-cols-[minmax(0,1fr)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div className="grid h-[calc(100dvh-11.5rem)] min-h-[420px] overflow-hidden rounded-[28px] border-2 border-noir/10 bg-white grid-cols-[minmax(0,1fr)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
       {/* La liste : cachée sur téléphone quand une conversation est ouverte. */}
       <nav
         aria-label="Mes conversations"

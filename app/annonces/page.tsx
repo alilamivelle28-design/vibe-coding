@@ -17,7 +17,7 @@ const choix = "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base out
 export default function Annonces({ searchParams }: { searchParams: Filtres }) {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Annonces" }]} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16">
         <h1 className="font-titres text-5xl uppercase">
           Les <span className="bg-jaune px-2">annonces</span>

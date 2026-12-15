@@ -7,7 +7,7 @@ import { exigerConnexion } from "@/lib/supabase/connexion";
 export default function ModifierAnnonce({ params }: PageProps<"/annonces/[id]/modifier">) {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Profil", href: "/profil" }, { texte: "Modifier l'annonce" }]} />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16">
         <h1 className="font-titres text-5xl uppercase">Modifier l&apos;annonce</h1>
         <div className="mt-6">

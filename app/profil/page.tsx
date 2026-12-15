@@ -10,7 +10,7 @@ import { exigerConnexion } from "@/lib/supabase/connexion";
 export default function Profil() {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Profil" }]} />
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 pb-16 pt-4">
         <Suspense fallback={<p className="text-noir/60">Chargement de ton profil…</p>}>
           <MonProfil />

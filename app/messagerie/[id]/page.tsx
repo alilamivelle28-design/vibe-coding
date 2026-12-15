@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function PageConversation({ params }: PageProps<"/messagerie/[id]">) {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Messagerie", href: "/messagerie" }, { texte: "Conversation" }]} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-6">
         <h1 className="sr-only">Messagerie</h1>
         <Suspense fallback={<p className="mt-4 text-noir/60">Chargement de la conversation…</p>}>

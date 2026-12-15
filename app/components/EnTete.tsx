@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import FilAriane, { type Etape } from "./FilAriane";
 import Logo from "./Logo";
 import MenuCompte from "./MenuCompte";
 import { totalNonLus, type Conversation } from "@/lib/messagerie";
@@ -18,11 +19,12 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 // En-tête des pages réservées aux étudiants connectés.
 // Ligne 1 : logo à gauche, « + Publier » et le menu du compte à droite.
 // Ligne 2 : le reste du menu, qui défile de côté sur un petit écran.
-export default function EnTete() {
+// Ligne 3 (si `chemin`) : le fil d'Ariane, qui commence toujours par « Accueil » (le logo y mène aussi).
+export default function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: React.ReactNode }) {
   return (
     <header className="mx-auto w-full max-w-6xl px-5 pt-5 pb-3">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/annonces" aria-label="Entraide, retour aux annonces" className={focus}>
+        <Link href="/accueil" aria-label="Entraide, retour à l'accueil" className={focus}>
           <Logo />
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -56,6 +58,8 @@ export default function EnTete() {
           ))}
         </ul>
       </nav>
+      {chemin && <FilAriane etapes={chemin} className="mt-3" />}
+      {fil && <div className="mt-3">{fil}</div>}
     </header>
   );
 }
