@@ -13,6 +13,8 @@ import {
 } from "@/lib/annonces";
 import { PHRASE_MAX, type PropositionAnnonce } from "@/lib/redaction";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 const champ =
   "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
@@ -47,6 +49,9 @@ export default function FormulaireAnnonce({
   const [infoIA, setInfoIA] = useState<string | null>(null);
   const [erreurIA, setErreurIA] = useState<string | null>(null);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.formulaireAnnonce;
+  const listes = textesSite.listes;
 
   function changer<K extends keyof BrouillonAnnonce>(cle: K, valeur: BrouillonAnnonce[K]) {
     setAnnonce((actuelle) => ({ ...actuelle, [cle]: valeur }));
@@ -58,7 +63,7 @@ export default function FormulaireAnnonce({
     setInfoIA(null);
     setErreurIA(null);
     if (!phrase.trim()) {
-      setErreurIA("Écris d'abord quelques mots sur ce que tu proposes ou cherches (ex. : « je fais des photos »).");
+      setErreurIA(t.iaPhraseVide);
       return;
     }
     setRedaction(true);
@@ -79,12 +84,12 @@ export default function FormulaireAnnonce({
           categorie: resultat.categorie!,
         }));
         setErreur(null);
-        setInfoIA("C'est une proposition : relis et modifie le titre, la description et la catégorie avant de publier.");
+        setInfoIA(t.iaProposition);
       } else {
-        message = resultat.erreur ?? "L'IA n'a pas pu rédiger ton annonce. Tu peux l'écrire à la main.";
+        message = resultat.erreur ? traduireErreur(textesSite, resultat.erreur) : t.iaEchec;
       }
     } catch {
-      message = "L'IA ne répond pas pour le moment. Tu peux écrire ton annonce à la main.";
+      message = t.iaMuette;
     }
     setErreurIA(message);
     setRedaction(false);
@@ -94,7 +99,7 @@ export default function FormulaireAnnonce({
     evenement.preventDefault();
     const probleme = validateAnnonce(annonce);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
 
@@ -115,9 +120,7 @@ export default function FormulaireAnnonce({
 
     if (error) {
       // Le détail technique aide à comprendre un refus de la base (règle, table absente…).
-      setErreur(
-        `L'enregistrement n'a pas marché. Vérifie ta connexion, puis réessaie. (Détail : ${error.code ?? "?"} · ${error.message})`,
-      );
+      setErreur(t.echecEnregistrement(`${error.code ?? "?"} · ${error.message}`));
       return;
     }
     if (apresEnvoi) {
@@ -131,9 +134,9 @@ export default function FormulaireAnnonce({
   return (
     <form onSubmit={envoyer} noValidate className="border border-noir bg-white p-6">
       <fieldset>
-        <legend className="font-titres text-base uppercase tracking-wide">Tu…</legend>
+        <legend className="font-titres text-base uppercase tracking-wide">{t.tu}</legend>
         <div className="mt-2 grid grid-cols-2 gap-3">
-          {Object.entries(TYPES_ANNONCE).map(([valeur, texte]) => (
+          {Object.keys(TYPES_ANNONCE).map((valeur) => (
             <label
               key={valeur}
               className={`flex cursor-pointer items-center justify-center border border-noir px-4 py-3 font-semibold has-focus-visible:ring-2 has-focus-visible:ring-rouge ${
@@ -148,7 +151,7 @@ export default function FormulaireAnnonce({
                 onChange={() => changer("type", valeur)}
                 className="sr-only"
               />
-              {texte}
+              {listes.types[valeur]}
             </label>
           ))}
         </div>
@@ -157,11 +160,10 @@ export default function FormulaireAnnonce({
       {!id && (
         <div className="mt-5 border-l-8 border-rouge bg-gris/40 p-4">
           <label htmlFor="phrase" className="block font-titres text-base uppercase tracking-wide">
-            Pas d&apos;inspiration ? L&apos;IA rédige pour toi
+            {t.iaTitre}
           </label>
           <p className="text-sm text-noir/70">
-            Écris une phrase toute simple, l&apos;IA propose un titre, une description et une catégorie. Tu relis et tu
-            modifies avant de publier. N&apos;y mets pas tes coordonnées.
+            {t.iaTexte}
           </p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <input
@@ -178,7 +180,7 @@ export default function FormulaireAnnonce({
                   if (!redaction) proposer();
                 }
               }}
-              placeholder="Ex. : je fais des photos"
+              placeholder={t.exemplePhrase}
               className="min-w-0 flex-1 border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge"
             />
             <button
@@ -187,12 +189,12 @@ export default function FormulaireAnnonce({
               disabled={redaction}
               className="border border-noir bg-white px-4 py-3 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white disabled:opacity-60"
             >
-              {redaction ? "L'IA rédige…" : "Proposer un texte"}
+              {redaction ? t.iaRedige : t.proposer}
             </button>
           </div>
           <p role="status" aria-live="polite" className="mt-2 text-sm">
             {redaction && (
-              <span className="animate-pulse">L&apos;IA rédige… Tu peux continuer à écrire à la main en attendant.</span>
+              <span className="animate-pulse">{t.iaRedigeAttente}</span>
             )}
             {!redaction && infoIA && <span className="font-semibold">{infoIA}</span>}
             {!redaction && erreurIA && <span className="font-semibold text-rouge">{erreurIA}</span>}
@@ -201,7 +203,7 @@ export default function FormulaireAnnonce({
       )}
 
       <label htmlFor="campus" className={etiquette}>
-        Campus
+        {t.campus}
       </label>
       <select
         id="campus"
@@ -211,7 +213,7 @@ export default function FormulaireAnnonce({
         className={champ}
       >
         <option value="" disabled>
-          Choisis ton campus
+          {t.choisisCampus}
         </option>
         {Object.entries(CAMPUS).map(([valeur, texte]) => (
           <option key={valeur} value={valeur}>
@@ -221,7 +223,7 @@ export default function FormulaireAnnonce({
       </select>
 
       <label htmlFor="categorie" className={etiquette}>
-        Catégorie
+        {t.categorie}
       </label>
       <select
         id="categorie"
@@ -231,13 +233,13 @@ export default function FormulaireAnnonce({
         className={champ}
       >
         <option value="" disabled>
-          Choisis une catégorie
+          {t.choisisCategorie}
         </option>
-        {FAMILLES_CATEGORIES.map((famille) => (
-          <optgroup key={famille.nom} label={famille.nom}>
-            {Object.entries(famille.categories).map(([valeur, texte]) => (
+        {FAMILLES_CATEGORIES.map((famille, i) => (
+          <optgroup key={famille.nom} label={listes.familles[i]}>
+            {Object.keys(famille.categories).map((valeur) => (
               <option key={valeur} value={valeur}>
-                {texte}
+                {listes.categories[valeur]}
               </option>
             ))}
           </optgroup>
@@ -245,14 +247,14 @@ export default function FormulaireAnnonce({
       </select>
 
       <label htmlFor="titre" className={etiquette}>
-        Titre
+        {t.titre}
       </label>
       <input
         id="titre"
         value={annonce.titre}
         maxLength={TITRE_MAX}
         onChange={(e) => changer("titre", e.target.value)}
-        placeholder="Ex. : Shooting portrait pour ton CV"
+        placeholder={t.exempleTitre}
         aria-describedby="erreur-annonce"
         className={champ}
       />
@@ -261,7 +263,7 @@ export default function FormulaireAnnonce({
       </p>
 
       <label htmlFor="description" className="mt-1 block font-titres text-base uppercase tracking-wide">
-        Description
+        {t.description}
       </label>
       <textarea
         id="description"
@@ -269,7 +271,7 @@ export default function FormulaireAnnonce({
         maxLength={DESCRIPTION_MAX}
         rows={6}
         onChange={(e) => changer("description", e.target.value)}
-        placeholder="Ce que tu proposes ou cherches, quand, où…"
+        placeholder={t.exempleDescription}
         aria-describedby="erreur-annonce"
         className={champ}
       />
@@ -285,10 +287,9 @@ export default function FormulaireAnnonce({
           className="mt-1 size-5 accent-rouge"
         />
         <span>
-          <span className="font-semibold">Rémunéré</span>
+          <span className="font-semibold">{t.remunere}</span>
           <span className="block text-sm text-noir/70">
-            Le service peut comprendre une participation financière, à régler entre vous. Aucun paiement ne passe par
-            le site.
+            {t.remunereTexte}
           </span>
         </span>
       </label>
@@ -302,7 +303,7 @@ export default function FormulaireAnnonce({
         disabled={envoi}
         className="mt-2 flex w-full items-center justify-center gap-2 bg-noir px-5 py-3 font-titres text-lg uppercase tracking-wide text-white transition hover:bg-rouge disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
       >
-        {envoi ? "Envoi…" : id ? "Enregistrer les modifications" : "Publier l'annonce"}
+        {envoi ? textesSite.commun.envoi : id ? t.enregistrerModifs : t.publierAnnonce}
       </button>
     </form>
   );

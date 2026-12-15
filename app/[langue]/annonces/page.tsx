@@ -1,0 +1,198 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import BoutonPublier from "@/app/components/BoutonPublier";
+import { COLONNES_ANNONCE, type Annonce } from "@/app/components/CarteAnnonce";
+import EnTete from "@/app/components/EnTete";
+import { ajouterPhotos } from "@/app/components/photosAnnonces";
+import VueAnnonces from "@/app/components/VueAnnonces";
+import { CAMPUS, estCampus, estCategorie, estTypeAnnonce, FAMILLES_CATEGORIES, TYPES_ANNONCE } from "@/lib/annonces";
+import { exigerConnexion } from "@/lib/supabase/connexion";
+import { textes } from "@/lib/i18n/serveur";
+
+type Filtres = Promise<{ [cle: string]: string | string[] | undefined }>;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const choix = "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-rouge";
+
+export default async function Annonces({ searchParams }: { searchParams: Filtres }) {
+  const t = await textes();
+  const f = t.filAriane;
+  return (
+    <>
+      <EnTete chemin={[{ texte: f.annonces }]} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16">
+        <h1 className="font-titres text-5xl uppercase">
+          {t.annonces.titreLes} <span className="bg-jaune px-2">{t.annonces.titreAnnonces}</span>
+        </h1>
+        <p className="mt-2 -rotate-1 font-manuscrit text-3xl text-violet-fonce">{t.annonces.accroche}</p>
+        {/* Une seule ligne : le menu des filtres à gauche, « Publier une annonce » à droite. */}
+        <div className="mt-6 flex items-start justify-between gap-3">
+          <Suspense fallback={<BoutonFiltres actifs={0} />}>
+            <MenuFiltres searchParams={searchParams} />
+          </Suspense>
+          <BoutonPublier />
+        </div>
+        <Suspense fallback={<p className="mt-8 text-noir/60">{t.annonces.chargement}</p>}>
+          <ListeAnnonces searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+// Les filtres valides de l'adresse (?type=…&categorie=…&campus=…) ; une valeur inconnue est ignorée.
+async function lireFiltres(searchParams: Filtres) {
+  const parametres = await searchParams;
+  return {
+    type: estTypeAnnonce(parametres.type) ? parametres.type : "",
+    categorie: estCategorie(parametres.categorie) ? parametres.categorie : "",
+    campus: estCampus(parametres.campus) ? parametres.campus : "",
+    // ?evenement=… : seulement les annonces des tâches de cet événement (lien depuis la page Événements).
+    evenement: typeof parametres.evenement === "string" && UUID.test(parametres.evenement) ? parametres.evenement : "",
+  };
+}
+
+async function BoutonFiltres({ actifs }: { actifs: number }) {
+  const t = (await textes()).annonces;
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap border border-noir bg-white px-4 py-3 sm:px-5 font-titres text-lg uppercase tracking-wide group-open:bg-noir group-open:text-white">
+      {t.filtrer}
+      {actifs > 0 && (
+        <span className="grid size-6 place-items-center rounded-full bg-jaune font-sans text-sm text-noir">
+          {actifs}
+          <span className="sr-only">{t.filtresActifs(actifs)}</span>
+        </span>
+      )}
+      <span aria-hidden className="text-sm transition group-open:rotate-180">
+        ▾
+      </span>
+    </span>
+  );
+}
+
+// Le menu déroulant des filtres (élément <details> : marche aussi sans JavaScript).
+// Sur ordinateur il s'ouvre par-dessus la liste ; sur téléphone il prend toute la largeur.
+async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
+  const { type, categorie, campus } = await lireFiltres(searchParams);
+  const actifs = [type, categorie, campus].filter(Boolean).length;
+  const textesSite = await textes();
+  const t = textesSite.annonces;
+  const listes = textesSite.listes;
+
+  return (
+    <details className="group relative">
+      <summary className="cursor-pointer list-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge [&::-webkit-details-marker]:hidden">
+        <BoutonFiltres actifs={actifs} />
+      </summary>
+      <form
+        method="get"
+        className="absolute left-0 z-20 mt-2 grid w-[calc(100vw-2.5rem)] gap-3 rounded-[28px] bg-lavande p-5 shadow-lg sm:w-96"
+      >
+        <label className="text-sm font-semibold">
+          {t.type}
+          <select name="type" defaultValue={type} className={choix}>
+            <option value="">{t.tout}</option>
+            {Object.keys(TYPES_ANNONCE).map((valeur) => (
+              <option key={valeur} value={valeur}>
+                {listes.types[valeur]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          {t.categorie}
+          <select name="categorie" defaultValue={categorie} className={choix}>
+            <option value="">{t.toutes}</option>
+            {FAMILLES_CATEGORIES.map((famille, i) => (
+              <optgroup key={famille.nom} label={listes.familles[i]}>
+                {Object.keys(famille.categories).map((valeur) => (
+                  <option key={valeur} value={valeur}>
+                    {listes.categories[valeur]}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          {t.campus}
+          <select name="campus" defaultValue={campus} className={choix}>
+            <option value="">{t.tous}</option>
+            {Object.entries(CAMPUS).map(([valeur, texte]) => (
+              <option key={valeur} value={valeur}>
+                {texte}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex gap-3">
+          <button type="submit" className="flex-1 bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge">
+            {t.appliquer}
+          </button>
+          {(type || categorie || campus) && (
+            <Link href="/annonces" className="self-center text-sm font-semibold underline underline-offset-4 hover:text-rouge">
+              {t.toutEffacer}
+            </Link>
+          )}
+        </div>
+      </form>
+    </details>
+  );
+}
+
+async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
+  const { supabase, id: moi } = await exigerConnexion();
+  const { type, categorie, campus, evenement } = await lireFiltres(searchParams);
+
+  // Les annonces de tâches pourvues (événements) sortent du flux ; les demandes déjà reçues restent.
+  let requete = supabase
+    .from("annonces")
+    .select(COLONNES_ANNONCE)
+    .eq("cloturee", false)
+    .order("cree_le", { ascending: false })
+    .limit(100);
+  if (type) requete = requete.eq("type", type);
+  if (categorie) requete = requete.eq("categorie", categorie);
+  if (campus) requete = requete.eq("campus", campus);
+  if (evenement) requete = requete.eq("evenement", evenement);
+  const [{ data, error }, { data: envoyees }, { data: infoEvenement }] = await Promise.all([
+    requete.overrideTypes<Annonce[], { merge: false }>(),
+    supabase.rpc("mes_demandes_envoyees").select("annonce"),
+    evenement
+      ? supabase.from("evenements").select("titre").eq("id", evenement).maybeSingle<{ titre: string }>()
+      : Promise.resolve({ data: null }),
+  ]);
+  // Les pdp des auteurs : liens temporaires vers l'espace privé des photos.
+  const annonces = data ? await ajouterPhotos(supabase, data) : [];
+  const t = (await textes()).annonces;
+
+  return (
+    <>
+      {evenement && (
+        <p className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-[20px] bg-rose px-4 py-3 text-sm font-semibold">
+          <span>
+            {t.tachesEvenement(infoEvenement?.titre ?? null)}
+          </span>
+          <Link href="/annonces" className="underline underline-offset-4 hover:text-rouge">
+            {t.voirToutes}
+          </Link>
+        </p>
+      )}
+      {error ? (
+        <p role="alert" className="mt-8 font-semibold text-rouge">
+          {t.erreurChargement}
+        </p>
+      ) : annonces.length === 0 ? (
+        <div className="mt-8 rounded-[28px] border border-dashed border-noir/40 p-8 text-center">
+          <p className="font-manuscrit text-3xl text-rouge">
+            {type || categorie || campus || evenement ? t.rienDansFiltre : t.aucune}
+          </p>
+          <p className="mt-2 text-noir/70">{t.lanceToi}</p>
+        </div>
+      ) : (
+        <VueAnnonces annonces={annonces} moi={moi} demandees={((envoyees ?? []) as { annonce: string }[]).map((d) => d.annonce)} />
+      )}
+    </>
+  );
+}

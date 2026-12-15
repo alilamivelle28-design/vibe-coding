@@ -131,29 +131,37 @@ export function estAVenir(e: Pick<Evenement, "debut" | "fin">, aujourdhui: strin
   return (e.fin ?? e.debut) >= aujourdhui;
 }
 
-const jourMois = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
-const jourSeul = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" });
 
 function enDate(valeur: string) {
   return new Date(`${valeur}T00:00:00Z`);
 }
 
 // « mer. 16 décembre », « du lun. 21 au mar. 22 décembre », « du mer. 30 décembre au ven. 1 janvier ».
-export function formatPeriode(debut: string, fin: string | null): string {
+// `mots` : la langue du site (le français par défaut).
+export function formatPeriode(
+  debut: string,
+  fin: string | null,
+  mots: { locale: string; periode: (debut: string, fin: string) => string } = {
+    locale: "fr-FR",
+    periode: (d, f) => `du ${d} au ${f}`,
+  },
+): string {
+  const jourMois = new Intl.DateTimeFormat(mots.locale, { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+  const jourSeul = new Intl.DateTimeFormat(mots.locale, { weekday: "short", day: "numeric", timeZone: "UTC" });
   if (!fin || fin === debut) return jourMois.format(enDate(debut));
   const memeMois = debut.slice(0, 7) === fin.slice(0, 7);
-  return `du ${(memeMois ? jourSeul : jourMois).format(enDate(debut))} au ${jourMois.format(enDate(fin))}`;
+  return mots.periode((memeMois ? jourSeul : jourMois).format(enDate(debut)), jourMois.format(enDate(fin)));
 }
 
 // Pour la pastille de date des cartes : le jour (« 16 ») et le mois court (« déc. »).
-export function pastilleDate(debut: string): { jour: string; mois: string } {
+export function pastilleDate(debut: string, locale = "fr-FR"): { jour: string; mois: string } {
   const d = enDate(debut);
   return {
     jour: String(d.getUTCDate()),
-    mois: new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" }).format(d),
+    mois: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(d),
   };
 }
 
-export function nomCampus(campus: Campus | null): string {
-  return campus ? CAMPUS[campus] : "Tous les campus";
+export function nomCampus(campus: Campus | null, tous = "Tous les campus"): string {
+  return campus ? CAMPUS[campus] : tous;
 }

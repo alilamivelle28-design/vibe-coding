@@ -6,6 +6,8 @@ import { CAMPUS } from "@/lib/annonces";
 import { estFormationDeLaListe, FAMILLES_FORMATIONS } from "@/lib/formations";
 import { A_PROPOS_MAX, FORMATION_MAX, ouNull, ALTERNANCE_MAX, validerProfil, type ChampsProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 const champ =
   "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-rouge";
@@ -23,6 +25,8 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
   const [succes, setSucces] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.formulaireProfil;
 
   function changer(nom: Exclude<keyof ChampsProfil, "alternance">, valeur: string) {
     setChamps((c) => ({ ...c, [nom]: valeur }));
@@ -34,7 +38,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
     evenement.preventDefault();
     const probleme = validerProfil(champs);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
     setEnvoi(true);
@@ -52,7 +56,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
       .eq("id", id);
     setEnvoi(false);
     if (error) {
-      setErreur(`L'enregistrement n'a pas marché, réessaie. (Détail : ${error.code ?? "?"} · ${error.message})`);
+      setErreur(t.echec(`${error.code ?? "?"} · ${error.message}`));
       return;
     }
     setSucces(true);
@@ -63,7 +67,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
     <form onSubmit={enregistrer} className="mt-5 grid gap-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <fieldset className="sm:col-span-2">
-          <legend className={etiquette}>Alternance</legend>
+          <legend className={etiquette}>{t.alternance}</legend>
           <label className="mt-2 inline-flex cursor-pointer items-center gap-3 text-sm font-semibold">
             <button
               type="button"
@@ -85,26 +89,26 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
                 }`}
               />
             </button>
-            Je suis en alternance : {champs.alternance ? "oui" : "non"}
+            {t.jeSuisEnAlternance(champs.alternance)}
           </label>
           {champs.alternance && (
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-semibold">
-                Entreprise
+                {t.entreprise}
                 <input
                   value={champs.entreprise}
                   maxLength={ALTERNANCE_MAX}
-                  placeholder="Ex. : Agence Lumière"
+                  placeholder={t.exempleEntreprise}
                   onChange={(e) => changer("entreprise", e.target.value)}
                   className={champ}
                 />
               </label>
               <label className="block text-sm font-semibold">
-                Intitulé du poste
+                {t.poste}
                 <input
                   value={champs.poste}
                   maxLength={ALTERNANCE_MAX}
-                  placeholder="Ex. : Assistante vidéo"
+                  placeholder={t.exemplePoste}
                   onChange={(e) => changer("poste", e.target.value)}
                   className={champ}
                 />
@@ -114,7 +118,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
         </fieldset>
         <div className="sm:col-span-2">
           <label className={etiquette}>
-            Formation
+            {t.formation}
             <select
               value={autre ? AUTRE : champs.formation}
               onChange={(e) => {
@@ -128,7 +132,7 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
               }}
               className={`${champ} font-sans normal-case tracking-normal`}
             >
-              <option value="">Pas précisée</option>
+              <option value="">{t.pasPrecisee}</option>
               {FAMILLES_FORMATIONS.map((famille) => (
                 <optgroup key={famille.nom} label={famille.nom}>
                   {famille.formations.map((formation) => (
@@ -138,16 +142,16 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
                   ))}
                 </optgroup>
               ))}
-              <option value={AUTRE}>Autre (je l&apos;écris)</option>
+              <option value={AUTRE}>{t.autre}</option>
             </select>
           </label>
           {autre && (
             <label className="mt-3 block text-sm font-semibold">
-              Ta formation
+              {t.taFormation}
               <input
                 value={champs.formation}
                 maxLength={FORMATION_MAX}
-                placeholder="Ex. : M2 Data"
+                placeholder={t.exempleFormation}
                 onChange={(e) => changer("formation", e.target.value)}
                 className={champ}
               />
@@ -156,10 +160,10 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
         </div>
       </div>
       <fieldset>
-        <legend className={etiquette}>Mon campus</legend>
-        <p className="mt-1 text-sm text-noir/70">Affiché sur ton profil, pour qu&apos;on sache où te trouver.</p>
+        <legend className={etiquette}>{t.monCampus}</legend>
+        <p className="mt-1 text-sm text-noir/70">{t.monCampusTexte}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {[["", "Pas précisé"] as const, ...Object.entries(CAMPUS)].map(([valeur, texte]) => {
+          {[["", t.pasPrecise] as const, ...Object.entries(CAMPUS)].map(([valeur, texte]) => {
             const choisi = champs.campus === valeur;
             return (
               <label
@@ -185,12 +189,12 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
       </fieldset>
       <div>
         <label className={etiquette}>
-          À propos
+          {t.aPropos}
           <textarea
             value={champs.a_propos}
             maxLength={A_PROPOS_MAX}
             rows={5}
-            placeholder="Quelques lignes sur toi : ce que tu aimes faire, ce que tu proposes, ce que tu cherches."
+            placeholder={t.exempleAPropos}
             onChange={(e) => changer("a_propos", e.target.value)}
             className={`${champ} font-sans normal-case tracking-normal`}
           />
@@ -207,12 +211,12 @@ export default function FormulaireProfil({ id, initial }: { id: string; initial:
       )}
       {succes && (
         <p role="status" className="text-sm font-semibold">
-          Profil enregistré ✓
+          {t.enregistre}
         </p>
       )}
       <div>
         <button type="submit" disabled={envoi} className={bouton}>
-          {envoi ? "Enregistrement…" : "Enregistrer"}
+          {envoi ? textesSite.commun.enregistrement : textesSite.commun.enregistrer}
         </button>
       </div>
     </form>

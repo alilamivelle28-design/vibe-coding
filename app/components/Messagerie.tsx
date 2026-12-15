@@ -5,6 +5,7 @@ import FilMessages from "./FilMessages";
 import { COLONNES_MESSAGE, CLASSES_ETIQUETTE, dateCourte, etiquetteStatut, type Conversation, type Message } from "@/lib/messagerie";
 import { estAccessoire, estPersonnage } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
+import { textes } from "@/lib/i18n/serveur";
 
 // La messagerie : la liste des conversations à gauche, le fil à droite.
 // Sur téléphone, deux écrans : la liste (/messagerie), puis le fil en plein écran (/messagerie/<id>).
@@ -24,7 +25,9 @@ export default async function Messagerie({ selection }: { selection?: string }) 
     const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
     for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
   }
-  const etiquetteChoisie = choisie ? etiquetteStatut(choisie) : null;
+  const textesSite = await textes();
+  const t = textesSite.messagerie;
+  const etiquetteChoisie = choisie ? etiquetteStatut(choisie, textesSite.statuts) : null;
   const lienPhoto = (c: Conversation) => (c.photo ? (liens.get(c.photo) ?? null) : null);
 
   let messages: Message[] = [];
@@ -42,12 +45,12 @@ export default async function Messagerie({ selection }: { selection?: string }) 
     <div className="grid h-[calc(100dvh-11.5rem)] min-h-[420px] overflow-hidden rounded-[28px] border-2 border-noir/10 bg-white grid-cols-[minmax(0,1fr)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
       {/* La liste : cachée sur téléphone quand une conversation est ouverte. */}
       <nav
-        aria-label="Mes conversations"
+        aria-label={t.mesConversations}
         className={`min-h-0 flex-col overflow-y-auto border-noir/10 bg-lavande/60 md:flex md:border-r-2 ${choisie ? "hidden" : "flex"}`}
       >
         {error ? (
           <p role="alert" className="p-5 font-semibold text-rouge">
-            Les conversations n&apos;ont pas pu être chargées. Recharge la page dans un instant.
+            {t.erreur}
           </p>
         ) : conversations.length === 0 ? (
           <AucuneConversation />
@@ -57,7 +60,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
               const active = c.id === choisie?.id;
               const deMoi = c.dernier_texte ? c.dernier_auteur === moi : c.je_demande;
               const apercu = c.dernier_texte ?? c.demande_texte;
-              const etiquette = etiquetteStatut(c);
+              const etiquette = etiquetteStatut(c, textesSite.statuts);
               return (
                 <li key={c.id}>
                   <Link
@@ -75,7 +78,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={`truncate ${c.non_lus ? "font-bold" : "font-semibold"}`}>{c.prenom}</span>
-                        <span className="shrink-0 text-xs text-noir/60">{dateCourte(c.dernier_le)}</span>
+                        <span className="shrink-0 text-xs text-noir/60">{dateCourte(c.dernier_le, new Date(), textesSite.dates)}</span>
                       </span>
                       <span className="flex items-center gap-1.5">
                         {etiquette && (
@@ -87,12 +90,12 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                       </span>
                       <span className="flex items-center justify-between gap-2">
                         <span className={`truncate text-sm ${c.non_lus ? "font-semibold text-noir" : "text-noir/70"}`}>
-                          {apercu ? `${deMoi ? "Toi : " : ""}${apercu}` : "Dis bonjour 👋"}
+                          {apercu ? `${deMoi ? t.toi : ""}${apercu}` : t.disBonjour}
                         </span>
                         {c.non_lus > 0 && (
                           <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
                             {c.non_lus}
-                            <span className="sr-only"> non lu{c.non_lus > 1 ? "s" : ""}</span>
+                            <span className="sr-only">{t.nonLus(c.non_lus)}</span>
                           </span>
                         )}
                       </span>
@@ -106,13 +109,13 @@ export default async function Messagerie({ selection }: { selection?: string }) 
       </nav>
 
       {/* Le fil : caché sur téléphone tant qu'aucune conversation n'est ouverte. */}
-      <section aria-label={choisie ? `Conversation avec ${choisie.prenom}` : "Conversation"} className={`min-h-0 min-w-0 flex-col md:flex ${choisie ? "flex" : "hidden"}`}>
+      <section aria-label={choisie ? t.conversationAvec(choisie.prenom) : t.conversation} className={`min-h-0 min-w-0 flex-col md:flex ${choisie ? "flex" : "hidden"}`}>
         {choisie ? (
           <>
             <header className="flex items-center gap-3 border-b-2 border-noir/10 px-4 py-3">
               <Link
                 href="/messagerie"
-                aria-label="Retour aux conversations"
+                aria-label={t.retour}
                 className="-ml-1 grid size-9 place-items-center rounded-full text-xl hover:bg-gris md:hidden"
               >
                 ←
@@ -134,7 +137,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                       </span>
                     )}
                     <span className="truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">
-                      À propos de « {choisie.titre} »
+                      {t.aProposDe(choisie.titre)}
                     </span>
                   </span>
                 </span>
@@ -150,9 +153,9 @@ export default async function Messagerie({ selection }: { selection?: string }) 
         ) : (
           <div className="grid flex-1 place-items-center p-8 text-center">
             <div>
-              <p className="font-manuscrit text-4xl text-violet-fonce">choisis une conversation.</p>
+              <p className="font-manuscrit text-4xl text-violet-fonce">{t.choisis}</p>
               <p className="mt-2 text-noir/70">
-                Tes demandes de contact, envoyées et reçues. Une fois la demande acceptée, vous pouvez vous écrire.
+                {t.choisisTexte}
               </p>
             </div>
           </div>
@@ -162,26 +165,26 @@ export default async function Messagerie({ selection }: { selection?: string }) 
   );
 }
 
-function AucuneConversation() {
+async function AucuneConversation() {
+  const t = (await textes()).messagerie;
   return (
     <div className="p-6">
-      <p className="font-manuscrit text-3xl text-rouge">pas encore de conversation.</p>
+      <p className="font-manuscrit text-3xl text-rouge">{t.aucune}</p>
       <p className="mt-2 text-sm text-noir/70">
-        Demande le contact sur une annonce : la demande apparaît ici, « en attente », puis tu peux écrire dès
-        qu&apos;elle est acceptée.
+        {t.aucuneTexte}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Link
           href="/annonces"
           className="bg-noir px-4 py-2 font-titres text-base uppercase tracking-wide text-white hover:bg-rouge"
         >
-          Voir les annonces
+          {t.voirAnnonces}
         </Link>
         <Link
           href="/profil/modifier#demandes-recues"
           className="border border-noir bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white"
         >
-          Mes demandes
+          {t.mesDemandes}
         </Link>
       </div>
     </div>

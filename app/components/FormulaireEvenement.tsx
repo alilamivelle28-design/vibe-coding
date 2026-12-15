@@ -14,6 +14,8 @@ import {
   type BrouillonEvenement,
 } from "@/lib/evenements";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 const champ = "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
 const etiquette = "mt-5 block font-titres text-base uppercase tracking-wide";
@@ -36,6 +38,8 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
   const [info, setInfo] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.formulaireEvenement;
 
   function changer(cle: keyof BrouillonEvenement, valeur: string) {
     setEvenement((actuel) => ({ ...actuel, [cle]: valeur }));
@@ -47,7 +51,7 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
     e.preventDefault();
     const probleme = validateEvenement(evenement);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
     const supabase = createClient();
@@ -56,19 +60,17 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
       const { error } = await supabase.from("evenements").update(valeursEvenement(evenement)).eq("id", id);
       setEnvoi(false);
       if (error) {
-        setErreur(`L'enregistrement n'a pas marché. (Détail : ${error.code ?? "?"} · ${error.message})`);
+        setErreur(t.echec(`${error.code ?? "?"} · ${error.message}`));
         return;
       }
-      setInfo("Événement enregistré ✓ Les annonces de ses tâches sont à jour.");
+      setInfo(t.enregistre);
       router.refresh();
       return;
     }
     const { data, error } = await supabase.from("evenements").insert(valeursEvenement(evenement)).select("id").single();
     setEnvoi(false);
     if (error || !data) {
-      setErreur(
-        `L'enregistrement n'a pas marché. Seuls les administrateurs peuvent ajouter un événement. (Détail : ${error?.code ?? "?"} · ${error?.message ?? ""})`,
-      );
+      setErreur(t.echecCreation(`${error?.code ?? "?"} · ${error?.message ?? ""}`));
       return;
     }
     // On enchaîne sur la page de l'événement pour y ajouter des tâches.
@@ -78,27 +80,27 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
   return (
     <form onSubmit={envoyer} noValidate className="border border-noir bg-white p-6">
       <label htmlFor="ev-titre" className="block font-titres text-base uppercase tracking-wide">
-        Titre
+        {t.titre}
       </label>
       <input
         id="ev-titre"
         value={evenement.titre}
         maxLength={EVENEMENT_TITRE_MAX}
         onChange={(e) => changer("titre", e.target.value)}
-        placeholder="Ex. : Portes ouvertes · Lyon"
+        placeholder={t.exempleTitre}
         className={champ}
       />
 
       <div className="grid gap-x-4 sm:grid-cols-2">
         <div>
           <label htmlFor="ev-debut" className={etiquette}>
-            Date
+            {t.date}
           </label>
           <input id="ev-debut" type="date" value={evenement.debut} onChange={(e) => changer("debut", e.target.value)} className={champ} />
         </div>
         <div>
           <label htmlFor="ev-fin" className={etiquette}>
-            Jusqu&apos;au <span className="font-sans text-sm normal-case">(facultatif)</span>
+            {t.jusquau} <span className="font-sans text-sm normal-case">{t.facultatif}</span>
           </label>
           <input
             id="ev-fin"
@@ -111,23 +113,23 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
         </div>
         <div>
           <label htmlFor="ev-horaires" className={etiquette}>
-            Horaires <span className="font-sans text-sm normal-case">(facultatif)</span>
+            {t.horaires} <span className="font-sans text-sm normal-case">{t.facultatif}</span>
           </label>
           <input
             id="ev-horaires"
             value={evenement.horaires}
             maxLength={HORAIRES_MAX}
             onChange={(e) => changer("horaires", e.target.value)}
-            placeholder="Ex. : De 10h à 17h"
+            placeholder={t.exempleHoraires}
             className={champ}
           />
         </div>
         <div>
           <label htmlFor="ev-campus" className={etiquette}>
-            Campus
+            {t.campus}
           </label>
           <select id="ev-campus" value={evenement.campus} onChange={(e) => changer("campus", e.target.value)} className={champ}>
-            <option value="">Tous les campus</option>
+            <option value="">{textesSite.commun.tousLesCampus}</option>
             {Object.entries(CAMPUS).map(([valeur, texte]) => (
               <option key={valeur} value={valeur}>
                 {texte}
@@ -138,19 +140,19 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
       </div>
 
       <label htmlFor="ev-lieu" className={etiquette}>
-        Lieu <span className="font-sans text-sm normal-case">(facultatif)</span>
+        {t.lieu} <span className="font-sans text-sm normal-case">{t.facultatif}</span>
       </label>
       <input
         id="ev-lieu"
         value={evenement.lieu}
         maxLength={LIEU_MAX}
         onChange={(e) => changer("lieu", e.target.value)}
-        placeholder="Ex. : Campus ESP Lyon, amphi B"
+        placeholder={t.exempleLieu}
         className={champ}
       />
 
       <label htmlFor="ev-description" className={etiquette}>
-        Description
+        {t.description}
       </label>
       <textarea
         id="ev-description"
@@ -162,7 +164,7 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
       />
 
       <label htmlFor="ev-lien" className={etiquette}>
-        Lien <span className="font-sans text-sm normal-case">(facultatif, https://…)</span>
+        {t.lien} <span className="font-sans text-sm normal-case">{t.lienFacultatif}</span>
       </label>
       <input
         id="ev-lien"
@@ -183,7 +185,7 @@ export default function FormulaireEvenement({ id, initiale = vide }: { id?: stri
         disabled={envoi}
         className="mt-2 w-full bg-noir px-5 py-3 font-titres text-xl uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-60"
       >
-        {envoi ? "Enregistrement…" : id ? "Enregistrer l'événement" : "Créer l'événement"}
+        {envoi ? textesSite.commun.enregistrement : id ? t.enregistrer : t.creer}
       </button>
     </form>
   );

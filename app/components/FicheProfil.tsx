@@ -12,10 +12,9 @@ import {
   type ProfilPublic,
 } from "@/lib/profil";
 import type { createClient } from "@/lib/supabase/server";
+import { textes } from "@/lib/i18n/serveur";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-const moisAnnee = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 
 // Charge le profil public d'une personne : seulement des tables publiques pour les connectés
 // (profils_publics, competences, experiences, annonces). Jamais profils_prives : aucune coordonnée ici.
@@ -58,7 +57,7 @@ export async function lienPhoto(supabase: Supabase, chemin: string | null): Prom
 
 // La fiche façon LinkedIn : en-tête (pastille, prénom, alternance, formation, campus), à propos,
 // compétences, expériences, annonces. `estMoi` ajoute le bouton « Modifier le profil » et des conseils.
-export default function FicheProfil({
+export default async function FicheProfil({
   donnees,
   moi,
   demandees = [],
@@ -69,6 +68,10 @@ export default function FicheProfil({
 }) {
   const { profil, lienPhoto: photo, competences, experiences, annonces } = donnees;
   const estMoi = profil.id === moi;
+  const textesSite = await textes();
+  const t = textesSite.fiche;
+  const moisAnnee = new Intl.DateTimeFormat(textesSite.locale, { month: "long", year: "numeric" });
+  const alternance = ligneAlternance(profil, textesSite.alternance);
   // La bannière reprend les couleurs du personnage choisi (violet par défaut).
   const { corps, fond } = PERSONNAGES[profil.personnage ?? "violet"] ?? PERSONNAGES.violet;
 
@@ -97,23 +100,23 @@ export default function FicheProfil({
                 href="/profil/modifier"
                 className="bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge"
               >
-                Modifier le profil
+                {t.modifierProfil}
               </Link>
             )}
           </div>
           <h1 className="mt-4 font-titres text-4xl uppercase sm:text-5xl">{profil.prenom}</h1>
-          {ligneAlternance(profil) ? (
-            <p className="mt-1 text-lg">{ligneAlternance(profil)}</p>
+          {alternance ? (
+            <p className="mt-1 text-lg">{alternance}</p>
           ) : (
             estMoi &&
             !profil.alternance && (
               <p className="mt-1 text-noir/60">
-                En alternance ?{" "}
+                {t.enAlternance}{" "}
                 <Link
                   href="/profil/modifier#profil-public"
                   className="font-semibold text-noir underline underline-offset-4 hover:text-rouge"
                 >
-                  Indique-le
+                  {t.indiqueLe}
                 </Link>
               </p>
             )
@@ -123,7 +126,7 @@ export default function FicheProfil({
               {profil.formation && <span className="text-noir/70">{profil.formation}</span>}
               {profil.campus && (
                 <Link href="/campus" className="rounded-full bg-gris px-3 py-1 font-semibold hover:bg-lavande">
-                  <span aria-hidden>📍 </span>Campus de {CAMPUS[profil.campus] ?? profil.campus}
+                  <span aria-hidden>📍 </span>{t.campusDe(CAMPUS[profil.campus] ?? profil.campus)}
                 </Link>
               )}
             </div>
@@ -134,27 +137,27 @@ export default function FicheProfil({
                 href="/profil/modifier#profil-public"
                 className="font-semibold text-noir underline underline-offset-4 hover:text-rouge"
               >
-                Choisis ton campus
+                {t.choisisCampus}
               </Link>{" "}
-              pour qu&apos;on sache où te trouver.
+              {t.pourTeTrouver}
             </p>
           )}
-          <p className="mt-1 text-sm text-noir/50">Sur Entraide depuis {moisAnnee.format(new Date(profil.cree_le))}</p>
+          <p className="mt-1 text-sm text-noir/50">{t.depuis(moisAnnee.format(new Date(profil.cree_le)))}</p>
         </div>
       </section>
 
       {(profil.a_propos || estMoi) && (
-        <Bloc titre="À propos" couleur="bg-jaune">
+        <Bloc titre={t.aPropos} couleur="bg-jaune">
           {profil.a_propos ? (
             <p className="whitespace-pre-line leading-relaxed text-noir/85">{profil.a_propos}</p>
           ) : (
-            <Vide lien="/profil/modifier#profil-public">Présente-toi en quelques lignes.</Vide>
+            <Vide lien="/profil/modifier#profil-public" completer={t.completer}>{t.presenteToi}</Vide>
           )}
         </Bloc>
       )}
 
       {(competences.length > 0 || estMoi) && (
-        <Bloc titre="Compétences" couleur="bg-violet">
+        <Bloc titre={t.competences} couleur="bg-violet">
           {competences.length ? (
             <ul className="flex flex-wrap gap-2">
               {competences.map((c) => (
@@ -164,13 +167,13 @@ export default function FicheProfil({
               ))}
             </ul>
           ) : (
-            <Vide lien="/profil/modifier#mes-competences">Dépose ton CV : l&apos;IA te propose tes compétences.</Vide>
+            <Vide lien="/profil/modifier#mes-competences" completer={t.completer}>{t.deposeCv}</Vide>
           )}
         </Bloc>
       )}
 
       {(experiences.length > 0 || estMoi) && (
-        <Bloc titre="Expériences" couleur="bg-caramel">
+        <Bloc titre={t.experiences} couleur="bg-caramel">
           {experiences.length ? (
             <ol className="grid gap-5">
               {experiences.map((e) => (
@@ -189,25 +192,24 @@ export default function FicheProfil({
               ))}
             </ol>
           ) : (
-            <Vide lien="/profil/modifier#mes-experiences">Un stage, un job, un projet ou une asso : ajoute-les.</Vide>
+            <Vide lien="/profil/modifier#mes-experiences" completer={t.completer}>{t.ajouteExperiences}</Vide>
           )}
         </Bloc>
       )}
 
-      <Bloc couleur="bg-rouge" titre={estMoi ? "Mes annonces" : `Les annonces de ${profil.prenom}`}>
+      <Bloc couleur="bg-rouge" titre={estMoi ? t.mesAnnonces : t.annoncesDe(profil.prenom)}>
         {annonces.length ? (
           <AnnoncesDuProfil annonces={annonces} moi={moi} demandees={demandees} />
         ) : (
           <p className="text-noir/70">
-            {estMoi ? "Tu n'as pas encore publié d'annonce." : `${profil.prenom} n'a pas encore publié d'annonce.`}
+            {estMoi ? t.aucuneAnnonceMoi : t.aucuneAnnonce(profil.prenom)}
           </p>
         )}
       </Bloc>
 
       {!estMoi && (
         <p className="text-center text-sm text-noir/60">
-          🔒 Les coordonnées de {profil.prenom} restent privées. Elles s&apos;affichent seulement si {profil.prenom}{" "}
-          accepte ta demande de contact.
+          {t.coordonneesPrivees(profil.prenom)}
         </p>
       )}
     </div>
@@ -227,12 +229,12 @@ function Bloc({ titre, couleur, children }: { titre: string; couleur: string; ch
   );
 }
 
-function Vide({ lien, children }: { lien: string; children: React.ReactNode }) {
+function Vide({ lien, completer, children }: { lien: string; completer: string; children: React.ReactNode }) {
   return (
     <p className="text-noir/60">
       {children}{" "}
       <Link href={lien} className="font-semibold text-noir underline underline-offset-4 hover:text-rouge">
-        Compléter
+        {completer}
       </Link>
     </p>
   );

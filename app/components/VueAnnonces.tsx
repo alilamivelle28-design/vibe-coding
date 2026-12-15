@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CLE_ECARTEES, decisionSwipe, lireEcartees, type Decision } from "@/lib/swipe";
 import CarteAnnonce, { LigneAnnonce, type Annonce } from "./CarteAnnonce";
 import FenetreDemande from "./FenetreDemande";
+import { useTextes } from "@/lib/i18n/client";
+import type { Dictionnaire } from "@/lib/i18n/textes";
 
 type Mode = "liste" | "swipe";
 
@@ -35,6 +37,8 @@ export default function VueAnnonces({
   demandees: string[];
 }) {
   const [mode, setMode] = useState<Mode>("liste");
+  const textesSite = useTextes();
+  const t = textesSite.annonces;
   // Écartées : mémorisées sur ce téléphone. Vues : passées à droite pendant cette visite.
   const [ecartees, setEcartees] = useState<string[]>([]);
   const [vues, setVues] = useState<string[]>([]);
@@ -72,7 +76,7 @@ export default function VueAnnonces({
     const { annonce, depuisSwipe } = enDemande;
     if (envoyee) {
       setEnvoyees((actuelles) => [...actuelles, annonce.id]);
-      setMessage(`Demande envoyée à ${annonce.profils_publics?.prenom ?? "l'auteur"} ✓ Tu la suis dans « Modifier le profil ».`);
+      setMessage(t.demandeEnvoyeeA(annonce.profils_publics?.prenom ?? null));
     } else if (depuisSwipe) {
       // Demande annulée : la carte revient en haut de la pile.
       setVues((actuelles) => actuelles.filter((id) => id !== annonce.id));
@@ -89,7 +93,7 @@ export default function VueAnnonces({
 
   return (
     <>
-      <div role="group" aria-label="Affichage" className="mt-6 grid grid-cols-2 border border-noir md:hidden">
+      <div role="group" aria-label={t.affichage} className="mt-6 grid grid-cols-2 border border-noir md:hidden">
         {(["liste", "swipe"] as const).map((choix) => (
           <button
             key={choix}
@@ -100,7 +104,7 @@ export default function VueAnnonces({
               mode === choix ? "bg-noir text-white" : "bg-white"
             }`}
           >
-            {choix === "liste" ? "Liste" : "Swipe"}
+            {choix === "liste" ? t.liste : t.swipe}
           </button>
         ))}
       </div>
@@ -113,18 +117,18 @@ export default function VueAnnonces({
       {mode === "swipe" && (
         <div className="-mx-5 mt-6 overflow-x-hidden px-5 pb-2 md:hidden">
           {pile.length > 0 ? (
-            <PileSwipe annonce={pile[0]} suivante={pile[1]} reste={pile.length} decider={decider} />
+            <PileSwipe t={textesSite} annonce={pile[0]} suivante={pile[1]} reste={pile.length} decider={decider} />
           ) : (
             <div className="rounded-[28px] border border-dashed border-noir/40 p-8 text-center">
-              <p className="font-manuscrit text-3xl text-rouge">tu as tout vu !</p>
-              <p className="mt-2 text-noir/70">Reviens plus tard pour les nouvelles annonces.</p>
+              <p className="font-manuscrit text-3xl text-rouge">{t.toutVu}</p>
+              <p className="mt-2 text-noir/70">{t.revienPlusTard}</p>
               {(ecartees.length > 0 || vues.length > 0) && (
                 <button
                   type="button"
                   onClick={toutRevoir}
                   className="mt-4 border border-noir px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white"
                 >
-                  Revoir toutes les annonces
+                  {t.toutRevoir}
                 </button>
               )}
             </div>
@@ -139,18 +143,18 @@ export default function VueAnnonces({
       <ul className={`mt-8 flex-col gap-4 ${mode === "swipe" ? "hidden md:flex" : "flex"}`}>
         {annonces.map((annonce) => (
           <li key={annonce.id}>
-            <LigneAnnonce annonce={annonce}>
+            <LigneAnnonce t={textesSite} annonce={annonce}>
               {annonce.auteur === moi ? (
-                <p className="text-sm font-semibold text-noir/60 sm:text-center">C&apos;est ton annonce</p>
+                <p className="text-sm font-semibold text-noir/60 sm:text-center">{t.tonAnnonce}</p>
               ) : dejaDemandee(annonce.id) ? (
-                <p className="text-sm font-semibold sm:text-center">Demande envoyée ✓</p>
+                <p className="text-sm font-semibold sm:text-center">{t.demandeEnvoyee}</p>
               ) : (
                 <button
                   type="button"
                   onClick={() => setEnDemande({ annonce, depuisSwipe: false })}
                   className="w-full bg-noir px-4 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge"
                 >
-                  Demander le contact
+                  {t.demanderContact}
                 </button>
               )}
             </LigneAnnonce>
@@ -164,11 +168,13 @@ export default function VueAnnonces({
 }
 
 function PileSwipe({
+  t: textesSite,
   annonce,
   suivante,
   reste,
   decider,
 }: {
+  t: Dictionnaire;
   annonce: Annonce;
   suivante?: Annonce;
   reste: number;
@@ -178,6 +184,7 @@ function PileSwipe({
   const [glisse, setGlisse] = useState(false);
   const [sortie, setSortie] = useState<Decision | null>(null);
   const depart = useRef<number | null>(null);
+  const t = textesSite.annonces;
 
   function lancer(decision: Decision) {
     setSortie(decision);
@@ -216,12 +223,12 @@ function PileSwipe({
   return (
     <>
       <p className="mb-3 text-center text-sm text-noir/60">
-        {reste} annonce{reste > 1 ? "s" : ""} à découvrir · glisse à droite pour demander le contact, à gauche pour passer
+        {t.aDecouvrir(reste)}
       </p>
       <div className="relative">
         {suivante && (
           <div aria-hidden className="pointer-events-none absolute inset-0 scale-95 opacity-60">
-            <CarteAnnonce annonce={suivante} />
+            <CarteAnnonce t={textesSite} annonce={suivante} />
           </div>
         )}
         <div
@@ -237,20 +244,20 @@ function PileSwipe({
           }}
           className="relative cursor-grab select-none active:cursor-grabbing"
         >
-          <CarteAnnonce annonce={annonce} />
+          <CarteAnnonce t={textesSite} annonce={annonce} />
           <span
             aria-hidden
             style={{ opacity: x > 0 ? intensite : 0 }}
             className="absolute left-5 top-5 -rotate-12 border-4 border-noir bg-white px-3 py-1 font-titres text-2xl uppercase"
           >
-            Je réponds ✓
+            {t.jeReponds}
           </span>
           <span
             aria-hidden
             style={{ opacity: x < 0 ? intensite : 0 }}
             className="absolute right-5 top-5 rotate-12 border-4 border-rouge bg-white px-3 py-1 font-titres text-2xl uppercase text-rouge"
           >
-            Pas pour moi ✕
+            {t.pasPourMoi}
           </span>
         </div>
       </div>
@@ -258,7 +265,7 @@ function PileSwipe({
         <button
           type="button"
           onClick={() => lancer("pas-interessee")}
-          aria-label="Pas intéressée"
+          aria-label={t.pasInteressee}
           className="size-16 rounded-full border-2 border-rouge bg-white text-2xl text-rouge hover:bg-rouge hover:text-white"
         >
           ✕
@@ -266,7 +273,7 @@ function PileSwipe({
         <button
           type="button"
           onClick={() => lancer("interessee")}
-          aria-label="Demander le contact"
+          aria-label={t.demanderContact}
           className="size-16 rounded-full border-2 border-noir bg-noir text-2xl text-white hover:bg-rouge hover:border-rouge"
         >
           ✓

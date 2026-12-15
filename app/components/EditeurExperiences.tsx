@@ -14,6 +14,8 @@ import {
   type Experience,
 } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 const champ = "mt-1 w-full border border-noir bg-white px-3 py-2 text-base outline-none focus:ring-2 focus:ring-rouge";
 const etiquette = "block text-sm font-semibold";
@@ -32,6 +34,8 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.experiences;
 
   function ouvrir(experience?: Experience) {
     setEdition(experience?.id ?? "");
@@ -57,7 +61,7 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
     evenement.preventDefault();
     const probleme = validerExperience(champs);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
     const valeurs = {
@@ -75,8 +79,8 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
     if (error) {
       setErreur(
         error.message.includes("10 expériences")
-          ? `Tu as déjà ${EXPERIENCES_MAX} expériences : retires-en une avant d'en ajouter.`
-          : `L'enregistrement n'a pas marché, réessaie. (Détail : ${error.code ?? "?"} · ${error.message})`,
+          ? t.tropDExperiences(EXPERIENCES_MAX)
+          : t.echec(`${error.code ?? "?"} · ${error.message}`),
       );
       return;
     }
@@ -85,12 +89,12 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
   }
 
   async function retirer(experience: Experience) {
-    if (!window.confirm(`Retirer « ${experience.intitule} » de ton profil ?`)) return;
+    if (!window.confirm(t.confirmerRetrait(experience.intitule))) return;
     setEnvoi(true);
     const { error } = await createClient().from("experiences").delete().eq("id", experience.id);
     setEnvoi(false);
     if (error) {
-      setErreur("La suppression n'a pas marché, réessaie.");
+      setErreur(t.echecSuppression);
       return;
     }
     router.refresh();
@@ -110,13 +114,13 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
               </div>
               <div className="flex gap-2">
                 <button type="button" disabled={envoi} onClick={() => ouvrir(experience)} className={boutonSecondaire}>
-                  Modifier
+                  {textesSite.commun.modifier}
                 </button>
                 <button
                   type="button"
                   disabled={envoi}
                   onClick={() => retirer(experience)}
-                  aria-label={`Retirer ${experience.intitule}`}
+                  aria-label={t.retirer(experience.intitule)}
                   className="border border-noir px-3 font-bold hover:bg-rouge hover:text-white"
                 >
                   ✕
@@ -127,52 +131,52 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
         </ul>
       ) : (
         <p className="text-noir/80">
-          Pas encore d&apos;expérience. Un stage, une alternance, un job, un projet d&apos;école ou une asso : tout compte.
+          {t.aucune}
         </p>
       )}
 
       {edition === null ? (
         experiences.length < EXPERIENCES_MAX && (
           <button type="button" onClick={() => ouvrir()} className={`${bouton} mt-5`}>
-            + Ajouter une expérience
+            {t.ajouter}
           </button>
         )
       ) : (
         <form onSubmit={enregistrer} noValidate className="mt-5 grid gap-4 border-t-8 border-rouge bg-white p-5">
-          <p className="font-titres text-lg uppercase">{edition ? "Modifier l'expérience" : "Nouvelle expérience"}</p>
+          <p className="font-titres text-lg uppercase">{edition ? t.modifierExperience : t.nouvelle}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={`${etiquette} sm:col-span-2`}>
-              Intitulé *
+              {t.intitule}
               <input
                 value={champs.intitule}
                 maxLength={INTITULE_MAX}
-                placeholder="Ex. : Stage photographe"
+                placeholder={t.exempleIntitule}
                 onChange={(e) => changer("intitule", e.target.value)}
                 className={champ}
               />
             </label>
             <label className={etiquette}>
-              Entreprise, école ou asso
+              {t.structure}
               <input
                 value={champs.structure}
                 maxLength={STRUCTURE_MAX}
-                placeholder="Ex. : BDE de l'ESP"
+                placeholder={t.exempleStructure}
                 onChange={(e) => changer("structure", e.target.value)}
                 className={champ}
               />
             </label>
             <label className={etiquette}>
-              Période
+              {t.periode}
               <input
                 value={champs.periode}
                 maxLength={PERIODE_MAX}
-                placeholder="Ex. : sept. 2024 – juin 2025"
+                placeholder={t.exemplePeriode}
                 onChange={(e) => changer("periode", e.target.value)}
                 className={champ}
               />
             </label>
             <label className={`${etiquette} sm:col-span-2`}>
-              Ce que tu y as fait
+              {t.description}
               <textarea
                 value={champs.description}
                 maxLength={DESCRIPTION_EXPERIENCE_MAX}
@@ -189,10 +193,10 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
           )}
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={envoi} className={bouton}>
-              {envoi ? "Enregistrement…" : "Enregistrer"}
+              {envoi ? textesSite.commun.enregistrement : textesSite.commun.enregistrer}
             </button>
             <button type="button" onClick={() => setEdition(null)} className={boutonSecondaire}>
-              Annuler
+              {textesSite.commun.annuler}
             </button>
           </div>
         </form>
@@ -203,7 +207,7 @@ export default function EditeurExperiences({ experiences }: { experiences: Exper
         </p>
       )}
       <p className="mt-3 text-xs text-noir/60">
-        {experiences.length}/{EXPERIENCES_MAX} expériences · visibles par les étudiants connectés. Jamais de coordonnées.
+        {t.compteur(experiences.length, EXPERIENCES_MAX)}
       </p>
     </div>
   );

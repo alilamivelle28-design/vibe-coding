@@ -1,12 +1,21 @@
 import Link from "next/link";
 import type { Demande } from "@/lib/demandes";
 import BoutonsReponse from "./BoutonsReponse";
+import type { Dictionnaire } from "@/lib/i18n/textes";
 
-const dateCourte = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
-
-export default function CarteDemande({ demande, recue = false }: { demande: Demande; recue?: boolean }) {
+export default function CarteDemande({
+  demande,
+  recue = false,
+  t: textesSite,
+}: {
+  demande: Demande;
+  recue?: boolean;
+  t: Dictionnaire;
+}) {
+  const t = textesSite.carteDemande;
+  const dateCourte = new Intl.DateTimeFormat(textesSite.locale, { day: "numeric", month: "long" });
   const acceptee = demande.statut === "acceptee";
-  const etat = acceptee ? "Acceptée" : demande.statut === "refusee" ? "Refusée" : "En attente";
+  const etat = acceptee ? t.acceptee : demande.statut === "refusee" ? t.refusee : t.enAttente;
 
   return (
     <article className={`rounded-[28px] p-6 ${acceptee ? "bg-ciel/30" : "bg-gris"}`}>
@@ -15,14 +24,14 @@ export default function CarteDemande({ demande, recue = false }: { demande: Dema
         <span className={`rounded-full px-2.5 py-1 ${acceptee ? "bg-noir text-white" : "bg-white"}`}>{etat}</span>
       </div>
       <p className="mt-4 text-sm text-noir/60">
-        {recue ? "De" : "À"} <span className="font-semibold text-noir">{demande.prenom}</span>, le{" "}
+        {recue ? t.de : t.a} <span className="font-semibold text-noir">{demande.prenom}</span>, {t.le}{" "}
         {dateCourte.format(new Date(demande.cree_le))}
       </p>
       <p className="mt-2 whitespace-pre-line leading-relaxed">{demande.message}</p>
       {acceptee && (
         <dl className="mt-4 grid gap-2 border-t border-noir/20 pt-4 sm:grid-cols-2">
-          <Coordonnee nom="Téléphone" valeur={demande.telephone} />
-          <Coordonnee nom="E-mail" valeur={demande.email} />
+          <Coordonnee nom={t.telephone} valeur={demande.telephone} />
+          <Coordonnee nom={t.email} valeur={demande.email} />
         </dl>
       )}
       {acceptee && (
@@ -30,7 +39,7 @@ export default function CarteDemande({ demande, recue = false }: { demande: Dema
           href={`/messagerie/${demande.id}`}
           className="mt-4 inline-block bg-noir px-4 py-2 font-titres text-base uppercase tracking-wide text-white hover:bg-rouge"
         >
-          Écrire à {demande.prenom}
+          {t.ecrireA(demande.prenom)}
         </Link>
       )}
       {recue && demande.statut === "en_attente" && <BoutonsReponse id={demande.id} prenom={demande.prenom} />}

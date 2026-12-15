@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LigneAnnonce, type Annonce } from "./CarteAnnonce";
 import FenetreDemande from "./FenetreDemande";
+import { useTextes } from "@/lib/i18n/client";
 
 // Les annonces d'une personne, sur son profil public. Depuis le profil d'un autre, on peut demander le contact.
 export default function AnnoncesDuProfil({
@@ -18,11 +19,13 @@ export default function AnnoncesDuProfil({
   const [enDemande, setEnDemande] = useState<Annonce | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const dejaDemandee = (id: string) => demandees.includes(id) || envoyees.includes(id);
+  const textesSite = useTextes();
+  const t = textesSite.annonces;
 
   function fermer(envoyee: boolean) {
     if (enDemande && envoyee) {
       setEnvoyees((actuelles) => [...actuelles, enDemande.id]);
-      setMessage(`Demande envoyée à ${enDemande.profils_publics?.prenom ?? "l'auteur"} ✓`);
+      setMessage(textesSite.fiche.demandeEnvoyeeA(enDemande.profils_publics?.prenom ?? textesSite.demande.lAuteur));
     }
     setEnDemande(null);
   }
@@ -37,18 +40,18 @@ export default function AnnoncesDuProfil({
       <ul className="mt-4 flex flex-col gap-4">
         {annonces.map((annonce) => (
           <li key={annonce.id}>
-            <LigneAnnonce annonce={annonce} sansAuteur>
+            <LigneAnnonce t={textesSite} annonce={annonce} sansAuteur>
               {annonce.auteur === moi ? (
-                <p className="text-sm font-semibold text-noir/60 sm:text-center">C&apos;est ton annonce</p>
+                <p className="text-sm font-semibold text-noir/60 sm:text-center">{t.tonAnnonce}</p>
               ) : dejaDemandee(annonce.id) ? (
-                <p className="text-sm font-semibold sm:text-center">Demande envoyée ✓</p>
+                <p className="text-sm font-semibold sm:text-center">{t.demandeEnvoyee}</p>
               ) : (
                 <button
                   type="button"
                   onClick={() => setEnDemande(annonce)}
                   className="w-full bg-noir px-4 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge"
                 >
-                  Demander le contact
+                  {t.demanderContact}
                 </button>
               )}
             </LigneAnnonce>

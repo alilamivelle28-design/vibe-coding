@@ -3,8 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
 
 // Rafraîchit la session à chaque visite, pour que l'utilisateur reste connecté.
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+// `reecriture` : la page à servir à la place (la même avec la langue devant, voir proxy.ts).
+export async function updateSession(request: NextRequest, reecriture?: URL) {
+  const suite = () => (reecriture ? NextResponse.rewrite(reecriture, { request }) : NextResponse.next({ request }));
+  let response = suite();
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
     cookies: {
@@ -13,7 +15,7 @@ export async function updateSession(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = suite();
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );

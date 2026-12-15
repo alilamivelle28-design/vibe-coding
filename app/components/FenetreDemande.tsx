@@ -5,6 +5,8 @@ import { MESSAGE_MAX, messageErreurDemande, validateMessage } from "@/lib/demand
 import { IDEE_MAX } from "@/lib/redaction";
 import { createClient } from "@/lib/supabase/client";
 import type { Annonce } from "./CarteAnnonce";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 // Pop-in « Demander le contact » : un court message, puis l'auteur de l'annonce accepte ou non.
 // `fermer(true)` si la demande est partie, `fermer(false)` si on a annulé.
@@ -16,6 +18,8 @@ export default function FenetreDemande({
   fermer: (envoyee: boolean) => void;
 }) {
   const fenetre = useRef<HTMLDialogElement>(null);
+  const textesSite = useTextes();
+  const t = textesSite.demande;
   const [message, setMessage] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -76,13 +80,13 @@ export default function FenetreDemande({
         setTexteAvantIA(messageActuel.current.trim() ? messageActuel.current : null);
         setMessage(resultat.message.slice(0, MESSAGE_MAX));
         setErreur(null);
-        setInfoIA("C'est une proposition : relis-la et modifie-la avant d'envoyer.");
+        setInfoIA(t.iaProposition);
       } else {
-        erreurFinale = resultat.erreur ?? "L'IA n'a pas pu écrire ton message. Tu peux l'écrire à la main.";
+        erreurFinale = resultat.erreur ? traduireErreur(textesSite, resultat.erreur) : t.iaEchec;
       }
     } catch {
       if (controle.signal.aborted) return;
-      erreurFinale = "L'IA ne répond pas pour le moment. Tu peux écrire ton message à la main.";
+      erreurFinale = t.iaMuette;
     }
     appelIA.current = null;
     setErreurIA(erreurFinale);
@@ -94,14 +98,14 @@ export default function FenetreDemande({
     if (!annonce) return;
     const probleme = validateMessage(message);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
     setEnvoi(true);
     const { error } = await createClient().from("demandes").insert({ annonce: annonce.id, message: message.trim() });
     setEnvoi(false);
     if (error) {
-      setErreur(messageErreurDemande(error));
+      setErreur(traduireErreur(textesSite, messageErreurDemande(error)));
       return;
     }
     setMessage("");
@@ -110,7 +114,7 @@ export default function FenetreDemande({
     fermer(true);
   }
 
-  const prenom = annonce?.profils_publics?.prenom ?? "l'auteur";
+  const prenom = annonce?.profils_publics?.prenom ?? t.lAuteur;
 
   return (
     <dialog
@@ -125,17 +129,15 @@ export default function FenetreDemande({
     >
       <form onSubmit={envoyer} noValidate className="bg-papier p-6">
         <h2 id="titre-demande" className="font-titres text-3xl uppercase">
-          Demander le contact
+          {t.titre}
         </h2>
         <p className="mt-1 text-sm text-noir/70">
-          Pour « {annonce?.titre} ». {prenom} lira ton message et choisira de partager ou non son téléphone et son
-          e-mail. Les tiens ne seront visibles qu&apos;en cas d&apos;accord.
+          {t.intro(annonce?.titre ?? "", prenom)}
         </p>
         <div className="mt-5 border-l-8 border-rouge bg-gris/40 p-4">
-          <p className="font-titres text-base uppercase tracking-wide">Pas les mots ? L&apos;IA propose un message</p>
+          <p className="font-titres text-base uppercase tracking-wide">{t.iaTitre}</p>
           <p className="text-sm text-noir/70">
-            Elle part de l&apos;annonce et de ce que tu as déjà écrit (tes dispos, ton besoin). Tu relis et tu modifies
-            avant d&apos;envoyer. N&apos;y mets pas tes coordonnées.
+            {t.iaTexte}
           </p>
           <button
             type="button"
@@ -143,11 +145,11 @@ export default function FenetreDemande({
             disabled={redaction}
             className="mt-2 border border-noir bg-white px-4 py-3 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white disabled:opacity-60"
           >
-            {redaction ? "L'IA écrit…" : "Proposer un message"}
+            {redaction ? t.iaEcrit : t.proposer}
           </button>
           <p role="status" aria-live="polite" className="mt-2 text-sm">
             {redaction && (
-              <span className="animate-pulse">L&apos;IA écrit… Tu peux continuer à écrire à la main en attendant.</span>
+              <span className="animate-pulse">{t.iaEcritAttente}</span>
             )}
             {!redaction && infoIA && <span className="font-semibold">{infoIA}</span>}
             {!redaction && erreurIA && <span className="font-semibold text-rouge">{erreurIA}</span>}
@@ -161,13 +163,13 @@ export default function FenetreDemande({
                 }}
                 className="ml-2 underline hover:text-rouge"
               >
-                Revenir à mon texte
+                {t.revenirTexte}
               </button>
             )}
           </p>
         </div>
         <label htmlFor="message-demande" className="mt-5 block font-titres text-base uppercase tracking-wide">
-          Ton message
+          {t.tonMessage}
         </label>
         <textarea
           id="message-demande"
@@ -178,7 +180,7 @@ export default function FenetreDemande({
             setMessage(e.target.value);
             setErreur(null);
           }}
-          placeholder={`Salut ${prenom}, ton annonce m'intéresse parce que…`}
+          placeholder={t.exemple(prenom)}
           aria-describedby="erreur-demande"
           className="mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge"
         />
@@ -194,14 +196,14 @@ export default function FenetreDemande({
             onClick={annuler}
             className="flex-1 border border-noir px-4 py-3 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white"
           >
-            Annuler
+            {textesSite.commun.annuler}
           </button>
           <button
             type="submit"
             disabled={envoi}
             className="flex-[2] bg-noir px-4 py-3 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-60"
           >
-            {envoi ? "Envoi…" : "Envoyer la demande"}
+            {envoi ? textesSite.commun.envoi : t.envoyer}
           </button>
         </div>
       </form>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/annonces";
+import type { Dictionnaire } from "@/lib/i18n/textes";
 import { formatPeriode, nomCampus, pastilleDate, type Evenement } from "@/lib/evenements";
 
 // Fonds clairs de la palette ESP, en alternance d'une carte à l'autre (comme les cartes des campus).
@@ -14,14 +14,17 @@ export default function CarteEvenement({
   evenement,
   rang,
   admin,
+  t: textesSite,
 }: {
   evenement: Evenement;
   rang: number;
   admin: boolean;
+  t: Dictionnaire;
 }) {
-  const { jour, mois } = pastilleDate(evenement.debut);
+  const t = textesSite.evenements;
+  const { jour, mois } = pastilleDate(evenement.debut, textesSite.locale);
   const taches = [...(evenement.taches_evenement ?? [])].sort((a, b) => Number(a.pourvue) - Number(b.pourvue));
-  const ouvertes = taches.filter((t) => !t.pourvue).length;
+  const ouvertes = taches.filter((tache) => !tache.pourvue).length;
 
   return (
     <article className={`flex flex-col overflow-hidden rounded-[28px] ${FONDS[rang % FONDS.length]}`}>
@@ -34,12 +37,12 @@ export default function CarteEvenement({
           <span className="font-titres text-sm uppercase">{mois}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold first-letter:uppercase">{formatPeriode(evenement.debut, evenement.fin)}</p>
+          <p className="text-sm font-semibold first-letter:uppercase">{formatPeriode(evenement.debut, evenement.fin, textesSite.dates)}</p>
           <h2 className="mt-1 break-words font-titres text-2xl uppercase leading-tight">{evenement.titre}</h2>
           <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
             <li className="rounded-full bg-white px-2.5 py-1">
               <span aria-hidden>📍 </span>
-              {nomCampus(evenement.campus)}
+              {nomCampus(evenement.campus, textesSite.commun.tousLesCampus)}
             </li>
             {evenement.horaires && <li className="rounded-full bg-white px-2.5 py-1">🕒 {evenement.horaires}</li>}
           </ul>
@@ -50,21 +53,21 @@ export default function CarteEvenement({
         <p className="whitespace-pre-line leading-relaxed text-noir/80">{evenement.description}</p>
 
         {taches.length > 0 && (
-          <section aria-label="Tâches ouvertes aux étudiants" className="rounded-[20px] bg-white p-4">
+          <section aria-label={t.tachesOuvertes} className="rounded-[20px] bg-white p-4">
             <h3 className="font-manuscrit text-2xl leading-none text-rouge">
-              {ouvertes > 0 ? "on a besoin de toi !" : "toutes les tâches sont pourvues"}
+              {ouvertes > 0 ? t.besoinDeToi : t.toutesPourvues}
             </h3>
             <ul className="mt-2 flex flex-col gap-2">
-              {taches.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className={`font-semibold ${t.pourvue ? "text-noir/50 line-through" : ""}`}>{t.titre}</span>
+              {taches.map((tache) => (
+                <li key={tache.id} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className={`font-semibold ${tache.pourvue ? "text-noir/50 line-through" : ""}`}>{tache.titre}</span>
                   <span className="rounded-full border border-noir px-2 py-0.5 text-xs font-semibold">
-                    {CATEGORIES[t.categorie] ?? t.categorie}
+                    {textesSite.listes.categories[tache.categorie] ?? tache.categorie}
                   </span>
-                  {t.remunere && (
-                    <span className="rounded-full bg-caramel-fonce px-2 py-0.5 text-xs font-semibold text-white">Rémunéré</span>
+                  {tache.remunere && (
+                    <span className="rounded-full bg-caramel-fonce px-2 py-0.5 text-xs font-semibold text-white">{t.remunere}</span>
                   )}
-                  {t.pourvue && <span className="text-xs font-semibold text-noir/60">Pourvue ✓</span>}
+                  {tache.pourvue && <span className="text-xs font-semibold text-noir/60">{t.pourvue}</span>}
                 </li>
               ))}
             </ul>
@@ -73,7 +76,7 @@ export default function CarteEvenement({
                 href={`/annonces?evenement=${evenement.id}`}
                 className={`mt-3 inline-block bg-noir px-3 py-1.5 font-titres text-base uppercase tracking-wide text-white hover:bg-rouge ${focus}`}
               >
-                Proposer mon aide
+                {t.proposerAide}
               </Link>
             )}
           </section>
@@ -87,8 +90,8 @@ export default function CarteEvenement({
               rel="noopener noreferrer"
               className={`text-sm font-semibold underline underline-offset-4 hover:text-rouge ${focus}`}
             >
-              {evenement.source === "espub" ? "Sur espub.org" : "En savoir plus"}
-              <span className="sr-only"> (nouvel onglet)</span>
+              {evenement.source === "espub" ? t.surEspub : t.enSavoirPlus}
+              <span className="sr-only">{t.nouvelOnglet}</span>
             </a>
           ) : (
             <span />
@@ -98,7 +101,7 @@ export default function CarteEvenement({
               href={`/evenements/${evenement.id}`}
               className={`border border-noir bg-white px-3 py-1.5 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white ${focus}`}
             >
-              Gérer · tâches
+              {t.gerer}
             </Link>
           )}
         </div>

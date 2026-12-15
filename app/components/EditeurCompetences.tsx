@@ -14,6 +14,8 @@ import {
   type ChampsExperience,
 } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 const bouton =
   "bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-60";
@@ -45,6 +47,8 @@ export default function EditeurCompetences({
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.competences;
 
   async function analyser(fichier: File | undefined) {
     if (!fichier) return;
@@ -68,17 +72,17 @@ export default function EditeurCompetences({
         setExperiences(trouvees.map((e, i) => ({ ...e, cochee: i < place })));
         setInfo(
           resultat.competences.length || trouvees.length
-            ? "Voici ce que l'IA a trouvé dans ton CV. Corrige, supprime ou ajoute, décoche ce que tu ne veux pas, puis valide."
-            : "L'IA n'a rien trouvé dans ce CV. Ajoute tes compétences à la main ci-dessous.",
+            ? t.iaTrouve
+            : t.iaRien,
         );
       } else {
-        message = resultat.erreur ?? "L'IA n'a pas pu lire ton CV.";
+        message = resultat.erreur ? traduireErreur(textesSite, resultat.erreur) : t.iaIllisible;
       }
     } catch {
-      message = "L'IA ne répond pas pour le moment.";
+      message = t.iaMuette;
     }
     if (message) {
-      setErreur(`${message} Tu peux écrire tes compétences à la main ci-dessous.`);
+      setErreur(t.aLaMain(message));
     }
     setEtape("relecture");
   }
@@ -111,7 +115,7 @@ export default function EditeurCompetences({
     const cochees = experiences.filter((e) => e.cochee);
     const probleme = validerCompetences(propres) ?? validerExperiencesCochees(cochees, nombreExperiences);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
     setEnvoi(true);
@@ -119,7 +123,7 @@ export default function EditeurCompetences({
     const { error } = await supabase.rpc("enregistrer_mes_competences", { liste: propres });
     if (error) {
       setEnvoi(false);
-      setErreur(`L'enregistrement n'a pas marché, réessaie. (Détail : ${error.code ?? "?"} · ${error.message})`);
+      setErreur(t.echec(`${error.code ?? "?"} · ${error.message}`));
       return;
     }
     if (cochees.length) {
@@ -134,9 +138,7 @@ export default function EditeurCompetences({
       );
       if (erreurExperiences) {
         setEnvoi(false);
-        setErreur(
-          `Tes compétences sont enregistrées, mais pas les expériences : réessaie. (Détail : ${erreurExperiences.code ?? "?"} · ${erreurExperiences.message})`,
-        );
+        setErreur(t.echecExperiences(`${erreurExperiences.code ?? "?"} · ${erreurExperiences.message}`));
         return;
       }
     }
@@ -168,13 +170,12 @@ export default function EditeurCompetences({
           </ul>
         ) : (
           <p className="mt-4 text-noir/80">
-            Pas encore de compétences. Dépose ton CV en PDF : l&apos;IA te propose une liste, tu la relis avant
-            qu&apos;elle soit enregistrée.
+            {t.aucune}
           </p>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <label className={`${bouton} cursor-pointer`}>
-            {actuelles.length ? "Refaire avec mon CV" : "Remplir avec mon CV"}
+            {actuelles.length ? t.refaireCv : t.remplirCv}
             <input
               type="file"
               accept="application/pdf,.pdf"
@@ -186,12 +187,11 @@ export default function EditeurCompetences({
             />
           </label>
           <button type="button" className={boutonSecondaire} onClick={() => setEtape("relecture")}>
-            {actuelles.length ? "Modifier à la main" : "Écrire à la main"}
+            {actuelles.length ? t.modifierMain : t.ecrireMain}
           </button>
         </div>
         <p className="mt-3 text-xs text-noir/80">
-          PDF de 5 Mo au plus. L&apos;IA propose tes compétences et tes expériences. Ton CV n&apos;est pas conservé :
-          seul ce que tu valides est enregistré.
+          {t.aideCv}
         </p>
       </div>
     );
@@ -200,14 +200,14 @@ export default function EditeurCompetences({
   if (etape === "analyse") {
     return (
       <p role="status" className="mt-4 animate-pulse rounded-full bg-white px-4 py-2 font-semibold">
-        L&apos;IA lit ton CV… (jusqu&apos;à 20 secondes)
+        {t.iaLit}
       </p>
     );
   }
 
   return (
     <div className="mt-4 border-t-8 border-rouge bg-white p-5">
-      <p className="font-titres text-lg uppercase">Relis avant d&apos;enregistrer</p>
+      <p className="font-titres text-lg uppercase">{t.relis}</p>
       {info && <p className="mt-1 text-sm text-noir/80">{info}</p>}
       {erreur && (
         <p role="alert" className="mt-2 text-sm font-semibold text-rouge">
@@ -221,14 +221,14 @@ export default function EditeurCompetences({
             <input
               value={c}
               maxLength={COMPETENCE_MAX}
-              aria-label={`Compétence ${i + 1}`}
+              aria-label={t.competenceN(i + 1)}
               onChange={(e) => modifier(i, e.target.value)}
               className="min-w-0 flex-1 border border-noir px-3 py-2 outline-none focus:ring-2 focus:ring-rouge"
             />
             <button
               type="button"
               onClick={() => retirer(i)}
-              aria-label={`Supprimer ${c || "cette compétence"}`}
+              aria-label={t.supprimerCompetence(c)}
               className="border border-noir px-3 font-bold hover:bg-rouge hover:text-white"
             >
               ✕
@@ -242,25 +242,24 @@ export default function EditeurCompetences({
           <input
             value={nouvelle}
             maxLength={COMPETENCE_MAX}
-            placeholder="Ajouter une compétence (ex. : Montage vidéo)"
+            placeholder={t.exempleAjout}
             onChange={(e) => setNouvelle(e.target.value)}
             className="min-w-0 flex-1 border border-noir px-3 py-2 outline-none focus:ring-2 focus:ring-rouge"
           />
           <button type="submit" className={boutonSecondaire}>
-            Ajouter
+            {t.ajouter}
           </button>
         </form>
       )}
       <p className="mt-2 text-xs text-noir/60">
-        {liste.length}/{COMPETENCES_MAX} compétences · visibles par les étudiants connectés, avec ton prénom.
+        {t.compteur(liste.length, COMPETENCES_MAX)}
       </p>
 
       {experiences.length > 0 && (
         <fieldset className="mt-6 border-t border-noir/15 pt-5">
-          <legend className="font-titres text-lg uppercase">Expériences trouvées dans ton CV</legend>
+          <legend className="font-titres text-lg uppercase">{t.experiencesTrouvees}</legend>
           <p className="text-sm text-noir/80">
-            Décoche celles que tu ne veux pas montrer. Elles s&apos;ajoutent à « Mes expériences »
-            {nombreExperiences > 0 && ` (tu en as déjà ${nombreExperiences}, ${EXPERIENCES_MAX} au plus)`}.
+            {t.decoche(nombreExperiences, EXPERIENCES_MAX)}
           </p>
           <ul className="mt-3 grid gap-3">
             {experiences.map((e, i) => (
@@ -272,12 +271,12 @@ export default function EditeurCompetences({
                     onChange={(ev) => changerExperience(i, { cochee: ev.target.checked })}
                     className="size-5 accent-noir"
                   />
-                  Ajouter à mon profil
+                  {t.ajouterProfil}
                 </label>
                 {e.cochee && (
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <label className="text-sm font-semibold">
-                      Intitulé
+                      {t.intitule}
                       <input
                         value={e.intitule}
                         maxLength={INTITULE_MAX}
@@ -286,7 +285,7 @@ export default function EditeurCompetences({
                       />
                     </label>
                     <label className="text-sm font-semibold">
-                      Structure
+                      {t.structure}
                       <input
                         value={e.structure}
                         maxLength={STRUCTURE_MAX}
@@ -295,7 +294,7 @@ export default function EditeurCompetences({
                       />
                     </label>
                     <label className="text-sm font-semibold">
-                      Période
+                      {t.periode}
                       <input
                         value={e.periode}
                         maxLength={PERIODE_MAX}
@@ -304,7 +303,7 @@ export default function EditeurCompetences({
                       />
                     </label>
                     <label className="text-sm font-semibold sm:col-span-2">
-                      Description
+                      {t.description}
                       <textarea
                         value={e.description}
                         maxLength={DESCRIPTION_EXPERIENCE_MAX}
@@ -324,10 +323,10 @@ export default function EditeurCompetences({
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" onClick={valider} disabled={envoi} className={bouton}>
-          {envoi ? "Enregistrement…" : "Valider"}
+          {envoi ? textesSite.commun.enregistrement : t.valider}
         </button>
         <button type="button" onClick={annuler} disabled={envoi} className={boutonSecondaire}>
-          Annuler
+          {textesSite.commun.annuler}
         </button>
       </div>
     </div>
