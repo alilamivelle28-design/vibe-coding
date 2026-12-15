@@ -23,6 +23,10 @@ const texte = Figtree({
   subsets: ["latin"],
 });
 
+// Thème appliqué avant l'affichage (pas de flash) : le choix gardé dans le navigateur,
+// sinon le réglage de l'appareil, suivi en direct tant qu'aucun choix n'est gardé.
+const scriptTheme = `(function(){try{var h=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function a(){var t=localStorage.getItem("theme");h.setAttribute("data-theme",t==="dark"||t==="light"?t:m.matches?"dark":"light")}a();m.addEventListener("change",a)}catch(e){}})()`;
+
 // Une version de chaque page par langue (fr, en, es), préparée à l'avance.
 export function generateStaticParams() {
   return LANGUES.map((langue) => ({ langue }));
@@ -41,7 +45,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={langue}
       className={`${titres.variable} ${manuscrit.variable} ${texte.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <FournisseurLangue langue={langue}>{children}</FournisseurLangue>
       </body>

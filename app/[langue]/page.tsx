@@ -31,7 +31,7 @@ export default async function Home() {
         <section className="mx-auto w-full max-w-6xl px-3 sm:px-5">
           <div className="grid items-center gap-10 overflow-hidden rounded-[32px] bg-ciel px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-2">
             <div className="flex flex-col items-start gap-5">
-              <h1 className="font-titres text-5xl uppercase leading-[0.95] text-white sm:text-7xl">
+              <h1 className="font-titres text-5xl uppercase leading-[0.95] text-blanc sm:text-7xl">
                 {v.titre1}
                 <br />
                 {v.titre2}

@@ -73,8 +73,8 @@ async function ListeCampus() {
                     sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
                     className="object-cover transition duration-300 group-hover:scale-105"
                   />
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-noir/75 via-noir/10 to-transparent" />
-                  <h2 className="absolute bottom-3 left-4 right-4 font-titres text-3xl uppercase leading-none text-white drop-shadow">
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-encre/75 via-encre/10 to-transparent" />
+                  <h2 className="absolute bottom-3 left-4 right-4 font-titres text-3xl uppercase leading-none text-blanc drop-shadow">
                     {nom}
                   </h2>
                 </Link>

@@ -71,7 +71,7 @@ async function Bandeau({ prenom, bonjour, avatar }: { prenom?: string; bonjour?:
       <div aria-hidden className="absolute -bottom-10 right-40 hidden size-24 rotate-12 rounded-3xl bg-violet sm:block" />
       <div className="relative flex flex-wrap items-center justify-between gap-6">
         <div className="min-w-0">
-          <h1 className="font-titres text-4xl uppercase leading-[0.95] text-white sm:text-6xl">
+          <h1 className="font-titres text-4xl uppercase leading-[0.95] text-blanc sm:text-6xl">
             {bonjour ?? a.bonjour}
             {prenom ? (
               <>
@@ -84,7 +84,7 @@ async function Bandeau({ prenom, bonjour, avatar }: { prenom?: string; bonjour?:
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/annonces/nouvelle"
-              className={`inline-flex items-center gap-1 bg-violet px-4 py-2.5 font-titres text-lg uppercase tracking-wide text-noir hover:bg-violet-fonce ${focus}`}
+              className={`inline-flex items-center gap-1 bg-violet px-4 py-2.5 font-titres text-lg uppercase tracking-wide text-noir hover:bg-violet-fonce dark:hover:bg-violet dark:hover:brightness-125 ${focus}`}
             >
               <span aria-hidden>+</span> {a.publierAnnonce}
             </Link>
@@ -539,11 +539,11 @@ async function ApercuCampus() {
                   sizes="160px"
                   className="object-cover transition duration-300 group-hover:scale-105"
                 />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-noir/80 via-noir/10 to-transparent" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-encre/80 via-encre/10 to-transparent" />
                 {cle === moi?.campus && (
                   <span className="absolute left-2 top-2 rounded-full bg-jaune px-2 py-0.5 text-[11px] font-semibold">{t.monCampus}</span>
                 )}
-                <span className="absolute bottom-2 left-3 right-2 text-white">
+                <span className="absolute bottom-2 left-3 right-2 text-blanc">
                   <span className="block font-titres text-xl uppercase leading-none drop-shadow">{nom}</span>
                   {!error && (
                     <span className="text-xs font-semibold">

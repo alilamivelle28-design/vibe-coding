@@ -138,6 +138,8 @@ const fr = {
   },
 
   menuCompte: {
+    modeSombre: "Mode sombre",
+    modeClair: "Mode clair",
     monCompte: "Mon compte",
     monProfil: "Mon profil",
     modifierProfil: "Modifier le profil",

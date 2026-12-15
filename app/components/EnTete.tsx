@@ -35,7 +35,7 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
           <Link
             href="/annonces/nouvelle"
             aria-label={t.publierUneAnnonce}
-            className={`inline-flex items-center gap-1 whitespace-nowrap bg-violet px-3 py-2 font-titres text-base uppercase tracking-wide text-noir hover:bg-violet-fonce sm:px-4 sm:text-lg ${focus}`}
+            className={`inline-flex items-center gap-1 whitespace-nowrap bg-violet px-3 py-2 font-titres text-base uppercase tracking-wide text-noir hover:bg-violet-fonce dark:hover:bg-violet dark:hover:brightness-125 sm:px-4 sm:text-lg ${focus}`}
           >
             <span aria-hidden>+</span> {t.publier}
           </Link>

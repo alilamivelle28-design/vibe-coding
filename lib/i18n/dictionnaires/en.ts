@@ -136,6 +136,8 @@ const en: Dictionnaire = {
   },
 
   menuCompte: {
+    modeSombre: "Dark mode",
+    modeClair: "Light mode",
     monCompte: "My account",
     monProfil: "My profile",
     modifierProfil: "Edit profile",
