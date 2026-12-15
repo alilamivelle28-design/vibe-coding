@@ -15,7 +15,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 export default function PageEvenements({ searchParams }: { searchParams: Filtres }) {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Événements" }]} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16">
         <h1 className="font-titres text-5xl uppercase">
           Les <span className="bg-violet px-2">événements</span>

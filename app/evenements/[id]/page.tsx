@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import EnTete from "@/app/components/EnTete";
 import FormulaireEvenement from "@/app/components/FormulaireEvenement";
@@ -12,11 +11,8 @@ import { exigerConnexion } from "@/lib/supabase/connexion";
 export default function GererEvenement({ params }: PageProps<"/evenements/[id]">) {
   return (
     <>
-      <EnTete />
+      <EnTete chemin={[{ texte: "Événements", href: "/evenements" }, { texte: "Gérer l'événement" }]} />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16">
-        <Link href="/evenements" className="text-sm font-semibold underline underline-offset-4 hover:text-rouge">
-          ← Retour aux événements
-        </Link>
         <Suspense fallback={<p className="mt-6 text-noir/60">Chargement…</p>}>
           <Contenu params={params} />
         </Suspense>
@@ -45,7 +41,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="mt-3 font-titres text-5xl uppercase">Gérer l&apos;événement</h1>
+      <h1 className="font-titres text-5xl uppercase">Gérer l&apos;événement</h1>
       {evenement.source === "espub" && (
         <p className="mt-2 rounded-full bg-lavande px-4 py-2 text-center text-sm font-semibold">
           Relevé sur espub.org : vérifie les informations avant la démo.
