@@ -4,11 +4,10 @@ import Logo from "./Logo";
 import MenuCompte from "./MenuCompte";
 import { createClient } from "@/lib/supabase/server";
 
-// Deuxième ligne : le reste du menu.
+// Deuxième ligne : le reste du menu. « Mon profil » est seulement dans le menu du compte (l'icône).
 const liens = [
   { href: "/annonces", texte: "Annonces" },
   { href: "/campus", texte: "Campus" },
-  { href: "/profil", texte: "Mon profil" },
 ] as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge";
