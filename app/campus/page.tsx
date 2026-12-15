@@ -52,20 +52,24 @@ async function ListeCampus() {
             <li key={cle}>
               <article className="flex h-full flex-col overflow-hidden rounded-[20px] bg-gris">
                 {/* La ville est écrite sur la photo : la carte reste basse. */}
-                <div className="relative aspect-[2/1]">
+                <Link
+                  href={`/annonces?campus=${cle}`}
+                  aria-label={`Voir les annonces du campus de ${nom}`}
+                  className="group relative block aspect-[2/1] overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-rouge"
+                >
                   <Image
                     src={PHOTOS[cle]}
                     alt={`Le campus de ${nom}`}
                     placeholder="blur"
                     fill
                     sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover"
+                    className="object-cover transition duration-300 group-hover:scale-105"
                   />
                   <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-noir/75 via-noir/10 to-transparent" />
                   <h2 className="absolute bottom-3 left-4 right-4 font-titres text-3xl uppercase leading-none text-white drop-shadow">
                     {nom}
                   </h2>
-                </div>
+                </Link>
                 <div className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
                   <p className="text-sm text-noir/70">
                     {error ? "\u00a0" : n === 0 ? "Pas encore d'annonce" : `${n} annonce${n > 1 ? "s" : ""}`}
