@@ -37,7 +37,7 @@ export default function PageCampus() {
 async function ListeCampus() {
   const { supabase } = await exigerConnexion();
   // Seule la colonne campus est lue : aucune coordonnée, aucun texte d'annonce.
-  const { data, error } = await supabase.from("annonces").select("campus").not("campus", "is", null).limit(1000);
+  const { data, error } = await supabase.from("annonces").select("campus").not("campus", "is", null).eq("cloturee", false).limit(1000);
   const compte = new Map<string, number>();
   for (const { campus } of (data ?? []) as { campus: string }[]) compte.set(campus, (compte.get(campus) ?? 0) + 1);
 

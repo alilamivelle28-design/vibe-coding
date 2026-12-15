@@ -10,6 +10,8 @@ import { exigerConnexion } from "@/lib/supabase/connexion";
 
 type Filtres = Promise<{ [cle: string]: string | string[] | undefined }>;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const choix = "mt-1 w-full border border-noir bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-rouge";
 
 export default function Annonces({ searchParams }: { searchParams: Filtres }) {
@@ -43,6 +45,8 @@ async function lireFiltres(searchParams: Filtres) {
     type: estTypeAnnonce(parametres.type) ? parametres.type : "",
     categorie: estCategorie(parametres.categorie) ? parametres.categorie : "",
     campus: estCampus(parametres.campus) ? parametres.campus : "",
+    // ?evenement=… : seulement les annonces des tâches de cet événement (lien depuis la page Événements).
+    evenement: typeof parametres.evenement === "string" && UUID.test(parametres.evenement) ? parametres.evenement : "",
   };
 }
 
@@ -132,22 +136,41 @@ async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
 
 async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
   const { supabase, id: moi } = await exigerConnexion();
-  const { type, categorie, campus } = await lireFiltres(searchParams);
+  const { type, categorie, campus, evenement } = await lireFiltres(searchParams);
 
-  let requete = supabase.from("annonces").select(COLONNES_ANNONCE).order("cree_le", { ascending: false }).limit(100);
+  // Les annonces de tâches pourvues (événements) sortent du flux ; les demandes déjà reçues restent.
+  let requete = supabase
+    .from("annonces")
+    .select(COLONNES_ANNONCE)
+    .eq("cloturee", false)
+    .order("cree_le", { ascending: false })
+    .limit(100);
   if (type) requete = requete.eq("type", type);
   if (categorie) requete = requete.eq("categorie", categorie);
   if (campus) requete = requete.eq("campus", campus);
-  const [{ data, error }, { data: envoyees }] = await Promise.all([
+  if (evenement) requete = requete.eq("evenement", evenement);
+  const [{ data, error }, { data: envoyees }, { data: infoEvenement }] = await Promise.all([
     requete.overrideTypes<Annonce[], { merge: false }>(),
     supabase.rpc("mes_demandes_envoyees").select("annonce"),
+    evenement
+      ? supabase.from("evenements").select("titre").eq("id", evenement).maybeSingle<{ titre: string }>()
+      : Promise.resolve({ data: null }),
   ]);
   // Les pdp des auteurs : liens temporaires vers l'espace privé des photos.
   const annonces = data ? await ajouterPhotos(supabase, data) : [];
 
   return (
     <>
-
+      {evenement && (
+        <p className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-[20px] bg-rose px-4 py-3 text-sm font-semibold">
+          <span>
+            Les tâches de l&apos;événement {infoEvenement ? `« ${infoEvenement.titre} »` : "choisi"} : propose ton aide !
+          </span>
+          <Link href="/annonces" className="underline underline-offset-4 hover:text-rouge">
+            Voir toutes les annonces
+          </Link>
+        </p>
+      )}
       {error ? (
         <p role="alert" className="mt-8 font-semibold text-rouge">
           Les annonces n&apos;ont pas pu être chargées. Recharge la page dans un instant.
@@ -155,7 +178,7 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
       ) : annonces.length === 0 ? (
         <div className="mt-8 rounded-[28px] border border-dashed border-noir/40 p-8 text-center">
           <p className="font-manuscrit text-3xl text-rouge">
-            {type || categorie || campus ? "rien dans ce filtre pour l'instant." : "aucune annonce pour l'instant."}
+            {type || categorie || campus || evenement ? "rien dans ce filtre pour l'instant." : "aucune annonce pour l'instant."}
           </p>
           <p className="mt-2 text-noir/70">Lance-toi : la première annonce, c&apos;est peut-être la tienne.</p>
         </div>
