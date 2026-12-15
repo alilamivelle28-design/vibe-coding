@@ -1,0 +1,209 @@
+"use client";
+
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  ajouterMessage,
+  COLONNES_MESSAGE,
+  heureMessage,
+  jourMessage,
+  memeJour,
+  RAFRAICHISSEMENT_MS,
+  TEXTE_MAX,
+  validerTexte,
+  type Message,
+} from "@/lib/messagerie";
+import { createClient } from "@/lib/supabase/client";
+
+// Le fil d'une conversation : mes messages à droite (violet), ceux de l'autre à gauche (blanc).
+// Les nouveaux messages arrivent en direct (temps réel Supabase), avec un rafraîchissement de secours.
+// La base vérifie à chaque fois que je suis l'un des deux participants (012_messagerie.sql).
+export default function FilMessages({
+  demande,
+  moi,
+  prenom,
+  initiaux,
+}: {
+  demande: string;
+  moi: string;
+  prenom: string;
+  initiaux: Message[];
+}) {
+  const [messages, setMessages] = useState(initiaux);
+  const [texte, setTexte] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const bas = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [supabase] = useState(createClient);
+
+  // Marque comme lus les messages reçus, puis met à jour la pastille du menu et la liste.
+  const marquerLus = useCallback(async () => {
+    const { data } = await supabase
+      .from("messages")
+      .update({ lu_le: new Date().toISOString() })
+      .eq("demande", demande)
+      .neq("auteur", moi)
+      .is("lu_le", null)
+      .select("id");
+    if (data?.length) router.refresh();
+  }, [supabase, demande, moi, router]);
+
+  const recharger = useCallback(async () => {
+    const { data } = await supabase
+      .from("messages")
+      .select(COLONNES_MESSAGE)
+      .eq("demande", demande)
+      .order("cree_le", { ascending: true })
+      .limit(500);
+    if (!data) return;
+    setMessages((avant) => (data as Message[]).reduce(ajouterMessage, avant));
+    if ((data as Message[]).some((m) => m.auteur !== moi && !m.lu_le)) marquerLus();
+  }, [supabase, demande, moi, marquerLus]);
+
+  useEffect(() => {
+    marquerLus();
+    const canal = supabase
+      .channel(`messages-${demande}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: `demande=eq.${demande}` },
+        (charge) => {
+          const nouveau = charge.new as Message;
+          setMessages((avant) => ajouterMessage(avant, nouveau));
+          if (nouveau.auteur !== moi) marquerLus();
+        },
+      )
+      .subscribe();
+    const minuteur = window.setInterval(() => {
+      if (document.visibilityState === "visible") recharger();
+    }, RAFRAICHISSEMENT_MS);
+    return () => {
+      window.clearInterval(minuteur);
+      supabase.removeChannel(canal);
+    };
+  }, [supabase, demande, moi, marquerLus, recharger]);
+
+  // Toujours voir le dernier message.
+  useEffect(() => {
+    bas.current?.scrollIntoView({ block: "end" });
+  }, [messages.length]);
+
+  async function envoyer(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (envoi) return;
+    const probleme = validerTexte(texte);
+    if (probleme) {
+      setErreur(probleme);
+      return;
+    }
+    setEnvoi(true);
+    setErreur(null);
+    const { data, error } = await supabase
+      .from("messages")
+      .insert({ demande, texte: texte.trim() })
+      .select(COLONNES_MESSAGE)
+      .single();
+    setEnvoi(false);
+    if (error || !data) {
+      setErreur("Le message n'est pas parti. Vérifie ta connexion, puis réessaie.");
+      return;
+    }
+    setTexte("");
+    setMessages((avant) => ajouterMessage(avant, data as Message));
+    router.refresh();
+  }
+
+  const restant = TEXTE_MAX - texte.trim().length;
+
+  return (
+    <>
+      <div className="min-h-0 flex-1 overflow-y-auto bg-papier px-4 py-4" aria-live="polite">
+        {messages.length === 0 ? (
+          <div className="grid h-full place-items-center text-center">
+            <div>
+              <p className="font-manuscrit text-3xl text-violet-fonce">c&apos;est le début de votre échange.</p>
+              <p className="mt-1 text-sm text-noir/70">Écris le premier message à {prenom} pour vous organiser.</p>
+            </div>
+          </div>
+        ) : (
+          <ol className="flex flex-col gap-1.5">
+            {messages.map((m, i) => {
+              const deMoi = m.auteur === moi;
+              const nouveauJour = i === 0 || !memeJour(messages[i - 1].cree_le, m.cree_le);
+              const suiteDuMeme = !nouveauJour && messages[i - 1].auteur === m.auteur;
+              return (
+                <Fragment key={m.id}>
+                  {nouveauJour && (
+                    <li aria-hidden className="my-3 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
+                      {jourMessage(m.cree_le)}
+                    </li>
+                  )}
+                  <li className={`flex ${deMoi ? "justify-end" : "justify-start"} ${suiteDuMeme ? "" : "mt-2"}`}>
+                    <div
+                      className={`max-w-[80%] rounded-[20px] px-4 py-2 shadow-sm sm:max-w-[65%] ${
+                        deMoi ? "rounded-br-md bg-violet text-noir" : "rounded-bl-md border border-noir/10 bg-white"
+                      }`}
+                    >
+                      <span className="sr-only">{deMoi ? "Toi" : prenom} : </span>
+                      <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
+                      <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/50"}`}>
+                        {heureMessage(m.cree_le)}
+                        {deMoi && m.lu_le && <span> · Lu</span>}
+                      </p>
+                    </div>
+                  </li>
+                </Fragment>
+              );
+            })}
+          </ol>
+        )}
+        <div ref={bas} />
+      </div>
+
+      <form onSubmit={envoyer} className="border-t-2 border-noir/10 bg-white p-3">
+        {erreur && (
+          <p role="alert" className="mb-2 text-sm font-semibold text-rouge">
+            {erreur}
+          </p>
+        )}
+        <div className="flex items-end gap-2">
+          <label htmlFor={`texte-${demande}`} className="sr-only">
+            Ton message à {prenom}
+          </label>
+          <textarea
+            id={`texte-${demande}`}
+            value={texte}
+            onChange={(e) => {
+              setTexte(e.target.value);
+              if (erreur) setErreur(null);
+            }}
+            onKeyDown={(e) => {
+              // Entrée envoie, Maj + Entrée passe à la ligne (sur ordinateur).
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) {
+                e.preventDefault();
+                envoyer();
+              }
+            }}
+            rows={1}
+            maxLength={TEXTE_MAX + 50}
+            placeholder={`Écris à ${prenom}…`}
+            className="max-h-40 min-h-11 flex-1 resize-none rounded-[20px] border border-noir/30 bg-papier px-4 py-2.5 text-base outline-none [field-sizing:content] focus:border-noir focus:ring-2 focus:ring-violet"
+          />
+          <button
+            type="submit"
+            disabled={envoi || !texte.trim()}
+            className="h-11 shrink-0 bg-noir px-4 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-50"
+          >
+            {envoi ? "…" : "Envoyer"}
+          </button>
+        </div>
+        {restant < 100 && (
+          <p className={`mt-1 text-right text-xs ${restant < 0 ? "font-semibold text-rouge" : "text-noir/60"}`}>
+            {restant < 0 ? `${-restant} caractère${restant < -1 ? "s" : ""} en trop` : `${restant} caractère${restant > 1 ? "s" : ""} restant${restant > 1 ? "s" : ""}`}
+          </p>
+        )}
+      </form>
+    </>
+  );
+}
