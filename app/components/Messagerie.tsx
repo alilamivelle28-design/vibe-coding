@@ -2,13 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "./Avatar";
 import FilMessages from "./FilMessages";
-import { COLONNES_MESSAGE, dateCourte, type Conversation, type Message } from "@/lib/messagerie";
+import { COLONNES_MESSAGE, dateCourte, etiquetteStatut, type Conversation, type Message } from "@/lib/messagerie";
 import { estAccessoire, estPersonnage } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 
 // La messagerie : la liste des conversations à gauche, le fil à droite.
 // Sur téléphone, deux écrans : la liste (/messagerie), puis le fil en plein écran (/messagerie/<id>).
-// Une conversation = une demande de contact acceptée. La base ne renvoie que MES conversations (012_messagerie.sql).
+// Une conversation = une demande de contact : visible dès l'envoi, mais on n'écrit qu'après acceptation.
+// La base ne renvoie que MES conversations (013_messagerie_demandes.sql).
 export default async function Messagerie({ selection }: { selection?: string }) {
   const { supabase, id: moi } = await exigerConnexion();
   const { data, error } = await supabase.rpc("mes_conversations");
@@ -26,7 +27,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
   const lienPhoto = (c: Conversation) => (c.photo ? (liens.get(c.photo) ?? null) : null);
 
   let messages: Message[] = [];
-  if (choisie) {
+  if (choisie?.statut === "acceptee") {
     const { data: lus } = await supabase
       .from("messages")
       .select(COLONNES_MESSAGE)
@@ -53,7 +54,9 @@ export default async function Messagerie({ selection }: { selection?: string }) 
           <ul>
             {conversations.map((c) => {
               const active = c.id === choisie?.id;
-              const deMoi = c.dernier_auteur === moi;
+              const deMoi = c.dernier_texte ? c.dernier_auteur === moi : c.je_demande;
+              const apercu = c.dernier_texte ?? c.demande_texte;
+              const etiquette = etiquetteStatut(c.statut);
               return (
                 <li key={c.id}>
                   <Link
@@ -73,12 +76,19 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                         <span className={`truncate ${c.non_lus ? "font-bold" : "font-semibold"}`}>{c.prenom}</span>
                         <span className="shrink-0 text-xs text-noir/60">{dateCourte(c.dernier_le)}</span>
                       </span>
-                      <span className="block truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">
-                        {c.titre}
+                      <span className="flex items-center gap-1.5">
+                        {etiquette && (
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.statut === "refusee" ? "bg-gris text-noir/70" : "bg-jaune text-noir"}`}
+                          >
+                            {etiquette}
+                          </span>
+                        )}
+                        <span className="truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">{c.titre}</span>
                       </span>
                       <span className="flex items-center justify-between gap-2">
                         <span className={`truncate text-sm ${c.non_lus ? "font-semibold text-noir" : "text-noir/70"}`}>
-                          {c.dernier_texte ? `${deMoi ? "Toi : " : ""}${c.dernier_texte}` : "Dis bonjour 👋"}
+                          {apercu ? `${deMoi ? "Toi : " : ""}${apercu}` : "Dis bonjour 👋"}
                         </span>
                         {c.non_lus > 0 && (
                           <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
@@ -118,19 +128,35 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                 />
                 <span className="min-w-0">
                   <span className="block truncate font-titres text-2xl uppercase leading-none">{choisie.prenom}</span>
-                  <span className="block truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">
-                    À propos de « {choisie.titre} »
+                  <span className="flex items-center gap-1.5">
+                    {etiquetteStatut(choisie.statut) && (
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${choisie.statut === "refusee" ? "bg-gris text-noir/70" : "bg-jaune text-noir"}`}
+                      >
+                        {etiquetteStatut(choisie.statut)}
+                      </span>
+                    )}
+                    <span className="truncate text-xs font-semibold uppercase tracking-wide text-violet-fonce">
+                      À propos de « {choisie.titre} »
+                    </span>
                   </span>
                 </span>
               </Link>
             </header>
-            <FilMessages key={choisie.id} demande={choisie.id} moi={moi} prenom={choisie.prenom} initiaux={messages} />
+            <FilMessages
+              key={`${choisie.id}-${choisie.statut}`}
+              conversation={choisie}
+              moi={moi}
+              initiaux={messages}
+            />
           </>
         ) : (
           <div className="grid flex-1 place-items-center p-8 text-center">
             <div>
               <p className="font-manuscrit text-4xl text-violet-fonce">choisis une conversation.</p>
-              <p className="mt-2 text-noir/70">Tes échanges avec les personnes qui ont accepté ta demande, ou dont tu as accepté la demande.</p>
+              <p className="mt-2 text-noir/70">
+                Tes demandes de contact, envoyées et reçues. Une fois la demande acceptée, vous pouvez vous écrire.
+              </p>
             </div>
           </div>
         )}
@@ -144,8 +170,8 @@ function AucuneConversation() {
     <div className="p-6">
       <p className="font-manuscrit text-3xl text-rouge">pas encore de conversation.</p>
       <p className="mt-2 text-sm text-noir/70">
-        Une conversation s&apos;ouvre dès qu&apos;une demande de contact est acceptée : la tienne sur une annonce, ou
-        celle qu&apos;on t&apos;envoie.
+        Demande le contact sur une annonce : la demande apparaît ici, « en attente », puis tu peux écrire dès
+        qu&apos;elle est acceptée.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Link

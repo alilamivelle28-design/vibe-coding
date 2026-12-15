@@ -4,9 +4,14 @@ export const TEXTE_MAX = 1000;
 // Rafraîchissement de secours si le temps réel ne répond pas.
 export const RAFRAICHISSEMENT_MS = 20_000;
 
+// Une conversation = une demande de contact. Elle apparaît dès l'envoi de la demande,
+// mais on ne peut écrire qu'une fois la demande acceptée (013_messagerie_demandes.sql).
+// Le demandeur ne voit jamais « refusee » : sa demande reste « en_attente ».
+export type StatutConversation = "en_attente" | "acceptee" | "refusee";
+
 // Une ligne renvoyée par mes_conversations() : seulement des infos publiques sur l'autre personne.
 export type Conversation = {
-  id: string; // l'identifiant de la demande acceptée
+  id: string; // l'identifiant de la demande
   annonce: string;
   titre: string;
   autre: string;
@@ -14,11 +19,30 @@ export type Conversation = {
   personnage: string | null;
   accessoire: string | null;
   photo: string | null; // chemin dans l'espace « photos »
+  statut: StatutConversation;
+  je_demande: boolean; // true si c'est moi qui ai envoyé la demande
+  demande_texte: string; // le message de la demande de contact
+  demande_le: string;
   dernier_texte: string | null;
   dernier_auteur: string | null;
   dernier_le: string;
   non_lus: number;
 };
+
+// L'étiquette affichée dans la liste et en haut du fil (rien pour une conversation ouverte).
+export function etiquetteStatut(statut: StatutConversation): string | null {
+  if (statut === "en_attente") return "En attente";
+  if (statut === "refusee") return "Refusée";
+  return null;
+}
+
+// La phrase qui explique pourquoi on ne peut pas (encore) écrire.
+export function explicationStatut(c: Pick<Conversation, "statut" | "je_demande" | "prenom">): string | null {
+  if (c.statut === "acceptee") return null;
+  if (c.statut === "refusee") return `Tu as refusé la demande de ${c.prenom}. La conversation reste fermée.`;
+  if (c.je_demande) return `En attente de la réponse de ${c.prenom}. Tu pourras écrire dès que ta demande sera acceptée.`;
+  return `${c.prenom} attend ta réponse. Accepte pour discuter : vous verrez aussi le téléphone et l'e-mail de l'autre.`;
+}
 
 export type Message = {
   id: string;
