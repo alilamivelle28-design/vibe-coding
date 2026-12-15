@@ -1,6 +1,7 @@
-// Reçoit le CV en PDF, le fait lire par l'IA côté serveur, et renvoie une liste de compétences à relire.
+// Reçoit le CV en PDF, le fait lire par l'IA côté serveur, et renvoie des compétences et des expériences à relire.
 // Rien n'est enregistré ici : l'étudiant relit puis valide sur son profil. Le CV n'est jamais conservé.
 import { lireReponseIA, verifierFichierCV } from "@/lib/competences";
+import { lireExperiencesIA } from "@/lib/experiences-cv";
 import { extraireCompetencesDuCV } from "@/lib/ia/gemini";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,5 +43,11 @@ export async function POST(requete: Request) {
   if (!competences) {
     return Response.json({ erreur: "La réponse de l'IA était illisible." }, { status: 502 });
   }
-  return Response.json({ competences });
+  // Les expériences déjà sur mon profil ne sont pas reproposées (seulement les miennes : filtre sur l'utilisateur connecté).
+  const { data: existantes } = await supabase
+    .from("experiences")
+    .select("intitule, structure")
+    .eq("utilisateur", data.claims.sub);
+  const experiences = lireExperiencesIA(resultat.texte, existantes ?? []) ?? [];
+  return Response.json({ competences, experiences, nombreExperiences: existantes?.length ?? 0 });
 }

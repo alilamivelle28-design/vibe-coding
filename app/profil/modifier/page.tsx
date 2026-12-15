@@ -132,11 +132,21 @@ async function ContenuProfil() {
         <p className="mt-1 text-sm text-noir/80">
           Visibles par les étudiants connectés, avec ton prénom. Jamais tes coordonnées.
         </p>
-        <EditeurCompetences actuelles={(mesCompetences ?? []).map((c) => c.libelle)} />
+        <EditeurCompetences
+          actuelles={(mesCompetences ?? []).map((c) => c.libelle)}
+          nombreExperiences={mesExperiences?.length ?? 0}
+        />
       </section>
 
       <section id="mes-experiences" className="mt-12 scroll-mt-6 rounded-[28px] bg-rose p-7">
         <h2 className="font-titres text-3xl uppercase">Mes expériences</h2>
+        <p className="mt-1 text-sm text-noir/80">
+          Astuce : « Remplir avec mon CV », dans{" "}
+          <a href="#mes-competences" className="font-semibold underline underline-offset-4 hover:text-rouge">
+            Mes compétences
+          </a>
+          , te propose aussi tes expériences.
+        </p>
         <EditeurExperiences experiences={mesExperiences ?? []} />
       </section>
 

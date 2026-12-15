@@ -59,7 +59,7 @@ async function demanderJSON(
 }
 
 // Envoie le CV (PDF) à Gemini et renvoie la réponse brute (texte JSON), sans jamais lui faire confiance : elle est
-// ensuite contrôlée par lireReponseIA.
+// ensuite contrôlée par lireReponseIA (compétences) et lireExperiencesIA (expériences).
 export function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<ResultatIA> {
   return demanderJSON(
     "CV",
@@ -70,8 +70,23 @@ export function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<ResultatIA> {
     ],
     {
       type: "OBJECT",
-      properties: { competences: { type: "ARRAY", items: { type: "STRING" } } },
-      required: ["competences"],
+      properties: {
+        competences: { type: "ARRAY", items: { type: "STRING" } },
+        experiences: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              intitule: { type: "STRING" },
+              structure: { type: "STRING" },
+              periode: { type: "STRING" },
+              description: { type: "STRING" },
+            },
+            required: ["intitule", "structure", "periode", "description"],
+          },
+        },
+      },
+      required: ["competences", "experiences"],
     },
     0.2,
   );
