@@ -124,7 +124,7 @@ export default function FormulaireAnnonce({
       apresEnvoi();
       return;
     }
-    router.push("/profil#mes-annonces");
+    router.push("/profil/modifier#mes-annonces");
     router.refresh();
   }
 

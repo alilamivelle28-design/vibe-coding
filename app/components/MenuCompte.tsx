@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const element = "block w-full px-4 py-3 text-left text-sm font-semibold uppercase tracking-wide hover:bg-gris focus-visible:bg-gris focus-visible:outline-none";
 
-// Icône du compte en haut à droite : ouvre un petit menu (mon profil, déconnexion).
+// Icône du compte en haut à droite : ouvre un petit menu (mon profil, le modifier, mes demandes, déconnexion).
 // `children` reçoit la pastille du nombre de demandes en attente.
 export default function MenuCompte({ children }: { children?: React.ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
@@ -65,6 +65,16 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
           <li>
             <Link href="/profil" onClick={() => setOuvert(false)} className={element}>
               Mon profil
+            </Link>
+          </li>
+          <li>
+            <Link href="/profil/modifier" onClick={() => setOuvert(false)} className={element}>
+              Modifier le profil
+            </Link>
+          </li>
+          <li>
+            <Link href="/profil/modifier#demandes-recues" onClick={() => setOuvert(false)} className={element}>
+              Mes demandes
             </Link>
           </li>
           <li className="border-t border-noir/15">

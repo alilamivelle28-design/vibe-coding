@@ -72,7 +72,7 @@ export default function VueAnnonces({
     const { annonce, depuisSwipe } = enDemande;
     if (envoyee) {
       setEnvoyees((actuelles) => [...actuelles, annonce.id]);
-      setMessage(`Demande envoyée à ${annonce.profils_publics?.prenom ?? "l'auteur"} ✓ Tu la suis dans « Mon profil ».`);
+      setMessage(`Demande envoyée à ${annonce.profils_publics?.prenom ?? "l'auteur"} ✓ Tu la suis dans « Modifier le profil ».`);
     } else if (depuisSwipe) {
       // Demande annulée : la carte revient en haut de la pile.
       setVues((actuelles) => actuelles.filter((id) => id !== annonce.id));

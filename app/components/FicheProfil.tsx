@@ -1,0 +1,223 @@
+import Link from "next/link";
+import Avatar from "./Avatar";
+import AnnoncesDuProfil from "./AnnoncesDuProfil";
+import { COLONNES_ANNONCE, type Annonce } from "./CarteAnnonce";
+import { CAMPUS } from "@/lib/annonces";
+import {
+  COLONNES_EXPERIENCE,
+  COLONNES_PROFIL,
+  ligneAlternance,
+  type Experience,
+  type ProfilPublic,
+} from "@/lib/profil";
+import type { createClient } from "@/lib/supabase/server";
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+const moisAnnee = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+
+// Charge le profil public d'une personne : seulement des tables publiques pour les connectés
+// (profils_publics, competences, experiences, annonces). Jamais profils_prives : aucune coordonnée ici.
+// Renvoie null si la personne n'existe pas.
+export async function chargerProfil(supabase: Supabase, id: string) {
+  const [{ data: profil }, { data: competences }, { data: experiences }, { data: annonces }] = await Promise.all([
+    supabase.from("profils_publics").select(COLONNES_PROFIL).eq("id", id).maybeSingle<ProfilPublic>(),
+    supabase.from("competences").select("libelle").eq("utilisateur", id).order("cree_le").order("libelle"),
+    supabase
+      .from("experiences")
+      .select(COLONNES_EXPERIENCE)
+      .eq("utilisateur", id)
+      .order("cree_le", { ascending: false })
+      .overrideTypes<Experience[], { merge: false }>(),
+    supabase
+      .from("annonces")
+      .select(COLONNES_ANNONCE)
+      .eq("auteur", id)
+      .order("cree_le", { ascending: false })
+      .overrideTypes<Annonce[], { merge: false }>(),
+  ]);
+  if (!profil) return null;
+  return {
+    profil,
+    lienPhoto: await lienPhoto(supabase, profil.photo),
+    competences: (competences ?? []).map((c: { libelle: string }) => c.libelle),
+    experiences: experiences ?? [],
+    annonces: annonces ?? [],
+  };
+}
+
+// Les photos sont dans un espace privé : on crée un lien temporaire (1 h), seulement pour un étudiant connecté.
+export async function lienPhoto(supabase: Supabase, chemin: string | null): Promise<string | null> {
+  if (!chemin) return null;
+  const { data } = await supabase.storage.from("photos").createSignedUrl(chemin, 3600);
+  return data?.signedUrl ?? null;
+}
+
+// La fiche façon LinkedIn : en-tête (pastille, prénom, alternance, formation, campus), à propos,
+// compétences, expériences, annonces. `estMoi` ajoute le bouton « Modifier le profil » et des conseils.
+export default function FicheProfil({
+  donnees,
+  moi,
+  demandees = [],
+}: {
+  donnees: NonNullable<Awaited<ReturnType<typeof chargerProfil>>>;
+  moi: string;
+  demandees?: string[];
+}) {
+  const { profil, lienPhoto: photo, competences, experiences, annonces } = donnees;
+  const estMoi = profil.id === moi;
+
+  return (
+    <div className="grid gap-6">
+      <section className="overflow-hidden rounded-[28px] bg-white">
+        <div aria-hidden className="h-24 bg-violet sm:h-32" />
+        <div className="px-6 pb-7 sm:px-8">
+          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4 sm:-mt-16">
+            <Avatar
+              prenom={profil.prenom}
+              photo={photo}
+              personnage={profil.personnage}
+              accessoire={profil.accessoire}
+              className="size-24 border-4 border-white text-4xl sm:size-32 sm:text-5xl"
+            />
+            {estMoi && (
+              <Link
+                href="/profil/modifier"
+                className="bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge"
+              >
+                Modifier le profil
+              </Link>
+            )}
+          </div>
+          <h1 className="mt-4 font-titres text-4xl uppercase sm:text-5xl">{profil.prenom}</h1>
+          {ligneAlternance(profil) ? (
+            <p className="mt-1 text-lg">{ligneAlternance(profil)}</p>
+          ) : (
+            estMoi &&
+            !profil.alternance && (
+              <p className="mt-1 text-noir/60">
+                En alternance ?{" "}
+                <Link
+                  href="/profil/modifier#profil-public"
+                  className="font-semibold text-noir underline underline-offset-4 hover:text-rouge"
+                >
+                  Indique-le
+                </Link>
+              </p>
+            )
+          )}
+          {(profil.formation || profil.campus) && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              {profil.formation && <span className="text-noir/70">{profil.formation}</span>}
+              {profil.campus && (
+                <Link href="/campus" className="rounded-full bg-gris px-3 py-1 font-semibold hover:bg-lavande">
+                  <span aria-hidden>📍 </span>Campus de {CAMPUS[profil.campus] ?? profil.campus}
+                </Link>
+              )}
+            </div>
+          )}
+          {estMoi && !profil.campus && (
+            <p className="mt-2 text-sm text-noir/60">
+              <Link
+                href="/profil/modifier#profil-public"
+                className="font-semibold text-noir underline underline-offset-4 hover:text-rouge"
+              >
+                Choisis ton campus
+              </Link>{" "}
+              pour qu&apos;on sache où te trouver.
+            </p>
+          )}
+          <p className="mt-1 text-sm text-noir/50">Sur Entraide depuis {moisAnnee.format(new Date(profil.cree_le))}</p>
+        </div>
+      </section>
+
+      {(profil.a_propos || estMoi) && (
+        <Bloc titre="À propos">
+          {profil.a_propos ? (
+            <p className="whitespace-pre-line leading-relaxed text-noir/85">{profil.a_propos}</p>
+          ) : (
+            <Vide lien="/profil/modifier#profil-public">Présente-toi en quelques lignes.</Vide>
+          )}
+        </Bloc>
+      )}
+
+      {(competences.length > 0 || estMoi) && (
+        <Bloc titre="Compétences">
+          {competences.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {competences.map((c) => (
+                <li key={c} className="rounded-full bg-ciel px-3 py-1 text-sm font-semibold">
+                  {c}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Vide lien="/profil/modifier#mes-competences">Dépose ton CV : l&apos;IA te propose tes compétences.</Vide>
+          )}
+        </Bloc>
+      )}
+
+      {(experiences.length > 0 || estMoi) && (
+        <Bloc titre="Expériences">
+          {experiences.length ? (
+            <ol className="grid gap-5">
+              {experiences.map((e) => (
+                <li key={e.id} className="flex gap-4">
+                  <span aria-hidden className="mt-1.5 size-3 shrink-0 rounded-full bg-violet-fonce" />
+                  <div className="min-w-0">
+                    <p className="font-semibold">{e.intitule}</p>
+                    {(e.structure || e.periode) && (
+                      <p className="text-sm text-noir/70">{[e.structure, e.periode].filter(Boolean).join(" · ")}</p>
+                    )}
+                    {e.description && (
+                      <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-noir/85">{e.description}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Vide lien="/profil/modifier#mes-experiences">Un stage, un job, un projet ou une asso : ajoute-les.</Vide>
+          )}
+        </Bloc>
+      )}
+
+      <Bloc titre={estMoi ? "Mes annonces" : `Les annonces de ${profil.prenom}`}>
+        {annonces.length ? (
+          <AnnoncesDuProfil annonces={annonces} moi={moi} demandees={demandees} />
+        ) : (
+          <p className="text-noir/70">
+            {estMoi ? "Tu n'as pas encore publié d'annonce." : `${profil.prenom} n'a pas encore publié d'annonce.`}
+          </p>
+        )}
+      </Bloc>
+
+      {!estMoi && (
+        <p className="text-center text-sm text-noir/60">
+          🔒 Les coordonnées de {profil.prenom} restent privées. Elles s&apos;affichent seulement si {profil.prenom}{" "}
+          accepte ta demande de contact.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Bloc({ titre, children }: { titre: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-[28px] bg-white px-6 py-6 sm:px-8">
+      <h2 className="mb-4 font-titres text-2xl uppercase">{titre}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Vide({ lien, children }: { lien: string; children: React.ReactNode }) {
+  return (
+    <p className="text-noir/60">
+      {children}{" "}
+      <Link href={lien} className="font-semibold text-noir underline underline-offset-4 hover:text-rouge">
+        Compléter
+      </Link>
+    </p>
+  );
+}
