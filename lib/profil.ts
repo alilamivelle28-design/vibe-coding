@@ -12,15 +12,20 @@ export const STRUCTURE_MAX = 80;
 export const PERIODE_MAX = 40;
 export const DESCRIPTION_EXPERIENCE_MAX = 400;
 
-// Les 6 personnages au choix, dans les couleurs du site (voir app/globals.css).
-// Les clés doivent rester identiques à la liste de supabase/migrations/008_photo_profil.sql (vérifié par un test).
+// Les 9 couleurs de personnage. Relevées dans le CSS d'espub.org (décembre 2026) : jaune #f4f14c (accent-1),
+// violet #c3a9e3 et prune #9465cd (accent-2), caramel #b26704 (accent-3), rouge #d10014 et rose #f2d4d7 (secondary).
+// Ciel, lavande et nuage viennent des couleurs de l'appli (app/globals.css).
+// Les clés doivent rester identiques à la liste de supabase/migrations/010_personnages_couleurs.sql (vérifié par un test).
 export const PERSONNAGES = {
   violet: { nom: "Violet", corps: "#c3a9e3", rayures: "#a687cf", joues: "#f59aa8", fond: "#f2ecf9" },
   prune: { nom: "Prune", corps: "#9465cd", rayures: "#7a4cb4", joues: "#f7b6c6", fond: "#f2ecf9" },
   ciel: { nom: "Ciel", corps: "#6ea6c8", rayures: "#538cb0", joues: "#f59aa8", fond: "#e4eff6" },
-  rouge: { nom: "Rouge", corps: "#e3001b", rayures: "#b80016", joues: "#ffc2cb", fond: "#fde6e9" },
+  rouge: { nom: "Rouge", corps: "#d10014", rayures: "#94000e", joues: "#ffc2cb", fond: "#f9ebec" },
   lavande: { nom: "Lavande", corps: "#f2ecf9", rayures: "#d9c8ef", joues: "#f59aa8", fond: "#c3a9e3" },
   nuage: { nom: "Nuage", corps: "#efefec", rayures: "#d4d4cf", joues: "#f59aa8", fond: "#6ea6c8" },
+  jaune: { nom: "Jaune", corps: "#f4f14c", rayures: "#d6d22c", joues: "#f59aa8", fond: "#c3a9e3" },
+  caramel: { nom: "Caramel", corps: "#b26704", rayures: "#965703", joues: "#f7b6c6", fond: "#fdf2e3" },
+  rose: { nom: "Rose", corps: "#f2d4d7", rayures: "#e3b3b8", joues: "#f59aa8", fond: "#d10014" },
 } as const;
 
 export type Personnage = keyof typeof PERSONNAGES;

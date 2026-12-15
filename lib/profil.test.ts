@@ -71,7 +71,7 @@ test("les campus du profil sont les mêmes que ceux de la base", () => {
 });
 
 test("les personnages du site sont les mêmes que ceux de la base", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/008_photo_profil.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/010_personnages_couleurs.sql", import.meta.url), "utf8");
   const liste = sql.match(/profils_publics_personnage_ok check \(personnage in \(([^)]*)\)/)?.[1] ?? "";
   const cles = [...liste.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
   assert.deepEqual(cles.sort(), Object.keys(PERSONNAGES).sort());
