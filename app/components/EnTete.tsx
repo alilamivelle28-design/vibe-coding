@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 // Deuxième ligne : le reste du menu. « Mon profil » est seulement dans le menu du compte (l'icône).
 const liens = [
+  { href: "/accueil", texte: "Accueil" },
   { href: "/annonces", texte: "Annonces" },
   { href: "/campus", texte: "Campus" },
   { href: "/evenements", texte: "Événements" },
@@ -22,7 +23,7 @@ export default function EnTete() {
   return (
     <header className="mx-auto w-full max-w-6xl px-5 pt-5 pb-3">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/annonces" aria-label="Entraide, retour aux annonces" className={focus}>
+        <Link href="/accueil" aria-label="Entraide, retour à l'accueil" className={focus}>
           <Logo />
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
