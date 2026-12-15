@@ -24,7 +24,7 @@ export default function CarteEvenement({
   const ouvertes = taches.filter((t) => !t.pourvue).length;
 
   return (
-    <article className={`flex h-full flex-col overflow-hidden rounded-[28px] ${FONDS[rang % FONDS.length]}`}>
+    <article className={`flex flex-col overflow-hidden rounded-[28px] ${FONDS[rang % FONDS.length]}`}>
       <div className="flex gap-4 p-5">
         <div
           aria-hidden
@@ -45,7 +45,7 @@ export default function CarteEvenement({
           </ul>
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
+      <div className="flex flex-col gap-3 px-5 pb-5">
         {evenement.lieu && <p className="text-sm font-semibold">{evenement.lieu}</p>}
         <p className="whitespace-pre-line leading-relaxed text-noir/80">{evenement.description}</p>
 
@@ -79,7 +79,7 @@ export default function CarteEvenement({
           </section>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           {evenement.lien ? (
             <a
               href={evenement.lien}

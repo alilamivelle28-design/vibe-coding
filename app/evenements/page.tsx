@@ -99,7 +99,7 @@ async function ListeEvenements({ searchParams }: { searchParams: Filtres }) {
           </p>
         </div>
       ) : (
-        <ul className="mt-8 grid gap-5 md:grid-cols-2">
+        <ul className="mt-8 grid items-start gap-5 md:grid-cols-2">
           {evenements.map((e, i) => (
             <li key={e.id}>
               <CarteEvenement evenement={e} rang={i} admin={estAdmin} />
