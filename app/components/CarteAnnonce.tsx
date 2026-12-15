@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CAMPUS, CATEGORIES, TYPES_ANNONCE, type Campus, type TypeAnnonce } from "@/lib/annonces";
 
 export type Annonce = {
@@ -37,6 +38,7 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
       <h2 className="mt-4 font-titres text-2xl uppercase leading-tight">{annonce.titre}</h2>
       <p className="mt-2 flex-1 whitespace-pre-line leading-relaxed text-noir/80">{annonce.description}</p>
       <p className="mt-4 text-sm text-noir/60">
+        {/* Pas de lien ici : cette carte sert aussi à la pile « swipe », où un lien gênerait le glissement. */}
         Par <span className="font-semibold text-noir">{annonce.profils_publics?.prenom ?? "un étudiant"}</span>, le{" "}
         {dateCourte.format(new Date(annonce.cree_le))}
       </p>
@@ -59,7 +61,16 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
 
 // Version « ligne » pour le flux d'annonces : une annonce par ligne, sur toute la largeur.
 // À gauche une vignette (je propose / je cherche), au milieu le texte, à droite (ou dessous sur téléphone) l'action.
-export function LigneAnnonce({ annonce, children }: { annonce: Annonce; children?: React.ReactNode }) {
+export function LigneAnnonce({
+  annonce,
+  children,
+  sansAuteur = false,
+}: {
+  annonce: Annonce;
+  children?: React.ReactNode;
+  // Sur le profil de l'auteur, inutile de répéter son prénom et ses compétences.
+  sansAuteur?: boolean;
+}) {
   const propose = annonce.type === "propose";
   const competences = (annonce.profils_publics?.competences ?? []).map((c) => c.libelle);
 
@@ -93,10 +104,16 @@ export function LigneAnnonce({ annonce, children }: { annonce: Annonce; children
           <h2 className="mt-2 break-words font-titres text-xl uppercase leading-tight sm:text-2xl">{annonce.titre}</h2>
           <p className="mt-1 line-clamp-3 break-words leading-relaxed text-noir/80 sm:line-clamp-2">{annonce.description}</p>
           <p className="mt-2 text-sm text-noir/60">
-            Par <span className="font-semibold text-noir">{annonce.profils_publics?.prenom ?? "un étudiant"}</span>
-            {" · "}le {dateCourte.format(new Date(annonce.cree_le))}
+            {sansAuteur ? (
+              <>Le {dateCourte.format(new Date(annonce.cree_le))}</>
+            ) : (
+              <>
+                Par <LienAuteur annonce={annonce} />
+                {" · "}le {dateCourte.format(new Date(annonce.cree_le))}
+              </>
+            )}
           </p>
-          {competences.length > 0 && (
+          {!sansAuteur && competences.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label="Ses compétences">
               {competences.slice(0, COMPETENCES_SUR_CARTE).map((c) => (
                 <li key={c} className="rounded-full bg-gris px-2.5 py-0.5">
@@ -112,5 +129,17 @@ export function LigneAnnonce({ annonce, children }: { annonce: Annonce; children
         {children && <div className="sm:w-56 sm:shrink-0">{children}</div>}
       </div>
     </article>
+  );
+}
+
+// Le prénom de l'auteur mène à son profil public (prénom, titre, compétences… jamais ses coordonnées).
+function LienAuteur({ annonce }: { annonce: Annonce }) {
+  return (
+    <Link
+      href={`/profil/${annonce.auteur}`}
+      className="font-semibold text-noir underline decoration-noir/30 underline-offset-4 hover:text-rouge hover:decoration-rouge"
+    >
+      {annonce.profils_publics?.prenom ?? "un étudiant"}
+    </Link>
   );
 }
