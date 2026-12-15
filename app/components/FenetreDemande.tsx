@@ -121,7 +121,7 @@ export default function FenetreDemande({
         annuler();
       }}
       onClick={(e) => e.target === e.currentTarget && annuler()}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-noir/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-encre/60"
     >
       <form onSubmit={envoyer} noValidate className="bg-papier p-6">
         <h2 id="titre-demande" className="font-titres text-3xl uppercase">

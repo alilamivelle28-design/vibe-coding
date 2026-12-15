@@ -203,7 +203,7 @@ export function BandeauAuteur({ annonce, lien = true }: { annonce: Annonce; lien
     <div
       className="flex min-w-0 items-center gap-3 rounded-[28px] py-1.5 pl-1.5 pr-4"
       // Fond : une teinte claire de la couleur du personnage (texte lisible), contour : ses rayures.
-      style={{ backgroundColor: `color-mix(in srgb, ${corps} 30%, white)`, boxShadow: `inset 0 0 0 2px ${rayures}` }}
+      style={{ backgroundColor: `color-mix(in srgb, ${corps} 30%, var(--carte))`, boxShadow: `inset 0 0 0 2px ${rayures}` }}
     >
       <Avatar
         prenom={prenom}

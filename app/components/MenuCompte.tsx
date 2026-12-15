@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import BoutonTheme from "./BoutonTheme";
 
 const element = "block w-full px-4 py-3 text-left text-sm font-semibold uppercase tracking-wide hover:bg-gris focus-visible:bg-gris focus-visible:outline-none";
 
@@ -76,6 +77,9 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
             <Link href="/profil/modifier#demandes-recues" onClick={() => setOuvert(false)} className={element}>
               Mes demandes
             </Link>
+          </li>
+          <li className="border-t border-noir/15">
+            <BoutonTheme className={element} />
           </li>
           <li className="border-t border-noir/15">
             <form action="/auth/deconnexion" method="post">

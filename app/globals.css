@@ -4,6 +4,7 @@
 :root {
   --noir: #0a0a0a;
   --blanc: #ffffff;
+  --carte: #ffffff;
   --papier: #f6f6f4;
   --rouge: #e3001b;
   --ciel: #6ea6c8;
@@ -19,7 +20,33 @@
   --rose: #f2d4d7;
 }
 
+/* Mode sombre : mêmes noms de couleurs, valeurs sombres. Le mode clair ci-dessus ne change pas.
+   « noir » devient la couleur du texte (clair), « white » celle des cartes (sombre).
+   Le script de app/layout.tsx met data-theme="dark" sur <html> (choix gardé ou réglage de l'appareil). */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --noir: #f1ecf6;
+  --carte: #1f1a27;
+  --papier: #14111a;
+  --rouge: #ff5d6e;
+  --ciel: #1e3a4c;
+  --gris: #2a2533;
+  --violet: #5e4389;
+  --violet-fonce: #c3a9e3;
+  --lavande: #2c2240;
+  --jaune: #575214;
+  --caramel: #8a5208;
+  --caramel-fonce: #e0a458;
+  --rose: #42262b;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
+  /* « white » suit le thème (fond des cartes) ; « blanc » et « encre » restent fixes (texte sur photo, ombres). */
+  --color-white: var(--carte);
+  --color-blanc: var(--blanc);
+  --color-encre: #0a0a0a;
   --color-noir: var(--noir);
   --color-papier: var(--papier);
   --color-rouge: var(--rouge);
