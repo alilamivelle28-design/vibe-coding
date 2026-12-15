@@ -3,6 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { COMPETENCE_MAX, COMPETENCES_MAX, validerCompetences } from "@/lib/competences";
+import { validerExperiencesCochees } from "@/lib/experiences-cv";
+import {
+  DESCRIPTION_EXPERIENCE_MAX,
+  EXPERIENCES_MAX,
+  INTITULE_MAX,
+  ouNull,
+  PERIODE_MAX,
+  STRUCTURE_MAX,
+  type ChampsExperience,
+} from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
 
 const bouton =
@@ -11,13 +21,26 @@ const boutonSecondaire =
   "border border-noir bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white disabled:opacity-60";
 
 type Etape = "repos" | "analyse" | "relecture";
+type ExperienceProposee = ChampsExperience & { cochee: boolean };
 
-// Écran de relecture : l'IA propose une liste à partir du CV, l'étudiant la corrige, puis valide.
-// Rien n'est enregistré avant le clic sur « Valider ». Si l'IA échoue, on passe en saisie manuelle.
-export default function EditeurCompetences({ actuelles }: { actuelles: string[] }) {
+const champ = "mt-1 w-full border border-noir bg-white px-3 py-2 text-base outline-none focus:ring-2 focus:ring-rouge";
+
+// Écran de relecture : l'IA propose des compétences et des expériences à partir du CV, l'étudiant les corrige,
+// décoche celles qu'il ne veut pas, puis valide. Rien n'est enregistré avant le clic sur « Valider ».
+// Si l'IA échoue, on passe en saisie manuelle.
+export default function EditeurCompetences({
+  actuelles,
+  nombreExperiences,
+}: {
+  actuelles: string[];
+  nombreExperiences: number;
+}) {
   const [etape, setEtape] = useState<Etape>("repos");
   const [liste, setListe] = useState<string[]>(actuelles);
   const [nouvelle, setNouvelle] = useState("");
+  // Les expériences trouvées dans le CV (déjà sans doublon avec celles du profil), toutes cochées au départ
+  // dans la limite de la place qui reste.
+  const [experiences, setExperiences] = useState<ExperienceProposee[]>([]);
   const [info, setInfo] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -33,13 +56,20 @@ export default function EditeurCompetences({ actuelles }: { actuelles: string[] 
       const donnees = new FormData();
       donnees.append("cv", fichier);
       const reponse = await fetch("/api/cv", { method: "POST", body: donnees });
-      const resultat = (await reponse.json()) as { competences?: string[]; erreur?: string };
+      const resultat = (await reponse.json()) as {
+        competences?: string[];
+        experiences?: ChampsExperience[];
+        erreur?: string;
+      };
       if (reponse.ok && Array.isArray(resultat.competences)) {
+        const trouvees = Array.isArray(resultat.experiences) ? resultat.experiences : [];
+        const place = Math.max(0, EXPERIENCES_MAX - nombreExperiences);
         setListe(resultat.competences);
+        setExperiences(trouvees.map((e, i) => ({ ...e, cochee: i < place })));
         setInfo(
-          resultat.competences.length
-            ? "Voici ce que l'IA a trouvé dans ton CV. Corrige, supprime ou ajoute, puis valide."
-            : "L'IA n'a trouvé aucune compétence dans ce CV. Ajoute-les à la main ci-dessous.",
+          resultat.competences.length || trouvees.length
+            ? "Voici ce que l'IA a trouvé dans ton CV. Corrige, supprime ou ajoute, décoche ce que tu ne veux pas, puis valide."
+            : "L'IA n'a rien trouvé dans ce CV. Ajoute tes compétences à la main ci-dessous.",
         );
       } else {
         message = resultat.erreur ?? "L'IA n'a pas pu lire ton CV.";
@@ -71,20 +101,47 @@ export default function EditeurCompetences({ actuelles }: { actuelles: string[] 
     setErreur(null);
   }
 
+  function changerExperience(index: number, modif: Partial<ExperienceProposee>) {
+    setExperiences((l) => l.map((e, i) => (i === index ? { ...e, ...modif } : e)));
+    setErreur(null);
+  }
+
   async function valider() {
     const propres = liste.map((c) => c.replace(/\s+/g, " ").trim());
-    const probleme = validerCompetences(propres);
+    const cochees = experiences.filter((e) => e.cochee);
+    const probleme = validerCompetences(propres) ?? validerExperiencesCochees(cochees, nombreExperiences);
     if (probleme) {
       setErreur(probleme);
       return;
     }
     setEnvoi(true);
-    const { error } = await createClient().rpc("enregistrer_mes_competences", { liste: propres });
-    setEnvoi(false);
+    const supabase = createClient();
+    const { error } = await supabase.rpc("enregistrer_mes_competences", { liste: propres });
     if (error) {
+      setEnvoi(false);
       setErreur(`L'enregistrement n'a pas marché, réessaie. (Détail : ${error.code ?? "?"} · ${error.message})`);
       return;
     }
+    if (cochees.length) {
+      // Un seul envoi : soit toutes les expériences cochées sont enregistrées, soit aucune.
+      const { error: erreurExperiences } = await supabase.from("experiences").insert(
+        cochees.map((e) => ({
+          intitule: ouNull(e.intitule) ?? "",
+          structure: ouNull(e.structure),
+          periode: ouNull(e.periode),
+          description: ouNull(e.description, true),
+        })),
+      );
+      if (erreurExperiences) {
+        setEnvoi(false);
+        setErreur(
+          `Tes compétences sont enregistrées, mais pas les expériences : réessaie. (Détail : ${erreurExperiences.code ?? "?"} · ${erreurExperiences.message})`,
+        );
+        return;
+      }
+    }
+    setEnvoi(false);
+    setExperiences([]);
     setEtape("repos");
     setInfo(null);
     router.refresh();
@@ -92,6 +149,7 @@ export default function EditeurCompetences({ actuelles }: { actuelles: string[] 
 
   function annuler() {
     setListe(actuelles);
+    setExperiences([]);
     setErreur(null);
     setInfo(null);
     setEtape("repos");
@@ -132,7 +190,8 @@ export default function EditeurCompetences({ actuelles }: { actuelles: string[] 
           </button>
         </div>
         <p className="mt-3 text-xs text-noir/80">
-          PDF de 5 Mo au plus. Ton CV n&apos;est pas conservé : seule la liste que tu valides est enregistrée.
+          PDF de 5 Mo au plus. L&apos;IA propose tes compétences et tes expériences. Ton CV n&apos;est pas conservé :
+          seul ce que tu valides est enregistré.
         </p>
       </div>
     );
@@ -195,6 +254,73 @@ export default function EditeurCompetences({ actuelles }: { actuelles: string[] 
       <p className="mt-2 text-xs text-noir/60">
         {liste.length}/{COMPETENCES_MAX} compétences · visibles par les étudiants connectés, avec ton prénom.
       </p>
+
+      {experiences.length > 0 && (
+        <fieldset className="mt-6 border-t border-noir/15 pt-5">
+          <legend className="font-titres text-lg uppercase">Expériences trouvées dans ton CV</legend>
+          <p className="text-sm text-noir/80">
+            Décoche celles que tu ne veux pas montrer. Elles s&apos;ajoutent à « Mes expériences »
+            {nombreExperiences > 0 && ` (tu en as déjà ${nombreExperiences}, ${EXPERIENCES_MAX} au plus)`}.
+          </p>
+          <ul className="mt-3 grid gap-3">
+            {experiences.map((e, i) => (
+              <li key={i} className={`border border-noir p-4 ${e.cochee ? "bg-lavande" : "bg-gris opacity-70"}`}>
+                <label className="flex items-center gap-2 font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={e.cochee}
+                    onChange={(ev) => changerExperience(i, { cochee: ev.target.checked })}
+                    className="size-5 accent-noir"
+                  />
+                  Ajouter à mon profil
+                </label>
+                {e.cochee && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label className="text-sm font-semibold">
+                      Intitulé
+                      <input
+                        value={e.intitule}
+                        maxLength={INTITULE_MAX}
+                        onChange={(ev) => changerExperience(i, { intitule: ev.target.value })}
+                        className={champ}
+                      />
+                    </label>
+                    <label className="text-sm font-semibold">
+                      Structure
+                      <input
+                        value={e.structure}
+                        maxLength={STRUCTURE_MAX}
+                        onChange={(ev) => changerExperience(i, { structure: ev.target.value })}
+                        className={champ}
+                      />
+                    </label>
+                    <label className="text-sm font-semibold">
+                      Période
+                      <input
+                        value={e.periode}
+                        maxLength={PERIODE_MAX}
+                        onChange={(ev) => changerExperience(i, { periode: ev.target.value })}
+                        className={champ}
+                      />
+                    </label>
+                    <label className="text-sm font-semibold sm:col-span-2">
+                      Description
+                      <textarea
+                        value={e.description}
+                        maxLength={DESCRIPTION_EXPERIENCE_MAX}
+                        rows={2}
+                        onChange={(ev) => changerExperience(i, { description: ev.target.value })}
+                        className={champ}
+                      />
+                    </label>
+                  </div>
+                )}
+                {!e.cochee && <p className="mt-1 text-sm">{[e.intitule, e.structure].filter(Boolean).join(" · ")}</p>}
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      )}
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" onClick={valider} disabled={envoi} className={bouton}>
