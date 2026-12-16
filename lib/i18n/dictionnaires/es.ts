@@ -405,7 +405,7 @@ const es: Dictionnaire = {
       phraseEnvoyee: "Se está cocinando. La pelota está en su tejado 🎾",
       phraseRecue: "La pelota está en tu tejado. Nada de ghosting 👻",
       phraseAcceptee: "¡Es un match! Ya podéis escribiros ✨",
-      phraseRefusee: "Esta vez no. Next, hay más anuncios 💪",
+      phraseRefusee: "Dijiste que no. Tu tiempo, tus reglas 💅",
     },
   },
 

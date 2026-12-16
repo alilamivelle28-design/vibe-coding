@@ -418,7 +418,7 @@ const fr = {
       phraseEnvoyee: "Ça mijote. La balle est dans son camp 🎾",
       phraseRecue: "La balle est dans ton camp. Pas de ghosting 👻",
       phraseAcceptee: "C'est un match ! Vous pouvez vous écrire ✨",
-      phraseRefusee: "Pas cette fois. Next, y'a d'autres annonces 💪",
+      phraseRefusee: "Tu as dit non. Ton temps, tes règles 💅",
     },
   },
 

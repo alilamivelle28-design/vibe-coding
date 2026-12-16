@@ -405,7 +405,7 @@ const en: Dictionnaire = {
       phraseEnvoyee: "Cooking. The ball's in their court 🎾",
       phraseRecue: "The ball's in your court. No ghosting 👻",
       phraseAcceptee: "It's a match! You can now message each other ✨",
-      phraseRefusee: "Not this time. Next, plenty more listings 💪",
+      phraseRefusee: "You said no. Your time, your rules 💅",
     },
   },
 

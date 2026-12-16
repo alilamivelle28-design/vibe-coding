@@ -60,6 +60,7 @@ type EtatEtape = "faite" | "en_cours" | "a_venir" | "refusee";
 
 // Le suivi en 3 étapes : envoyée (ou reçue) → acceptée → coordonnées visibles.
 // Une demande refusée s'arrête à la 2e étape, en rouge. Une petite phrase dit où on en est.
+// Seul celui qui reçoit voit un refus : la base montre « en attente » à celui qui a demandé (003).
 function Suivi({
   statut,
   recue,
