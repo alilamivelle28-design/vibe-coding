@@ -2,7 +2,7 @@ import "server-only";
 // Appel à l'IA Gemini (Google). Ce fichier ne s'exécute que sur le serveur :
 // la clé est lue dans les variables d'environnement de Vercel et n'est jamais envoyée au navigateur.
 import { CATEGORIES } from "../annonces.ts";
-import { PROMPT_ANNONCE, PROMPT_CV, PROMPT_DEMANDE } from "./prompts.ts";
+import { PROMPT_ANNONCE, PROMPT_CV, PROMPT_DEMANDE, consigneLangue } from "./prompts.ts";
 
 // « gemini-3.5-flash-lite » : modèle stable, rapide, qui lit les PDF et réfléchit au minimum par défaut.
 // (« gemini-flash-latest » ne répondait pas en 45 secondes, même pour un CV d'une page.)
@@ -23,6 +23,7 @@ async function demanderJSON(
   parties: Partie[],
   schema: object,
   temperature: number,
+  langue: string,
 ): Promise<ResultatIA> {
   const cle = process.env.GEMINI_API_KEY;
   if (!cle) return { ok: false, raison: "sans_cle" };
@@ -35,7 +36,7 @@ async function demanderJSON(
       signal: AbortSignal.timeout(DELAI_MAX_MS),
       body: JSON.stringify({
         // Les consignes vont dans systemInstruction ; le contenu de l'étudiant va à part, comme une simple donnée.
-        systemInstruction: { parts: [{ text: consignes }] },
+        systemInstruction: { parts: [{ text: consignes + consigneLangue(langue) }] },
         contents: [{ role: "user", parts: parties }],
         generationConfig: { temperature, responseMimeType: "application/json", responseSchema: schema },
       }),
@@ -60,7 +61,7 @@ async function demanderJSON(
 
 // Envoie le CV (PDF) à Gemini et renvoie la réponse brute (texte JSON), sans jamais lui faire confiance : elle est
 // ensuite contrôlée par lireReponseIA (compétences) et lireExperiencesIA (expériences).
-export function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<ResultatIA> {
+export function extraireCompetencesDuCV(pdf: ArrayBuffer, langue = "fr"): Promise<ResultatIA> {
   return demanderJSON(
     "CV",
     PROMPT_CV,
@@ -89,12 +90,13 @@ export function extraireCompetencesDuCV(pdf: ArrayBuffer): Promise<ResultatIA> {
       required: ["competences", "experiences"],
     },
     0.2,
+    langue,
   );
 }
 
 // Envoie la phrase brute (déjà vidée de toute coordonnée) et le type d'annonce, rien d'autre : ni nom, ni profil.
 // La réponse est ensuite contrôlée par lireReponseRedaction.
-export function proposerAnnonce(phrase: string, type: "propose" | "cherche"): Promise<ResultatIA> {
+export function proposerAnnonce(phrase: string, type: "propose" | "cherche", langue = "fr"): Promise<ResultatIA> {
   const sens = type === "cherche" ? "L'étudiant CHERCHE quelque chose." : "L'étudiant PROPOSE quelque chose.";
   return demanderJSON(
     "annonce",
@@ -110,6 +112,7 @@ export function proposerAnnonce(phrase: string, type: "propose" | "cherche"): Pr
       required: ["titre", "description", "categorie"],
     },
     0.4,
+    langue,
   );
 }
 
@@ -121,7 +124,7 @@ const neutraliser = (texte: string) => texte.replaceAll("<", "‹").replaceAll("
 
 // Envoie l'annonce (déjà vidée de toute coordonnée) et, si l'étudiant en a écrit une, son idée brute : rien d'autre,
 // ni le nom ni le profil de celui qui demande. La réponse est ensuite contrôlée par lireReponseDemande.
-export function proposerDemande(annonce: AnnoncePourDemande, idee: string): Promise<ResultatIA> {
+export function proposerDemande(annonce: AnnoncePourDemande, idee: string, langue = "fr"): Promise<ResultatIA> {
   const blocAnnonce = [
     `Type : ${annonce.type}`,
     `Catégorie : ${annonce.categorie}`,
@@ -140,5 +143,6 @@ export function proposerDemande(annonce: AnnoncePourDemande, idee: string): Prom
       required: ["message"],
     },
     0.5,
+    langue,
   );
 }

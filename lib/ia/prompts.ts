@@ -86,3 +86,17 @@ Règles :
 - Ne mets jamais de coordonnées : ni nom de famille, ni e-mail, ni téléphone, ni adresse, ni lien, ni réseau social.
   Ne demande pas non plus ses coordonnées à l'auteur : elles s'affichent seules s'il accepte.
 - Ne signe pas le message (pas de prénom ni de nom à la fin).`;
+
+// La langue des réponses de l'IA : celle choisie par l'étudiant sur le site (cookie « langue »).
+// En français, rien n'est ajouté : les consignes ci-dessus restent telles quelles.
+// En anglais ou en espagnol, une dernière consigne remplace « en français » ; les noms des champs JSON et les clés de
+// catégorie ne changent pas, pour que la réponse soit contrôlée de la même façon.
+const NOMS_LANGUES_IA = { en: "en anglais", es: "en espagnol" } as const;
+
+export function consigneLangue(langue: string): string {
+  if (langue !== "en" && langue !== "es") return "";
+  return `\n\nLangue : l'étudiant utilise le site ${NOMS_LANGUES_IA[langue]}. Écris tout le texte de ta réponse
+(titre, description, message, compétences, intitulés et descriptions d'expériences) ${NOMS_LANGUES_IA[langue]},
+à la place du français demandé plus haut. Garde exactement les mêmes noms de champs JSON et les mêmes clés de catégorie.
+Pour un CV, traduis les compétences et les descriptions, mais garde tels quels les noms propres (entreprises, écoles, logiciels).`;
+}

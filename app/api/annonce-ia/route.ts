@@ -3,7 +3,9 @@
 import { estTypeAnnonce } from "@/lib/annonces";
 import { proposerAnnonce } from "@/lib/ia/gemini";
 import { lireReponseRedaction, masquerCoordonnees, verifierPhrase } from "@/lib/redaction";
+import { COOKIE_LANGUE, langueDuCookie } from "@/lib/i18n/langues";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 
 export const maxDuration = 60;
 
@@ -32,7 +34,9 @@ export async function POST(requete: Request) {
 
   // L'IA ne reçoit que la phrase, vidée de toute coordonnée, et le type d'annonce : jamais le nom ni le profil.
   const phrase = masquerCoordonnees(String(corps.phrase).trim());
-  const resultat = await proposerAnnonce(phrase, estTypeAnnonce(corps.type) ? corps.type : "propose");
+  // Les réponses de l'IA suivent la langue choisie sur le site (le français par défaut).
+  const langue = langueDuCookie((await cookies()).get(COOKIE_LANGUE)?.value);
+  const resultat = await proposerAnnonce(phrase, estTypeAnnonce(corps.type) ? corps.type : "propose", langue);
   if (!resultat.ok) {
     return Response.json({ erreur: MESSAGES_PANNE[resultat.raison] }, { status: 503 });
   }
