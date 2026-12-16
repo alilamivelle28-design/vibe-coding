@@ -157,6 +157,8 @@ const fr = {
     liens: { annonces: "Annonces", campus: "Campus", evenements: "Événements", messagerie: "Messagerie", classement: "Classement" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", demandes en attente" : ", demande en attente"),
     messagesNonLus: (n: number): string => (n > 1 ? " messages non lus" : " message non lu"),
+    // Dans le menu du compte, à côté de « Mes demandes ».
+    demandesRecues: (n: number): string => (n > 1 ? `${n} reçues` : `${n} reçue`),
   },
 
   menuCompte: {

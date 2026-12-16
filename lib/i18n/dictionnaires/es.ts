@@ -155,6 +155,7 @@ const es: Dictionnaire = {
     liens: { annonces: "Anuncios", campus: "Campus", evenements: "Eventos", messagerie: "Mensajes", classement: "Clasificación" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", solicitudes pendientes" : ", solicitud pendiente"),
     messagesNonLus: (n: number): string => (n > 1 ? " mensajes sin leer" : " mensaje sin leer"),
+    demandesRecues: (n: number): string => (n > 1 ? `${n} nuevas` : `${n} nueva`),
   },
 
   menuCompte: {
