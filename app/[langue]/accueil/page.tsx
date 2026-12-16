@@ -58,12 +58,15 @@ export default async function Accueil() {
           <Suspense fallback={<Tuile titre={a.messagerie} couleur="bg-rouge" lien="/messagerie" fond="bg-lavande"><Chargement /></Tuile>}>
             <ApercuMessagerie />
           </Suspense>
-          <Suspense fallback={<Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose" className="lg:col-span-2"><Chargement /></Tuile>}>
-            <ApercuEvenements />
-          </Suspense>
-          <Suspense fallback={<Tuile titre={a.topCampus} couleur="bg-jaune" lien="/classement" className="lg:col-span-3"><Chargement /></Tuile>}>
-            <TopCampus />
-          </Suspense>
+          {/* Événements et podium empilés à côté de la messagerie : pas de trou dans la grille. */}
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+            <Suspense fallback={<Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose"><Chargement /></Tuile>}>
+              <ApercuEvenements />
+            </Suspense>
+            <Suspense fallback={<Tuile titre={a.topCampus} couleur="bg-jaune" lien="/classement" className="flex-1"><Chargement /></Tuile>}>
+              <TopCampus />
+            </Suspense>
+          </div>
           <Suspense fallback={<Tuile titre={a.lesCampus} couleur="bg-violet-fonce" lien="/campus" className="lg:col-span-3"><Chargement /></Tuile>}>
             <ApercuCampus />
           </Suspense>
@@ -356,14 +359,14 @@ async function ApercuProfil() {
   );
 }
 
-// ——— Messagerie : compteurs + 3 dernières conversations ———
+// ——— Messagerie : compteurs + 3 dernières conversations (5 sur ordi, pour remplir la colonne) ———
 
 async function ApercuMessagerie() {
   const { supabase } = await exigerConnexion();
   const { data, error } = await supabase.rpc("mes_conversations");
   const conversations = (data ?? []) as Conversation[];
   const { nonLus, recues, envoyees } = compteursMessagerie(conversations);
-  const recentes = conversations.slice(0, 3);
+  const recentes = conversations.slice(0, 5);
   const t = await textes();
   const a = t.accueil;
 
@@ -392,10 +395,10 @@ async function ApercuMessagerie() {
             </p>
           ) : (
             <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
-              {recentes.map((c) => {
+              {recentes.map((c, i) => {
                 const etiquette = etiquetteStatut(c, t.statuts);
                 return (
-                  <li key={c.id}>
+                  <li key={c.id} className={i >= 3 ? "max-lg:hidden" : undefined}>
                     <Link
                       href={`/messagerie/${c.id}`}
                       className={`flex items-center gap-3 rounded-[20px] bg-white px-3 py-2 hover:bg-violet ${focus}`}
@@ -474,7 +477,7 @@ async function ApercuEvenements() {
   const a = t.accueil;
 
   return (
-    <Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose" className="lg:col-span-2 lg:self-start">
+    <Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose">
       {error ? (
         <Erreur quoi={a.erreurEvenements} />
       ) : evenements.length === 0 ? (
@@ -588,7 +591,7 @@ async function TopCampus() {
   const t = textesSite.accueil;
 
   return (
-    <Tuile titre={t.topCampus} couleur="bg-jaune" lien="/classement?critere=campus" texteLien={t.voirClassement} className="lg:col-span-3">
+    <Tuile titre={t.topCampus} couleur="bg-jaune" lien="/classement?critere=campus" texteLien={t.voirClassement} className="flex-1">
       {erreur && !top.length ? (
         <Erreur quoi={t.erreurTop} />
       ) : !top.length ? (
@@ -596,7 +599,7 @@ async function TopCampus() {
       ) : (
         <>
           <p className="-mt-2 mb-4 text-sm text-noir/60">{t.topIntro}</p>
-          <ol className="mx-auto grid w-full max-w-3xl grid-cols-3 items-end gap-2 sm:gap-4">
+          <ol className="mx-auto mt-auto grid w-full max-w-3xl grid-cols-3 items-end gap-2 sm:gap-4">
             {PODIUM.map(({ place, ordre, hauteur, avatar, medaille }) => {
               const c = top[place - 1];
               if (!c) return <li key={place} aria-hidden className={ordre} />;
