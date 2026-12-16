@@ -573,6 +573,14 @@ const es: Dictionnaire = {
     voirLesAnnonces: "ver los anuncios",
     nAnnonces: (n: number): string => (n === 0 ? "todavía sin anuncios" : `${n} anuncio${n > 1 ? "s" : ""}`),
     monCampus: "Mi campus",
+    topCampus: "Los mejores campus",
+    voirClassement: "Clasificación",
+    topIntro: "Ordenados por misiones cumplidas por sus estudiantes.",
+    erreurTop: "No se han podido cargar los mejores campus",
+    aucunTop: "todavía no hay misiones cumplidas.",
+    missionsCampus: (n: number) => `${n} misión${n > 1 ? "es" : ""}`,
+    starDuCampus: "Estrella del campus",
+    rangCampus: (n: number) => `${n}.º`,
   },
 
   campus: {

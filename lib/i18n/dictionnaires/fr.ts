@@ -593,6 +593,14 @@ const fr = {
     voirLesAnnonces: "voir les annonces",
     nAnnonces: (n: number): string => (n === 0 ? "pas encore d'annonce" : `${n} annonce${n > 1 ? "s" : ""}`),
     monCampus: "Mon campus",
+    topCampus: "Le top des campus",
+    voirClassement: "Classement",
+    topIntro: "Classés par missions remplies par leurs étudiants.",
+    erreurTop: "Le top des campus n'a pas pu être chargé",
+    aucunTop: "pas encore de mission terminée.",
+    missionsCampus: (n: number): string => `${n} mission${n > 1 ? "s" : ""}`,
+    starDuCampus: "Star du campus",
+    rangCampus: (n: number): string => (n === 1 ? "1er" : `${n}e`),
   },
 
   // Les campus

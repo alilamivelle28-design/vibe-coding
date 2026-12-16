@@ -571,6 +571,14 @@ const en: Dictionnaire = {
     voirLesAnnonces: "see the listings",
     nAnnonces: (n: number): string => (n === 0 ? "no listings yet" : `${n} listing${n > 1 ? "s" : ""}`),
     monCampus: "My campus",
+    topCampus: "Top campuses",
+    voirClassement: "Rankings",
+    topIntro: "Ranked by missions completed by their students.",
+    erreurTop: "The top campuses couldn't be loaded",
+    aucunTop: "no completed missions yet.",
+    missionsCampus: (n: number) => `${n} mission${n > 1 ? "s" : ""}`,
+    starDuCampus: "Campus star",
+    rangCampus: (n: number) => `#${n}`,
   },
 
   campus: {

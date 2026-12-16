@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   basculerMot,
+  classerCampus,
+  meilleurDuCampus,
   COMMENTAIRE_MAX,
   contientMot,
   estCritere,
@@ -58,4 +60,27 @@ test("la moyenne s'écrit avec une décimale, dans la langue du site", () => {
   assert.equal(formaterMoyenne(4.666), "4,7");
   assert.equal(formaterMoyenne("4.0", "en-GB"), "4.0");
   assert.equal(formaterMoyenne(null), "–");
+});
+
+const ligne = (prenom: string, nb_missions: number, moyenne: number | null, nb_notes: number) => ({
+  rang: 1, id: prenom, prenom, personnage: null, accessoire: null, photo: null, campus: null, moyenne, nb_notes, nb_missions,
+});
+
+test("la meilleure personne d'un campus : la mieux notée (3 notes min.), sinon la plus active", () => {
+  assert.equal(meilleurDuCampus([ligne("Tom", 5, 4.0, 5), ligne("Inès", 3, 4.8, 3)])?.prenom, "Inès");
+  assert.equal(meilleurDuCampus([ligne("Tom", 5, 5, 2), ligne("Inès", 1, 5, 1)])?.prenom, "Tom");
+  assert.equal(meilleurDuCampus([]), null);
+});
+
+test("les campus sont classés par missions, puis par moyenne ; un campus sans mission n'apparaît pas", () => {
+  const top = classerCampus([
+    ["paris", [ligne("Inès", 4, 4.75, 4), ligne("Malik", 2, 5, 2)]],
+    ["lyon", [ligne("Yasmine", 3, 4.33, 3), ligne("Hugo", 3, null, 0)]],
+    ["nantes", []],
+  ]);
+  assert.deepEqual(top.map((c) => c.campus), ["paris", "lyon"]);
+  assert.equal(top[0].missions, 6);
+  assert.equal(top[0].moyenne, 4.8);
+  assert.equal(top[0].meilleur.prenom, "Inès");
+  assert.equal(top[1].moyenne, 4.3);
 });

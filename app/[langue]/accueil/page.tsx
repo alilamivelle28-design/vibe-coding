@@ -10,6 +10,7 @@ import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import { compteursMessagerie, etapesProfil, pourcentageProfil, salutation } from "@/lib/accueil";
 import { CAMPUS, type Campus } from "@/lib/annonces";
 import { aujourdhuiParis, COLONNES_EVENEMENT, estAVenir, nomCampus, pastilleDate, type Evenement } from "@/lib/evenements";
+import { classerCampus, formaterMoyenne, type LigneClassement } from "@/lib/notes";
 import { CLASSES_ETIQUETTE, etiquetteStatut, type Conversation } from "@/lib/messagerie";
 import { estAccessoire, estPersonnage, ligneAlternance } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
@@ -58,6 +59,9 @@ export default async function Accueil() {
           </Suspense>
           <Suspense fallback={<Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose" className="lg:col-span-2"><Chargement /></Tuile>}>
             <ApercuEvenements />
+          </Suspense>
+          <Suspense fallback={<Tuile titre={a.topCampus} couleur="bg-jaune" lien="/classement" className="lg:col-span-3"><Chargement /></Tuile>}>
+            <TopCampus />
           </Suspense>
           <Suspense fallback={<Tuile titre={a.lesCampus} couleur="bg-violet-fonce" lien="/campus" className="lg:col-span-3"><Chargement /></Tuile>}>
             <ApercuCampus />
@@ -563,6 +567,93 @@ async function ApercuCampus() {
           );
         })}
       </ul>
+    </Tuile>
+  );
+}
+
+// ——— Le top des campus : classés par missions remplies, avec la star de chaque campus ———
+// Calculé à partir du classement « missions » de chaque campus (016_notes.sql) : seulement des données publiques.
+
+const MEDAILLES_CAMPUS = ["🥇", "🥈", "🥉"];
+
+async function TopCampus() {
+  const { supabase, id: moi } = await exigerConnexion();
+  const campus = Object.keys(CAMPUS) as Campus[];
+  const reponses = await Promise.all(campus.map((c) => supabase.rpc("classement", { critere: "missions", campus_choisi: c })));
+  const erreur = reponses.some((r) => r.error);
+  // Les 4 premiers (une ligne sur ordinateur) ; la suite est sur la page Classement.
+  const top = classerCampus(campus.map((c, i) => [c, (reponses[i].data ?? []) as LigneClassement[]])).slice(0, 4);
+
+  const chemins = top.map((c) => c.meilleur.photo).filter((c): c is string => !!c);
+  const liens = new Map<string, string>();
+  if (chemins.length) {
+    const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
+    for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
+  }
+  const textesSite = await textes();
+  const t = textesSite.accueil;
+
+  return (
+    <Tuile titre={t.topCampus} couleur="bg-jaune" lien="/classement" texteLien={t.voirClassement} className="lg:col-span-3">
+      {erreur && !top.length ? (
+        <Erreur quoi={t.erreurTop} />
+      ) : !top.length ? (
+        <Vide>{t.aucunTop}</Vide>
+      ) : (
+        <>
+          <p className="-mt-2 mb-3 text-sm text-noir/60">{t.topIntro}</p>
+          <ol className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            {top.map((c, i) => {
+              const nom = CAMPUS[c.campus];
+              const star = c.meilleur;
+              return (
+                <li key={c.campus} className="w-60 shrink-0 lg:w-auto">
+                  <article className={`flex h-full flex-col overflow-hidden rounded-[20px] ${i === 0 ? "bg-jaune/40" : "bg-lavande"}`}>
+                    <Link
+                      href={`/classement?critere=notes&campus=${c.campus}`}
+                      className={`group relative block aspect-[2/1] overflow-hidden ${focus}`}
+                    >
+                      <Image src={PHOTOS[c.campus]} alt="" placeholder="blur" fill sizes="280px" className="object-cover transition duration-300 group-hover:scale-105" />
+                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-encre/80 via-encre/10 to-transparent" />
+                      <span className="absolute left-2 top-2 grid min-w-8 place-items-center rounded-full bg-blanc px-2 py-0.5 font-titres text-lg leading-tight text-encre">
+                        {i < 3 ? <span aria-hidden>{MEDAILLES_CAMPUS[i]}</span> : <span aria-hidden>{t.rangCampus(i + 1)}</span>}
+                        <span className="sr-only">{t.rangCampus(i + 1)}</span>
+                      </span>
+                      <span className="absolute bottom-2 left-3 right-2 text-blanc">
+                        <span className="block font-titres text-2xl uppercase leading-none drop-shadow">{nom}</span>
+                        <span className="text-xs font-semibold">
+                          {t.missionsCampus(c.missions)}
+                          {c.moyenne !== null && ` · ★ ${formaterMoyenne(c.moyenne, textesSite.locale)}`}
+                        </span>
+                      </span>
+                    </Link>
+                    <Link
+                      href={star.id === moi ? "/profil" : `/profil/${star.id}`}
+                      className={`flex items-center gap-3 px-3 py-3 hover:bg-white/60 ${focus}`}
+                    >
+                      <Avatar
+                        prenom={star.prenom}
+                        photo={star.photo ? (liens.get(star.photo) ?? null) : null}
+                        personnage={estPersonnage(star.personnage) ? star.personnage : null}
+                        accessoire={estAccessoire(star.accessoire) ? star.accessoire : null}
+                        className="size-11 text-lg"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-violet-fonce">⭐ {t.starDuCampus}</span>
+                        <span className="block truncate font-semibold">{star.prenom}</span>
+                        <span className="block text-xs text-noir/70">
+                          {star.nb_notes > 0 && `★ ${formaterMoyenne(star.moyenne, textesSite.locale)} · `}
+                          {t.missionsCampus(star.nb_missions)}
+                        </span>
+                      </span>
+                    </Link>
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
     </Tuile>
   );
 }
