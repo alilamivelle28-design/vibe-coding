@@ -14,14 +14,23 @@ export type ProfilPourCompletude = {
 
 export type EtapeProfil = { texte: string; lien: string; faite: boolean };
 
-export function etapesProfil(p: ProfilPourCompletude): EtapeProfil[] {
+// `textes` : les 6 phrases dans la langue du site (le français par défaut), dans le même ordre.
+const TEXTES_ETAPES = [
+  "Choisis une photo ou un personnage",
+  "Indique ton campus",
+  "Indique ta formation",
+  "Présente-toi en quelques lignes",
+  "Dépose ton CV pour tes compétences",
+  "Ajoute une expérience",
+];
+export function etapesProfil(p: ProfilPourCompletude, textes: readonly string[] = TEXTES_ETAPES): EtapeProfil[] {
   return [
-    { texte: "Choisis une photo ou un personnage", lien: "/profil/modifier#profil-public", faite: !!(p.photo || p.personnage) },
-    { texte: "Indique ton campus", lien: "/profil/modifier#profil-public", faite: !!p.campus },
-    { texte: "Indique ta formation", lien: "/profil/modifier#profil-public", faite: !!p.formation?.trim() },
-    { texte: "Présente-toi en quelques lignes", lien: "/profil/modifier#profil-public", faite: !!p.a_propos?.trim() },
-    { texte: "Dépose ton CV pour tes compétences", lien: "/profil/modifier#mes-competences", faite: p.competences > 0 },
-    { texte: "Ajoute une expérience", lien: "/profil/modifier#mes-experiences", faite: p.experiences > 0 },
+    { texte: textes[0], lien: "/profil/modifier#profil-public", faite: !!(p.photo || p.personnage) },
+    { texte: textes[1], lien: "/profil/modifier#profil-public", faite: !!p.campus },
+    { texte: textes[2], lien: "/profil/modifier#profil-public", faite: !!p.formation?.trim() },
+    { texte: textes[3], lien: "/profil/modifier#profil-public", faite: !!p.a_propos?.trim() },
+    { texte: textes[4], lien: "/profil/modifier#mes-competences", faite: p.competences > 0 },
+    { texte: textes[5], lien: "/profil/modifier#mes-experiences", faite: p.experiences > 0 },
   ];
 }
 
@@ -47,11 +56,14 @@ export function compteursMessagerie(conversations: { statut: string; je_demande:
 }
 
 // « Bonjour » le jour, « Bonsoir » à partir de 18 h (heure de Paris).
-export function salutation(maintenant: Date = new Date()): string {
+export function salutation(
+  maintenant: Date = new Date(),
+  mots: { bonjour: string; bonsoir: string } = { bonjour: "Bonjour", bonsoir: "Bonsoir" },
+): string {
   const heure = Number(
     new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" })
       .formatToParts(maintenant)
       .find((p) => p.type === "hour")?.value ?? 12,
   );
-  return heure >= 18 || heure < 5 ? "Bonsoir" : "Bonjour";
+  return heure >= 18 || heure < 5 ? mots.bonsoir : mots.bonjour;
 }

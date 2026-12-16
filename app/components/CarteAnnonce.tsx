@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Avatar from "./Avatar";
-import { CAMPUS, CATEGORIES, TYPES_ANNONCE, type Campus, type TypeAnnonce } from "@/lib/annonces";
+import { CAMPUS, type Campus, type TypeAnnonce } from "@/lib/annonces";
 import { ligneAlternance, PERSONNAGES, type Accessoire, type Personnage } from "@/lib/profil";
+import type { Dictionnaire } from "@/lib/i18n/textes";
 
 export type Annonce = {
   id: string;
@@ -44,9 +45,21 @@ export const COULEUR_TYPE: Record<TypeAnnonce, string> = {
 // Sur la carte, on montre quelques compétences de l'auteur (publiques, comme le prénom).
 const COMPETENCES_SUR_CARTE = 4;
 
-const dateCourte = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+// Les textes (`t`) viennent du parent : ce composant sert côté serveur comme côté client.
+const dateCourte = (t: Dictionnaire, date: string) =>
+  new Intl.DateTimeFormat(t.locale, { day: "numeric", month: "long" }).format(new Date(date));
 
-export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; children?: React.ReactNode }) {
+export default function CarteAnnonce({
+  annonce,
+  t: textesSite,
+  children,
+}: {
+  annonce: Annonce;
+  t: Dictionnaire;
+  children?: React.ReactNode;
+}) {
+  const t = textesSite.annonces;
+  const listes = textesSite.listes;
   const competences = (annonce.profils_publics?.competences ?? []).map((c) => c.libelle);
   const { corps } = couleursAuteur(annonce);
 
@@ -57,21 +70,21 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
       style={{ borderTopColor: corps }}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span className={`rounded-full px-2.5 py-1 ${COULEUR_TYPE[annonce.type]}`}>{TYPES_ANNONCE[annonce.type]}</span>
-        <span className="rounded-full border border-noir px-2.5 py-1">{CATEGORIES[annonce.categorie]}</span>
+        <span className={`rounded-full px-2.5 py-1 ${COULEUR_TYPE[annonce.type]}`}>{listes.types[annonce.type]}</span>
+        <span className="rounded-full border border-noir px-2.5 py-1">{listes.categories[annonce.categorie]}</span>
         {annonce.campus && <span className="rounded-full bg-white px-2.5 py-1">📍 {CAMPUS[annonce.campus]}</span>}
-        {annonce.remunere && <span className="rounded-full bg-caramel-fonce px-2.5 py-1 text-white">Rémunéré</span>}
-        {annonce.evenement && <span className="rounded-full bg-rouge px-2.5 py-1 text-white">Événement de l&apos;école</span>}
+        {annonce.remunere && <span className="rounded-full bg-caramel-fonce px-2.5 py-1 text-white">{t.remunere}</span>}
+        {annonce.evenement && <span className="rounded-full bg-rouge px-2.5 py-1 text-white">{t.evenementEcole}</span>}
       </div>
       <h2 className="mt-4 font-titres text-2xl uppercase leading-tight">{annonce.titre}</h2>
       <p className="mt-2 flex-1 whitespace-pre-line leading-relaxed text-noir/80">{annonce.description}</p>
       {/* Pas de lien ici : cette carte sert aussi à la pile « swipe », où un lien gênerait le glissement. */}
       <div className="mt-4">
-        <BandeauAuteur annonce={annonce} lien={false} />
+        <BandeauAuteur t={textesSite} annonce={annonce} lien={false} />
       </div>
-      <p className="mt-2 text-xs text-noir/60">Publiée le {dateCourte.format(new Date(annonce.cree_le))}</p>
+      <p className="mt-2 text-xs text-noir/60">{t.publieeLe(dateCourte(textesSite, annonce.cree_le))}</p>
       {competences.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label="Ses compétences">
+        <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label={t.sesCompetences}>
           {competences.slice(0, COMPETENCES_SUR_CARTE).map((c) => (
             <li key={c} className="rounded-full bg-lavande px-2.5 py-1">
               {c}
@@ -91,16 +104,20 @@ export default function CarteAnnonce({ annonce, children }: { annonce: Annonce; 
 // À gauche une vignette (je propose / je cherche), au milieu le texte, à droite (ou dessous sur téléphone) l'action.
 export function LigneAnnonce({
   annonce,
+  t: textesSite,
   children,
   sansAuteur = false,
 }: {
   annonce: Annonce;
+  t: Dictionnaire;
   children?: React.ReactNode;
   // Sur le profil de l'auteur, inutile de répéter son prénom et ses compétences.
   sansAuteur?: boolean;
 }) {
   const competences = (annonce.profils_publics?.competences ?? []).map((c) => c.libelle);
   const { corps } = couleursAuteur(annonce);
+  const t = textesSite.annonces;
+  const listes = textesSite.listes;
 
   return (
     <article
@@ -111,42 +128,42 @@ export function LigneAnnonce({
         aria-hidden
         className={`flex w-2 shrink-0 items-center justify-center text-center sm:w-40 sm:p-2 ${COULEUR_TYPE[annonce.type]}`}
       >
-        <p className="hidden -rotate-3 font-manuscrit text-3xl leading-none sm:block">{TYPES_ANNONCE[annonce.type]}</p>
+        <p className="hidden -rotate-3 font-manuscrit text-3xl leading-none sm:block">{listes.types[annonce.type]}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
         <div className="min-w-0 flex-1">
           {!sansAuteur && (
             <div className="mb-3 flex">
-              <BandeauAuteur annonce={annonce} />
+              <BandeauAuteur t={textesSite} annonce={annonce} />
             </div>
           )}
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             {/* Sur téléphone, la vignette devient un liseré : le type passe ici. Lu aussi par les lecteurs d'écran. */}
             <span className={`rounded-full px-2.5 py-0.5 sm:sr-only ${COULEUR_TYPE[annonce.type]}`}>
-              {TYPES_ANNONCE[annonce.type]}
+              {listes.types[annonce.type]}
             </span>
-            <span className="rounded-full border border-noir px-2.5 py-0.5">{CATEGORIES[annonce.categorie]}</span>
+            <span className="rounded-full border border-noir px-2.5 py-0.5">{listes.categories[annonce.categorie]}</span>
             {annonce.campus && (
               <span className="rounded-full bg-gris px-2.5 py-0.5">
                 <span aria-hidden>📍 </span>
-                <span className="sr-only">Campus de </span>
+                <span className="sr-only">{t.campusDe}</span>
                 {CAMPUS[annonce.campus]}
               </span>
             )}
             {annonce.remunere && (
-              <span className="rounded-full bg-caramel-fonce px-2.5 py-0.5 text-white">Rémunéré</span>
+              <span className="rounded-full bg-caramel-fonce px-2.5 py-0.5 text-white">{t.remunere}</span>
             )}
             {annonce.evenement && (
-              <span className="rounded-full bg-rouge px-2.5 py-0.5 text-white">Événement de l&apos;école</span>
+              <span className="rounded-full bg-rouge px-2.5 py-0.5 text-white">{t.evenementEcole}</span>
             )}
           </div>
           <h2 className="mt-2 break-words font-titres text-xl uppercase leading-tight sm:text-2xl">{annonce.titre}</h2>
           <p className="mt-1 line-clamp-3 break-words leading-relaxed text-noir/80 sm:line-clamp-2">
             {annonce.description}
           </p>
-          <p className="mt-2 text-xs text-noir/60">Publiée le {dateCourte.format(new Date(annonce.cree_le))}</p>
+          <p className="mt-2 text-xs text-noir/60">{t.publieeLe(dateCourte(textesSite, annonce.cree_le))}</p>
           {!sansAuteur && competences.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label="Ses compétences">
+            <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold" aria-label={t.sesCompetences}>
               {competences.slice(0, COMPETENCES_SUR_CARTE).map((c) => (
                 <li key={c} className="rounded-full bg-lavande px-2.5 py-0.5">
                   {c}
@@ -165,13 +182,13 @@ export function LigneAnnonce({
 }
 
 // Le prénom de l'auteur mène à son profil public (prénom, titre, compétences… jamais ses coordonnées).
-function LienAuteur({ annonce }: { annonce: Annonce }) {
+function LienAuteur({ annonce, unEtudiant }: { annonce: Annonce; unEtudiant: string }) {
   return (
     <Link
       href={`/profil/${annonce.auteur}`}
       className="font-semibold text-noir underline decoration-noir/30 underline-offset-4 hover:text-rouge hover:decoration-rouge"
     >
-      {annonce.profils_publics?.prenom ?? "un étudiant"}
+      {annonce.profils_publics?.prenom ?? unEtudiant}
     </Link>
   );
 }
@@ -184,17 +201,20 @@ function couleursAuteur(annonce: Annonce) {
 
 // Le bandeau de l'auteur : sa pdp (photo, sinon personnage), son prénom, puis alternance, formation et campus.
 // Uniquement des infos publiques. `lien` : le prénom mène au profil (pas dans la pile swipe, où un lien gênerait).
-export function BandeauAuteur({ annonce, lien = true }: { annonce: Annonce; lien?: boolean }) {
+export function BandeauAuteur({ annonce, t, lien = true }: { annonce: Annonce; t: Dictionnaire; lien?: boolean }) {
   const auteur = annonce.profils_publics;
-  const prenom = auteur?.prenom ?? "un étudiant";
+  const prenom = auteur?.prenom ?? t.commun.unEtudiant;
   const { corps, rayures } = couleursAuteur(annonce);
   const details = [
     auteur &&
-      ligneAlternance({
-        alternance: auteur.alternance ?? false,
-        alternance_entreprise: auteur.alternance_entreprise ?? null,
-        alternance_poste: auteur.alternance_poste ?? null,
-      }),
+      ligneAlternance(
+        {
+          alternance: auteur.alternance ?? false,
+          alternance_entreprise: auteur.alternance_entreprise ?? null,
+          alternance_poste: auteur.alternance_poste ?? null,
+        },
+        t.alternance,
+      ),
     auteur?.formation,
     auteur?.campus && `📍 ${CAMPUS[auteur.campus] ?? auteur.campus}`,
   ].filter(Boolean);
@@ -213,7 +233,7 @@ export function BandeauAuteur({ annonce, lien = true }: { annonce: Annonce; lien
         className="size-11 border-2 border-white text-lg"
       />
       <div className="min-w-0 leading-tight">
-        {lien ? <LienAuteur annonce={annonce} /> : <span className="font-semibold text-noir">{prenom}</span>}
+        {lien ? <LienAuteur annonce={annonce} unEtudiant={t.commun.unEtudiant} /> : <span className="font-semibold text-noir">{prenom}</span>}
         {details.length > 0 && <p className="line-clamp-2 text-xs text-noir/75">{details.join(" · ")}</p>}
       </div>
     </div>

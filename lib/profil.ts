@@ -166,12 +166,19 @@ export function initiales(prenom: string): string {
 }
 
 // La ligne affichée sous le prénom : « En alternance chez X · Poste », ou null si la personne n'est pas en alternance.
-export function ligneAlternance(profil: {
-  alternance: boolean;
-  alternance_entreprise: string | null;
-  alternance_poste: string | null;
-}): string | null {
+// `mots` : la formulation dans la langue du site (le français par défaut).
+export function ligneAlternance(
+  profil: {
+    alternance: boolean;
+    alternance_entreprise: string | null;
+    alternance_poste: string | null;
+  },
+  mots: { seule: string; chez: (entreprise: string) => string } = {
+    seule: "En alternance",
+    chez: (entreprise) => `En alternance chez ${entreprise}`,
+  },
+): string | null {
   if (!profil.alternance) return null;
-  const chez = profil.alternance_entreprise ? `En alternance chez ${profil.alternance_entreprise}` : "En alternance";
+  const chez = profil.alternance_entreprise ? mots.chez(profil.alternance_entreprise) : mots.seule;
   return profil.alternance_poste ? `${chez} · ${profil.alternance_poste}` : chez;
 }

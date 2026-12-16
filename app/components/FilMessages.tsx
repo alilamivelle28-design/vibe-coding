@@ -17,6 +17,8 @@ import {
   type Message,
 } from "@/lib/messagerie";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 // Le fil d'une conversation : la demande de contact en premier, puis mes messages à droite (violet),
 // ceux de l'autre à gauche (blanc). Tant que la demande n'est pas acceptée, le champ d'écriture est bloqué.
@@ -33,7 +35,10 @@ export default function FilMessages({
 }) {
   const { id: demande, prenom, statut, je_demande, demande_texte, demande_le } = conversation;
   const ouverte = statut === "acceptee";
-  const explication = explicationStatut(conversation);
+  const textesSite = useTextes();
+  const t = textesSite.messagerie;
+  const dates = textesSite.dates;
+  const explication = explicationStatut(conversation, textesSite.explications);
   const [messages, setMessages] = useState(initiaux);
   const [texte, setTexte] = useState("");
   const [envoi, setEnvoi] = useState(false);
@@ -109,7 +114,7 @@ export default function FilMessages({
     if (envoi || !ouverte) return;
     const probleme = validerTexte(texte);
     if (probleme) {
-      setErreur(probleme);
+      setErreur(traduireErreur(textesSite, probleme));
       return;
     }
     setEnvoi(true);
@@ -121,7 +126,7 @@ export default function FilMessages({
       .single();
     setEnvoi(false);
     if (error || !data) {
-      setErreur("Le message n'est pas parti. Vérifie ta connexion, puis réessaie.");
+      setErreur(t.echecEnvoi);
       return;
     }
     setTexte("");
@@ -137,7 +142,7 @@ export default function FilMessages({
         <ol className="flex flex-col gap-1.5">
           {/* La demande de contact ouvre toujours le fil. */}
           <li aria-hidden className="mb-1 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
-            Demande de contact · {jourMessage(demande_le)}
+            {t.demandeContact(jourMessage(demande_le, new Date(), dates))}
           </li>
           <li className={`flex ${je_demande ? "justify-end" : "justify-start"}`}>
             <div
@@ -145,9 +150,9 @@ export default function FilMessages({
                 je_demande ? "rounded-br-md border-violet-fonce/50 bg-lavande" : "rounded-bl-md border-noir/20 bg-white"
               }`}
             >
-              <span className="sr-only">Demande de {je_demande ? "toi" : prenom} : </span>
+              <span className="sr-only">{t.demandeDe(je_demande ? t.toiMinuscule : prenom)}</span>
               <p className="whitespace-pre-line break-words leading-snug">{demande_texte}</p>
-              <p className="mt-0.5 text-right text-[11px] text-noir/50">{heureMessage(demande_le)}</p>
+              <p className="mt-0.5 text-right text-[11px] text-noir/50">{heureMessage(demande_le, dates.locale)}</p>
             </div>
           </li>
           {explication && (
@@ -159,7 +164,7 @@ export default function FilMessages({
                 }`}
               >
                 <p className={`text-xs font-bold uppercase tracking-wide ${!je_demande && statut === "en_attente" ? "text-violet-fonce" : ""}`}>
-                  {statut === "refusee" ? "Refusée" : je_demande ? "⏳ En attente" : "📩 Demande reçue"}
+                  {statut === "refusee" ? t.refusee : je_demande ? t.enAttente : t.demandeRecue}
                 </p>
                 <p className="mt-1 text-sm">{explication}</p>
                 {statut === "en_attente" && !je_demande && <BoutonsReponse id={demande} prenom={prenom} />}
@@ -168,8 +173,8 @@ export default function FilMessages({
           )}
           {ouverte && messages.length === 0 && (
             <li className="mt-6 text-center">
-              <p className="font-manuscrit text-3xl text-violet-fonce">demande acceptée !</p>
-              <p className="mt-1 text-sm text-noir/70">Écris le premier message à {prenom} pour vous organiser.</p>
+              <p className="font-manuscrit text-3xl text-violet-fonce">{t.acceptee}</p>
+              <p className="mt-1 text-sm text-noir/70">{t.premierMessage(prenom)}</p>
             </li>
           )}
           {messages.map((m, i) => {
@@ -180,7 +185,7 @@ export default function FilMessages({
               <Fragment key={m.id}>
                 {nouveauJour && (
                   <li aria-hidden className="my-3 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
-                    {jourMessage(m.cree_le)}
+                    {jourMessage(m.cree_le, new Date(), dates)}
                   </li>
                 )}
                 <li className={`flex ${deMoi ? "justify-end" : "justify-start"} ${suiteDuMeme ? "" : "mt-2"}`}>
@@ -189,11 +194,11 @@ export default function FilMessages({
                       deMoi ? "rounded-br-md bg-violet text-noir" : "rounded-bl-md border border-noir/10 bg-white"
                     }`}
                   >
-                    <span className="sr-only">{deMoi ? "Toi" : prenom} : </span>
+                    <span className="sr-only">{deMoi ? t.auteurToi : prenom} : </span>
                     <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
                     <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/50"}`}>
-                      {heureMessage(m.cree_le)}
-                      {deMoi && m.lu_le && <span> · Lu</span>}
+                      {heureMessage(m.cree_le, dates.locale)}
+                      {deMoi && m.lu_le && <span>{t.lu}</span>}
                     </p>
                   </div>
                 </li>
@@ -212,7 +217,7 @@ export default function FilMessages({
         )}
         <div className="flex items-end gap-2">
           <label htmlFor={`texte-${demande}`} className="sr-only">
-            Ton message à {prenom}
+            {t.tonMessageA(prenom)}
           </label>
           <textarea
             id={`texte-${demande}`}
@@ -231,7 +236,7 @@ export default function FilMessages({
             rows={1}
             disabled={!ouverte}
             maxLength={TEXTE_MAX + 50}
-            placeholder={ouverte ? `Écris à ${prenom}…` : statut === "refusee" ? "Conversation fermée" : "En attente d'acceptation…"}
+            placeholder={ouverte ? t.ecrisA(prenom) : statut === "refusee" ? t.fermee : t.attenteAcceptation}
             className="max-h-40 min-h-11 flex-1 resize-none rounded-[20px] border border-noir/30 bg-papier px-4 py-2.5 text-base outline-none [field-sizing:content] focus:border-noir focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
@@ -239,12 +244,12 @@ export default function FilMessages({
             disabled={!ouverte || envoi || !texte.trim()}
             className="h-11 shrink-0 bg-noir px-4 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-50"
           >
-            {envoi ? "…" : "Envoyer"}
+            {envoi ? "…" : t.envoyer}
           </button>
         </div>
         {restant < 100 && (
           <p className={`mt-1 text-right text-xs ${restant < 0 ? "font-semibold text-rouge" : "text-noir/60"}`}>
-            {restant < 0 ? `${-restant} caractère${restant < -1 ? "s" : ""} en trop` : `${restant} caractère${restant > 1 ? "s" : ""} restant${restant > 1 ? "s" : ""}`}
+            {restant < 0 ? t.enTrop(-restant) : t.restants(restant)}
           </p>
         )}
       </form>

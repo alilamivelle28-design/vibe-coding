@@ -7,21 +7,11 @@ import { type InfosInscription, validateInscription } from "@/lib/inscription";
 import { messageErreurAuth } from "@/lib/messages-auth";
 import { PASSWORD_MIN_LENGTH, validateNewPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
+import { traduireErreur } from "@/lib/i18n/textes";
 
 type Mode = "connexion" | "inscription" | "oubli";
 type Retour = { type: "erreur" | "ok"; texte: string } | null;
-
-const TITRES: Record<Mode, string> = {
-  connexion: "Connexion",
-  inscription: "Créer un compte",
-  oubli: "Mot de passe oublié",
-};
-
-const BOUTONS: Record<Mode, string> = {
-  connexion: "Se connecter",
-  inscription: "Créer mon compte",
-  oubli: "Recevoir le lien",
-};
 
 const champ =
   "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
@@ -29,13 +19,14 @@ const etiquette = "mt-4 block font-titres text-base uppercase tracking-wide";
 const infosVides: InfosInscription = { prenom: "", nom: "", telephone: "", adresse: "" };
 
 function Badge({ publique }: { publique: boolean }) {
+  const t = useTextes().connexion;
   return (
     <span
       className={`ml-2 rounded-full px-2 py-0.5 align-middle font-sans text-[11px] font-semibold normal-case tracking-normal ${
         publique ? "bg-ciel/30 text-noir" : "bg-noir text-white"
       }`}
     >
-      {publique ? "Visible par les autres" : "🔒 Confidentiel"}
+      {publique ? t.visibleParLesAutres : t.confidentiel}
     </span>
   );
 }
@@ -52,6 +43,9 @@ export default function FormulaireConnexion() {
   const [retour, setRetour] = useState<Retour>(null);
   const [envoi, setEnvoi] = useState(false);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.connexion;
+  const erreur = (message: string) => traduireErreur(textesSite, message);
 
   function changerInfo(cle: keyof InfosInscription, valeur: string) {
     setInfos((avant) => ({ ...avant, [cle]: valeur }));
@@ -71,20 +65,20 @@ export default function FormulaireConnexion() {
     if (!isSchoolEmail(email)) {
       setRetour({
         type: "erreur",
-        texte: `Utilise ton adresse interne de l'école, qui se termine par @${SCHOOL_EMAIL_DOMAIN}.`,
+        texte: t.adresseEcole(SCHOOL_EMAIL_DOMAIN),
       });
       return;
     }
 
     if (mode === "connexion" && motDePasse === "") {
-      setRetour({ type: "erreur", texte: "Entre ton mot de passe." });
+      setRetour({ type: "erreur", texte: t.entreMotDePasse });
       return;
     }
 
     if (mode === "inscription") {
       const erreur = validateInscription(infos) ?? validateNewPassword(motDePasse, confirmation);
       if (erreur) {
-        setRetour({ type: "erreur", texte: erreur });
+        setRetour({ type: "erreur", texte: traduireErreur(textesSite, erreur) });
         return;
       }
     }
@@ -98,7 +92,7 @@ export default function FormulaireConnexion() {
       const { error } = await supabase.auth.signInWithPassword({ email: adresse, password: motDePasse });
       setEnvoi(false);
       if (error) {
-        setRetour({ type: "erreur", texte: messageErreurAuth(error) });
+        setRetour({ type: "erreur", texte: erreur(messageErreurAuth(error)) });
         return;
       }
       router.push("/annonces");
@@ -121,12 +115,12 @@ export default function FormulaireConnexion() {
       });
       setEnvoi(false);
       if (error) {
-        setRetour({ type: "erreur", texte: messageErreurAuth(error) });
+        setRetour({ type: "erreur", texte: erreur(messageErreurAuth(error)) });
         return;
       }
       setRetour({
         type: "ok",
-        texte: `Presque fini : clique sur le lien envoyé à ${adresse} pour confirmer ton compte. Pense à regarder dans les spams.`,
+        texte: t.presqueFini(adresse),
       });
       return;
     }
@@ -136,13 +130,13 @@ export default function FormulaireConnexion() {
     });
     setEnvoi(false);
     if (error) {
-      setRetour({ type: "erreur", texte: messageErreurAuth(error) });
+      setRetour({ type: "erreur", texte: erreur(messageErreurAuth(error)) });
       return;
     }
     // Même message qu'il existe un compte ou non, pour ne pas révéler qui est inscrit.
     setRetour({
       type: "ok",
-      texte: "Si un compte existe pour cette adresse, un lien pour choisir un nouveau mot de passe vient d'être envoyé.",
+      texte: t.lienEnvoye,
     });
   }
 
@@ -153,22 +147,22 @@ export default function FormulaireConnexion() {
       noValidate
       className="w-full max-w-md border border-noir bg-white p-5 text-noir"
     >
-      <h2 className="font-titres text-2xl uppercase tracking-wide">{TITRES[mode]}</h2>
+      <h2 className="font-titres text-2xl uppercase tracking-wide">{t.titres[mode]}</h2>
       {mode === "oubli" && (
         <p className="mt-1 text-sm text-noir/70">
-          Entre ton adresse de l&apos;école : tu recevras un lien pour choisir un nouveau mot de passe.
+          {t.oubliIntro}
         </p>
       )}
 
       {mode === "inscription" && (
         <>
           <p className="mt-2 text-sm text-noir/70">
-            Seul ton prénom est visible par les autres étudiants. Ton nom, ton téléphone, ton adresse et ton e-mail restent confidentiels.
+            {t.inscriptionIntro}
           </p>
           <div className="grid gap-x-3 sm:grid-cols-2">
             <div>
               <label htmlFor="prenom" className={etiquette}>
-                Prénom <Badge publique />
+                {t.prenom} <Badge publique />
               </label>
               <input id="prenom" name="prenom" autoComplete="given-name" value={infos.prenom}
                 onChange={(e) => changerInfo("prenom", e.target.value)}
@@ -176,7 +170,7 @@ export default function FormulaireConnexion() {
             </div>
             <div>
               <label htmlFor="nom" className={etiquette}>
-                Nom <Badge publique={false} />
+                {t.nom} <Badge publique={false} />
               </label>
               <input id="nom" name="nom" autoComplete="family-name" value={infos.nom}
                 onChange={(e) => changerInfo("nom", e.target.value)}
@@ -187,7 +181,7 @@ export default function FormulaireConnexion() {
       )}
 
       <label htmlFor="email" className={etiquette}>
-        Adresse e-mail de l&apos;école
+        {t.email}
         {mode === "inscription" && <Badge publique={false} />}
       </label>
       <input
@@ -196,7 +190,7 @@ export default function FormulaireConnexion() {
         type="email"
         inputMode="email"
         autoComplete="email"
-        placeholder={`prenom.nom@${SCHOOL_EMAIL_DOMAIN}`}
+        placeholder={t.exempleEmail(SCHOOL_EMAIL_DOMAIN)}
         value={email}
         onChange={(e) => {
           setEmail(e.target.value);
@@ -209,17 +203,17 @@ export default function FormulaireConnexion() {
       {mode === "inscription" && (
         <>
           <label htmlFor="telephone" className={etiquette}>
-            Téléphone <Badge publique={false} />
+            {t.telephone} <Badge publique={false} />
           </label>
           <input id="telephone" name="telephone" type="tel" inputMode="tel" autoComplete="tel"
             placeholder="06 12 34 56 78" value={infos.telephone}
             onChange={(e) => changerInfo("telephone", e.target.value)}
             aria-describedby="retour-formulaire" className={champ} />
           <label htmlFor="adresse" className={etiquette}>
-            Adresse <Badge publique={false} />
+            {t.adresse} <Badge publique={false} />
           </label>
           <input id="adresse" name="adresse" autoComplete="street-address"
-            placeholder="Numéro, rue, code postal, ville" value={infos.adresse}
+            placeholder={t.exempleAdresse} value={infos.adresse}
             onChange={(e) => changerInfo("adresse", e.target.value)}
             aria-describedby="retour-formulaire" className={champ} />
         </>
@@ -228,7 +222,7 @@ export default function FormulaireConnexion() {
       {mode !== "oubli" && (
         <>
           <label htmlFor="mot-de-passe" className={etiquette}>
-            Mot de passe
+            {t.motDePasse}
           </label>
           <input
             id="mot-de-passe"
@@ -249,7 +243,7 @@ export default function FormulaireConnexion() {
       {mode === "inscription" && (
         <>
           <label htmlFor="confirmation" className={etiquette}>
-            Confirme ton mot de passe
+            {t.confirmation}
           </label>
           <input
             id="confirmation"
@@ -275,8 +269,8 @@ export default function FormulaireConnexion() {
         {retour
           ? retour.texte
           : mode === "inscription"
-            ? `Seules les adresses @${SCHOOL_EMAIL_DOMAIN} sont acceptées. Mot de passe : ${PASSWORD_MIN_LENGTH} caractères minimum.`
-            : `Seules les adresses @${SCHOOL_EMAIL_DOMAIN} sont acceptées.`}
+            ? t.aideInscription(SCHOOL_EMAIL_DOMAIN, PASSWORD_MIN_LENGTH)
+            : t.aideConnexion(SCHOOL_EMAIL_DOMAIN)}
       </p>
 
       <button
@@ -284,27 +278,27 @@ export default function FormulaireConnexion() {
         disabled={envoi}
         className="mt-4 flex w-full items-center justify-center gap-2 bg-noir px-5 py-3 font-titres text-lg uppercase tracking-wide text-white transition hover:bg-rouge disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
       >
-        {envoi ? "Envoi…" : BOUTONS[mode]} {!envoi && <span aria-hidden>→</span>}
+        {envoi ? textesSite.commun.envoi : t.boutons[mode]} {!envoi && <span aria-hidden>→</span>}
       </button>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {mode === "connexion" && (
           <>
             <button type="button" onClick={() => changerMode("oubli")} className={lien}>
-              Mot de passe oublié ?
+              {t.oublie}
             </button>
             <button
               type="button"
               onClick={() => changerMode("inscription")}
               className="border border-noir px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
             >
-              Créer un compte
+              {t.creerCompte}
             </button>
           </>
         )}
         {mode !== "connexion" && (
           <button type="button" onClick={() => changerMode("connexion")} className={lien}>
-            ← Retour à la connexion
+            {t.retourConnexion}
           </button>
         )}
       </div>

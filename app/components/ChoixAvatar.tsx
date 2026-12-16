@@ -12,6 +12,7 @@ import {
   type Personnage as CouleurPersonnage,
 } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/client";
+import { useTextes } from "@/lib/i18n/client";
 
 const boutonSecondaire =
   "border border-noir bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-noir hover:text-white disabled:opacity-60";
@@ -63,6 +64,8 @@ export default function ChoixAvatar({
   const [envoi, setEnvoi] = useState<"photo" | "personnage" | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const router = useRouter();
+  const textesSite = useTextes();
+  const t = textesSite.avatar;
 
   async function retirerFichier(chemin: string | null) {
     // Ménage sans bloquer : si ça échoue, l'ancienne photo n'est plus affichée de toute façon.
@@ -73,7 +76,7 @@ export default function ChoixAvatar({
     if (!fichier) return;
     setErreur(null);
     if (!fichier.type.startsWith("image/")) {
-      setErreur("Choisis une image (JPEG, PNG…).");
+      setErreur(t.choisisImage);
       return;
     }
     setEnvoi("photo");
@@ -94,7 +97,7 @@ export default function ChoixAvatar({
       await retirerFichier(photo);
       router.refresh();
     } catch {
-      setErreur("La photo n'a pas pu être envoyée. Essaie une autre image (JPEG ou PNG), ou choisis un personnage.");
+      setErreur(t.photoEchec);
     }
     setEnvoi(null);
   }
@@ -103,7 +106,7 @@ export default function ChoixAvatar({
     setErreur(null);
     setEnvoi("photo");
     const { error } = await createClient().from("profils_publics").update({ photo: null }).eq("id", id);
-    if (error) setErreur("La photo n'a pas pu être retirée, réessaie.");
+    if (error) setErreur(t.retraitEchec);
     else {
       await retirerFichier(photo);
       router.refresh();
@@ -123,7 +126,7 @@ export default function ChoixAvatar({
         photo: null,
       })
       .eq("id", id);
-    if (error) setErreur("Le personnage n'a pas pu être enregistré, réessaie.");
+    if (error) setErreur(t.personnageEchec);
     else {
       await retirerFichier(photo);
       router.refresh();
@@ -148,7 +151,7 @@ export default function ChoixAvatar({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap gap-3">
           <label className={`${boutonSecondaire} cursor-pointer ${envoi ? "pointer-events-none opacity-60" : ""}`}>
-            {envoi === "photo" ? "Envoi…" : photo ? "Changer de photo" : "Mettre une photo"}
+            {envoi === "photo" ? textesSite.commun.envoi : photo ? t.changerPhoto : t.mettrePhoto}
             <input
               type="file"
               accept="image/*"
@@ -162,16 +165,16 @@ export default function ChoixAvatar({
           </label>
           {photo && (
             <button type="button" disabled={envoi !== null} onClick={retirerPhoto} className={boutonSecondaire}>
-              Retirer la photo
+              {t.retirerPhoto}
             </button>
           )}
         </div>
         <p className="mt-2 text-xs text-noir/70">
-          Visible seulement par les étudiants connectés. Recadrée en carré avant l&apos;envoi.
+          {t.aidePhoto}
         </p>
 
-        <p className="mt-5 text-sm font-semibold">Ou choisis ton personnage :</p>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-noir/60">Sa couleur</p>
+        <p className="mt-5 text-sm font-semibold">{t.ouPersonnage}</p>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-noir/60">{t.saCouleur}</p>
         <ul className="mt-2 flex flex-wrap gap-3">
           {(Object.keys(PERSONNAGES) as CouleurPersonnage[]).map((c) => {
             const choisi = !photo && personnage === c;
@@ -181,7 +184,7 @@ export default function ChoixAvatar({
                   type="button"
                   disabled={envoi !== null}
                   aria-pressed={choisi}
-                  aria-label={`Personnage ${PERSONNAGES[c].nom}`}
+                  aria-label={t.personnage(t.couleurs[c] ?? PERSONNAGES[c].nom)}
                   onClick={() => choisir({ personnage: c })}
                   className={pastille(choisi)}
                 >
@@ -191,7 +194,7 @@ export default function ChoixAvatar({
             );
           })}
         </ul>
-        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-noir/60">Son accessoire</p>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-noir/60">{t.sonAccessoire}</p>
         <ul className="mt-2 flex flex-wrap gap-3">
           {([null, ...Object.keys(ACCESSOIRES)] as (Accessoire | null)[]).map((a) => {
             const choisi = !photo && personnage !== null && accessoire === a;
@@ -201,20 +204,20 @@ export default function ChoixAvatar({
                   type="button"
                   disabled={envoi !== null}
                   aria-pressed={choisi}
-                  aria-label={a ? ACCESSOIRES[a] : "Sans accessoire"}
+                  aria-label={a ? (t.accessoires[a] ?? ACCESSOIRES[a]) : t.sansAccessoire}
                   onClick={() => choisir({ accessoire: a })}
                   className={pastille(choisi)}
                 >
                   <Personnage couleur={couleur} accessoire={a} className="size-full" />
                 </button>
                 <span aria-hidden className="text-xs text-noir/70">
-                  {a ? ACCESSOIRES[a] : "Aucun"}
+                  {a ? (t.accessoires[a] ?? ACCESSOIRES[a]) : t.aucun}
                 </span>
               </li>
             );
           })}
         </ul>
-        {photo && <p className="mt-2 text-xs text-noir/70">Choisir un personnage retire ta photo.</p>}
+        {photo && <p className="mt-2 text-xs text-noir/70">{t.retirePhoto}</p>}
 
         {erreur && (
           <p role="alert" className="mt-3 text-sm font-semibold text-rouge">

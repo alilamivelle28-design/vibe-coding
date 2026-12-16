@@ -5,13 +5,15 @@ import Logo from "./Logo";
 import MenuCompte from "./MenuCompte";
 import { totalNonLus, type Conversation } from "@/lib/messagerie";
 import { createClient } from "@/lib/supabase/server";
+import { textes } from "@/lib/i18n/serveur";
+import ChoixLangue from "./ChoixLangue";
 
 // Deuxième ligne : le reste du menu. « Mon profil » est seulement dans le menu du compte (l'icône).
 const liens = [
-  { href: "/annonces", texte: "Annonces" },
-  { href: "/campus", texte: "Campus" },
-  { href: "/evenements", texte: "Événements" },
-  { href: "/messagerie", texte: "Messagerie" },
+  { href: "/annonces", cle: "annonces" },
+  { href: "/campus", cle: "campus" },
+  { href: "/evenements", cle: "evenements" },
+  { href: "/messagerie", cle: "messagerie" },
 ] as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge";
@@ -20,20 +22,22 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 // Ligne 1 : logo à gauche, « + Publier » et le menu du compte à droite.
 // Ligne 2 : le reste du menu, qui défile de côté sur un petit écran.
 // Ligne 3 (si `chemin`) : le fil d'Ariane, qui commence toujours par « Accueil » (le logo y mène aussi).
-export default function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: React.ReactNode }) {
+export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: React.ReactNode }) {
+  const t = (await textes()).entete;
   return (
     <header className="mx-auto w-full max-w-6xl px-5 pt-5 pb-3">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/accueil" aria-label="Entraide, retour à l'accueil" className={focus}>
+        <Link href="/accueil" aria-label={t.retourAccueil} className={focus}>
           <Logo />
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <ChoixLangue className="hidden md:flex" />
           <Link
             href="/annonces/nouvelle"
-            aria-label="Publier une annonce"
+            aria-label={t.publierUneAnnonce}
             className={`inline-flex items-center gap-1 whitespace-nowrap bg-violet px-3 py-2 font-titres text-base uppercase tracking-wide text-noir hover:bg-violet-fonce dark:hover:bg-violet dark:hover:brightness-125 sm:px-4 sm:text-lg ${focus}`}
           >
-            <span aria-hidden>+</span> Publier
+            <span aria-hidden>+</span> {t.publier}
           </Link>
           <MenuCompte>
             <Suspense fallback={null}>
@@ -42,12 +46,12 @@ export default function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: React.
           </MenuCompte>
         </div>
       </div>
-      <nav aria-label="Menu principal" className="-mx-5 mt-3 overflow-x-auto px-5">
+      <nav aria-label={t.menuPrincipal} className="-mx-5 mt-3 overflow-x-auto px-5">
         <ul className="flex gap-5 whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
           {liens.map((lien) => (
             <li key={lien.href}>
               <Link href={lien.href} className={`inline-flex items-center gap-1.5 py-1 hover:text-rouge ${focus}`}>
-                {lien.texte}
+                {t.liens[lien.cle]}
                 {lien.href === "/messagerie" && (
                   <Suspense fallback={null}>
                     <PastilleMessages />
@@ -72,11 +76,12 @@ async function PastilleDemandes() {
     .select("id", { count: "exact", head: true })
     .eq("statut", "en_attente");
   if (!count) return null;
+  const t = (await textes()).entete;
 
   return (
     <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
       {count}
-      <span className="sr-only">, demande{count > 1 ? "s" : ""} en attente</span>
+      <span className="sr-only">{t.demandesEnAttente(count)}</span>
     </span>
   );
 }
@@ -87,11 +92,12 @@ async function PastilleMessages() {
   const { data } = await supabase.rpc("mes_conversations");
   const total = totalNonLus((data ?? []) as Conversation[]);
   if (!total) return null;
+  const t = (await textes()).entete;
 
   return (
     <span className="grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 tracking-normal text-white">
       {total}
-      <span className="sr-only"> message{total > 1 ? "s" : ""} non lu{total > 1 ? "s" : ""}</span>
+      <span className="sr-only">{t.messagesNonLus(total)}</span>
     </span>
   );
 }

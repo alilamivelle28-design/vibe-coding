@@ -22,7 +22,7 @@
 
 /* Mode sombre : mêmes noms de couleurs, valeurs sombres. Le mode clair ci-dessus ne change pas.
    « noir » devient la couleur du texte (clair), « white » celle des cartes (sombre).
-   Le script de app/layout.tsx met data-theme="dark" sur <html> (choix gardé ou réglage de l'appareil). */
+   Le script de app/[langue]/layout.tsx met data-theme="dark" sur <html> (choix gardé ou réglage de l'appareil). */
 [data-theme="dark"] {
   color-scheme: dark;
   --noir: #f1ecf6;

@@ -1,9 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useTextes } from "@/lib/i18n/client";
 
 // Bouton « Mode sombre / Mode clair » du menu du compte.
-// Le thème est l'attribut data-theme de <html>, posé avant l'affichage par le script de app/layout.tsx.
+// Le thème est l'attribut data-theme de <html>, posé avant l'affichage par le script de app/[langue]/layout.tsx.
 // Le choix est gardé dans le navigateur (rien dans la base). Revenir au réglage de l'appareil efface le choix.
 
 function abonner(rappel: () => void) {
@@ -17,6 +18,7 @@ const lireTheme = () => document.documentElement.getAttribute("data-theme") ?? "
 export default function BoutonTheme({ className }: { className?: string }) {
   const theme = useSyncExternalStore(abonner, lireTheme, () => "light");
   const sombre = theme === "dark";
+  const t = useTextes().menuCompte;
 
   function basculer() {
     const nouveau = sombre ? "light" : "dark";
@@ -31,7 +33,7 @@ export default function BoutonTheme({ className }: { className?: string }) {
   return (
     <button type="button" onClick={basculer} className={className}>
       <span aria-hidden className="mr-2">{sombre ? "☀️" : "🌙"}</span>
-      {sombre ? "Mode clair" : "Mode sombre"}
+      {sombre ? t.modeClair : t.modeSombre}
     </button>
   );
 }

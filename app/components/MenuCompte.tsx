@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { useTextes } from "@/lib/i18n/client";
 import BoutonTheme from "./BoutonTheme";
+import ChoixLangue from "./ChoixLangue";
 
 const element = "block w-full px-4 py-3 text-left text-sm font-semibold uppercase tracking-wide hover:bg-gris focus-visible:bg-gris focus-visible:outline-none";
 
@@ -13,6 +15,7 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
   const zone = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const idMenu = useId();
+  const t = useTextes().menuCompte;
 
   useEffect(() => {
     if (!ouvert) return;
@@ -53,7 +56,7 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
           <circle cx="12" cy="8" r="4" />
           <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" strokeLinecap="round" />
         </svg>
-        <span className="sr-only">Mon compte</span>
+        <span className="sr-only">{t.monCompte}</span>
         {children}
       </button>
 
@@ -65,26 +68,30 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
         <ul>
           <li>
             <Link href="/profil" onClick={() => setOuvert(false)} className={element}>
-              Mon profil
+              {t.monProfil}
             </Link>
           </li>
           <li>
             <Link href="/profil/modifier" onClick={() => setOuvert(false)} className={element}>
-              Modifier le profil
+              {t.modifierProfil}
             </Link>
           </li>
           <li>
             <Link href="/profil/modifier#demandes-recues" onClick={() => setOuvert(false)} className={element}>
-              Mes demandes
+              {t.mesDemandes}
             </Link>
           </li>
           <li className="border-t border-noir/15">
             <BoutonTheme className={element} />
           </li>
+          {/* Sur téléphone, la langue se choisit ici (sur ordinateur, elle est aussi dans l'en-tête). */}
+          <li className="border-t border-noir/15 px-4 py-2">
+            <ChoixLangue />
+          </li>
           <li className="border-t border-noir/15">
             <form action="/auth/deconnexion" method="post">
               <button type="submit" className={element}>
-                Se déconnecter
+                {t.deconnexion}
               </button>
             </form>
           </li>
