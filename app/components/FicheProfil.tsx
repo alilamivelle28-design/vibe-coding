@@ -3,7 +3,7 @@ import Avatar from "./Avatar";
 import AnnoncesDuProfil from "./AnnoncesDuProfil";
 import { COLONNES_ANNONCE, type Annonce } from "./CarteAnnonce";
 import { CAMPUS } from "@/lib/annonces";
-import { formaterMoyenne, MEDAILLES, MISSIONS_BADGE, type Avis, type Badge, type StatsProfil } from "@/lib/notes";
+import { EMOJIS_BADGE, formaterMoyenne, MEDAILLES, MISSIONS_BADGE, type Avis, type Badge, type StatsProfil } from "@/lib/notes";
 import {
   COLONNES_EXPERIENCE,
   COLONNES_PROFIL,
@@ -168,7 +168,7 @@ t.noteMoyenne(formaterMoyenne(stats.moyenne, textesSite.locale), stats.nb_notes)
             </span>
             <span className="text-noir/70">{t.missions(stats.nb_missions)}</span>
             {badges.map((b) => (
-              <span key={b.categorie} title={`${t.niveaux[b.niveau]} · ${t.badge(textesSite.listes.categories[b.categorie] ?? b.categorie, b.missions)}`} aria-hidden>
+              <span key={b.categorie} title={`${t.badgesDroles[b.categorie]?.nom ?? t.niveaux[b.niveau]} · ${t.badge(textesSite.listes.categories[b.categorie] ?? b.categorie, b.missions)}`} aria-hidden>
                 {MEDAILLES[b.niveau]}
               </span>
             ))}
@@ -181,20 +181,33 @@ t.noteMoyenne(formaterMoyenne(stats.moyenne, textesSite.locale), stats.nb_notes)
         <Bloc titre={t.avisEtBadges} couleur="bg-caramel">
           <h3 className="text-xs font-bold uppercase tracking-wide text-noir/60">{t.badges}</h3>
           {badges.length ? (
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {badges.map((b) => (
-                <li
-                  key={b.categorie}
-                  className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${b.niveau === "or" ? "bg-jaune" : b.niveau === "argent" ? "bg-gris" : "bg-rose"}`}
-                >
-                  <span aria-hidden className="text-lg leading-none">{MEDAILLES[b.niveau]}</span>
-                  <span>
-                    <span className="sr-only">{t.niveaux[b.niveau]} : </span>
-                    {t.badge(textesSite.listes.categories[b.categorie] ?? b.categorie, b.missions)}
-                    {b.moyenne !== null && <span className="font-normal text-noir/70"> · {formaterMoyenne(b.moyenne, textesSite.locale)} ★</span>}
-                  </span>
-                </li>
-              ))}
+            <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+              {badges.map((b) => {
+                const drole = t.badgesDroles[b.categorie];
+                return (
+                  <li
+                    key={b.categorie}
+                    className={`flex items-start gap-3 rounded-2xl p-4 ${b.niveau === "or" ? "bg-jaune/70" : b.niveau === "argent" ? "bg-gris" : "bg-rose"}`}
+                  >
+                    <span aria-hidden className="relative grid size-14 shrink-0 place-items-center rounded-full bg-white text-3xl">
+                      {EMOJIS_BADGE[b.categorie] ?? "⭐"}
+                      <span className="absolute -bottom-1 -right-1 text-xl leading-none">{MEDAILLES[b.niveau]}</span>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[11px] font-bold uppercase tracking-wide text-noir/70">
+                        <span className="sr-only">{t.niveaux[b.niveau]} : </span>
+                        {t.titresNiveau[b.niveau]}
+                      </span>
+                      <span className="block font-titres text-xl uppercase leading-tight">{drole?.nom ?? textesSite.listes.categories[b.categorie] ?? b.categorie}</span>
+                      {drole && <span className="block font-manuscrit text-lg leading-snug text-rouge">{drole.slogan}</span>}
+                      <span className="mt-1 block text-xs text-noir/70">
+                        {textesSite.listes.categories[b.categorie] ?? b.categorie} · {t.missionsBadge(b.missions)}
+                        {b.moyenne !== null && <> · {formaterMoyenne(b.moyenne, textesSite.locale)} ★</>}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="mt-1 text-sm text-noir/60">{t.aucunBadge(MISSIONS_BADGE)}</p>
