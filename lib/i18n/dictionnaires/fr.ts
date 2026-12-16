@@ -404,6 +404,22 @@ const fr = {
     confirmerAccord: (prenom: string): string =>
       `Accepter ? ${prenom} verra ton téléphone et ton e-mail, et tu verras les siens.`,
     reponseEchec: "La réponse n'est pas partie, réessaie.",
+    // Le suivi en 3 étapes sur chaque demande (envoyée → acceptée → coordonnées visibles).
+    suivi: {
+      titre: "Où en est la demande",
+      envoyee: "Envoyée",
+      recue: "Reçue",
+      acceptee: "Acceptée",
+      refusee: "Refusée",
+      coordonnees: "Contacts visibles",
+      etapeFaite: "étape faite",
+      etapeEnCours: "étape en cours",
+      etapeAVenir: "étape à venir",
+      phraseEnvoyee: "Ça mijote. La balle est dans son camp 🎾",
+      phraseRecue: "La balle est dans ton camp. Pas de ghosting 👻",
+      phraseAcceptee: "C'est un match ! Vous pouvez vous écrire ✨",
+      phraseRefusee: "Tu as dit non. Ton temps, tes règles 💅",
+    },
   },
 
   supprimerAnnonce: {

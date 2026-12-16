@@ -392,6 +392,21 @@ const es: Dictionnaire = {
     refuser: "Rechazar",
     confirmerAccord: (prenom: string) => `¿Aceptar? ${prenom} verá tu teléfono y tu correo, y tú verás los suyos.`,
     reponseEchec: "La respuesta no se envió, inténtalo de nuevo.",
+    suivi: {
+      titre: "Estado de la solicitud",
+      envoyee: "Enviada",
+      recue: "Recibida",
+      acceptee: "Aceptada",
+      refusee: "Rechazada",
+      coordonnees: "Contactos visibles",
+      etapeFaite: "hecho",
+      etapeEnCours: "en curso",
+      etapeAVenir: "por venir",
+      phraseEnvoyee: "Se está cocinando. La pelota está en su tejado 🎾",
+      phraseRecue: "La pelota está en tu tejado. Nada de ghosting 👻",
+      phraseAcceptee: "¡Es un match! Ya podéis escribiros ✨",
+      phraseRefusee: "Dijiste que no. Tu tiempo, tus reglas 💅",
+    },
   },
 
   supprimerAnnonce: {
