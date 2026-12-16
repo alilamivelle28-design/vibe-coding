@@ -1,26 +1,17 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useTextes } from "@/lib/i18n/client";
 
 // Sur téléphone seulement : bouton « Menu » (trois traits) qui déroule la liste des pages sous l'en-tête.
 // `children` reçoit la liste des liens, préparée côté serveur (avec la pastille des messages non lus).
-// Le menu se ferme quand on choisit un lien, qu'on touche ailleurs, qu'on appuie sur Échap ou qu'on change de page.
+// Le menu se ferme quand on choisit un lien, qu'on touche ailleurs, ou qu'on appuie sur Échap.
 export default function MenuMobile({ children }: { children: React.ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const idMenu = useId();
-  const chemin = usePathname();
   const t = useTextes().entete;
-
-  // Changement de page : on referme.
-  const [cheminVu, setCheminVu] = useState(chemin);
-  if (chemin !== cheminVu) {
-    setCheminVu(chemin);
-    setOuvert(false);
-  }
 
   useEffect(() => {
     if (!ouvert) return;
