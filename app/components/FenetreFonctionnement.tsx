@@ -21,9 +21,15 @@ function estMasquee(): boolean {
   }
 }
 
-// « Comment ça marche » : s'ouvre tout seul à la première visite de la page d'arrivée,
-// sauf si le visiteur a coché « Ne plus afficher ». Le lien du menu le rouvre à tout moment.
-export default function FenetreFonctionnement({ classeLien }: { classeLien?: string }) {
+// « Comment ça marche » : avec `ouvrirAuto` (page d'accueil des connectés), s'ouvre tout seul à chaque arrivée
+// tant que l'étudiant n'a pas coché « Ne plus afficher ». Le lien le rouvre à tout moment.
+export default function FenetreFonctionnement({
+  classeLien,
+  ouvrirAuto = false,
+}: {
+  classeLien?: string;
+  ouvrirAuto?: boolean;
+}) {
   const v = useTextes().vitrine;
   const fenetre = useRef<HTMLDialogElement>(null);
   const [nePlusAfficher, setNePlusAfficher] = useState(false);
@@ -36,14 +42,14 @@ export default function FenetreFonctionnement({ classeLien }: { classeLien?: str
   }
 
   useEffect(() => {
-    if (!estMasquee()) fenetre.current?.showModal();
+    if (ouvrirAuto && !estMasquee()) fenetre.current?.showModal();
     const surDemande = () => {
       setNePlusAfficher(estMasquee());
       fenetre.current?.showModal();
     };
     window.addEventListener(EVENEMENT_OUVRIR, surDemande);
     return () => window.removeEventListener(EVENEMENT_OUVRIR, surDemande);
-  }, []);
+  }, [ouvrirAuto]);
 
   function fermer() {
     try {
