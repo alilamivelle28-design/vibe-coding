@@ -802,6 +802,18 @@ const fr = {
     envoyer: "Envoyer",
     enTrop: (n: number): string => `${n} caractère${n > 1 ? "s" : ""} en trop`,
     restants: (n: number): string => `${n} caractère${n > 1 ? "s" : ""} restant${n > 1 ? "s" : ""}`,
+    // L'aide à l'écriture par l'IA (comme sur Teams)
+    ideesCharge: "L'IA cogite… 🧠",
+    ideesTitre: "Réponses suggérées par l'IA",
+    iaMuette: "L'IA ne répond pas pour le moment. Tu peux écrire ton message à la main.",
+    aide: "Améliorer avec l'IA",
+    aideTitre: "Fais briller ton message ✨",
+    aideVide: "Écris d'abord un brouillon, l'IA l'améliore ensuite.",
+    actions: { reformuler: "Reformuler", poli: "Plus poli", court: "Plus court", fun: "Plus fun 😎" },
+    aideCharge: "L'IA retouche ton message…",
+    aideEchec: "L'IA n'a pas pu retoucher ton message. Tu peux l'envoyer tel quel ou le modifier à la main.",
+    proposition: "Proposition de l'IA : relis-la avant d'envoyer, c'est toi qui signes.",
+    annuler: "Annuler",
   },
 
   // La mission d'une conversation acceptée : la terminer, puis noter l'autre

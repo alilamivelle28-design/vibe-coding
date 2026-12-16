@@ -2,7 +2,16 @@ import "server-only";
 // Appel à l'IA Gemini (Google). Ce fichier ne s'exécute que sur le serveur :
 // la clé est lue dans les variables d'environnement de Vercel et n'est jamais envoyée au navigateur.
 import { CATEGORIES } from "../annonces.ts";
-import { PROMPT_ANNONCE, PROMPT_CV, PROMPT_DEMANDE, consigneLangue } from "./prompts.ts";
+import type { ActionBrouillon } from "../redaction-messagerie.ts";
+import {
+  CONSIGNES_BROUILLON,
+  PROMPT_ANNONCE,
+  PROMPT_BROUILLON,
+  PROMPT_CV,
+  PROMPT_DEMANDE,
+  PROMPT_REPONSES_RAPIDES,
+  consigneLangue,
+} from "./prompts.ts";
 
 // « gemini-3.5-flash-lite » : modèle stable, rapide, qui lit les PDF et réfléchit au minimum par défaut.
 // (« gemini-flash-latest » ne répondait pas en 45 secondes, même pour un CV d'une page.)
@@ -143,6 +152,55 @@ export function proposerDemande(annonce: AnnoncePourDemande, idee: string, langu
       required: ["message"],
     },
     0.5,
+    langue,
+  );
+}
+
+// Idées de réponse rapides dans la messagerie. L'IA reçoit seulement le titre de l'annonce et les derniers messages,
+// déjà mis en forme et vidés de toute coordonnée par preparerHistorique : ni nom de famille, ni profil.
+// La réponse est ensuite contrôlée par lireReponsesRapides.
+export function proposerReponsesRapides(titreAnnonce: string, historique: string, langue = "fr"): Promise<ResultatIA> {
+  return demanderJSON(
+    "réponses rapides",
+    PROMPT_REPONSES_RAPIDES,
+    [
+      {
+        text: `<annonce>\n${neutraliser(titreAnnonce)}\n</annonce>\n<conversation>\n${historique}\n</conversation>\nRéponds avec le JSON demandé.`,
+      },
+    ],
+    {
+      type: "OBJECT",
+      properties: { reponses: { type: "ARRAY", items: { type: "STRING" } } },
+      required: ["reponses"],
+    },
+    0.8,
+    langue,
+  );
+}
+
+// Aide au brouillon dans la messagerie : le brouillon (déjà vidé de toute coordonnée), la consigne choisie et, pour le
+// contexte, les derniers messages mis en forme par preparerHistorique. La réponse est contrôlée par lireBrouillon.
+export function retravaillerBrouillon(
+  brouillon: string,
+  action: ActionBrouillon,
+  historique: string,
+  langue = "fr",
+): Promise<ResultatIA> {
+  const blocConversation = historique ? `<conversation>\n${historique}\n</conversation>\n` : "";
+  return demanderJSON(
+    "brouillon",
+    PROMPT_BROUILLON,
+    [
+      {
+        text: `${blocConversation}<brouillon>\n${neutraliser(brouillon)}\n</brouillon>\n<consigne>\n${CONSIGNES_BROUILLON[action]}\n</consigne>\nRéponds avec le JSON demandé.`,
+      },
+    ],
+    {
+      type: "OBJECT",
+      properties: { message: { type: "STRING" } },
+      required: ["message"],
+    },
+    action === "fun" ? 0.8 : 0.4,
     langue,
   );
 }

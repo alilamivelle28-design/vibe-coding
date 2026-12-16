@@ -280,6 +280,15 @@ const liste: [string, Traduction][] = [
   ["La proposition de l'IA était inutilisable.", { en: "The AI's suggestion couldn't be used.", es: "La propuesta de la IA no se podía usar." }],
   ["Connecte-toi pour utiliser l'assistant.", { en: "Log in to use the assistant.", es: "Inicia sesión para usar el asistente." }],
   ["Annonce introuvable.", { en: "Listing not found.", es: "Anuncio no encontrado." }],
+  ["Conversation introuvable.", { en: "Conversation not found.", es: "Conversación no encontrada." }],
+  [
+    "Écris d'abord un brouillon, l'IA l'améliore ensuite.",
+    { en: "Write a draft first, then the AI polishes it.", es: "Escribe primero un borrador y la IA lo mejora después." },
+  ],
+  [
+    "Attends sa réponse : les idées arrivent quand l'autre t'a écrit.",
+    { en: "Wait for their reply: ideas show up once they've written to you.", es: "Espera su respuesta: las ideas llegan cuando la otra persona te escribe." },
+  ],
   ["Connecte-toi pour déposer ton CV.", { en: "Log in to upload your CV.", es: "Inicia sesión para subir tu CV." }],
   ["Aucun fichier reçu.", { en: "No file received.", es: "No se recibió ningún archivo." }],
   ["La réponse de l'IA était illisible.", { en: "The AI's answer couldn't be read.", es: "La respuesta de la IA no se podía leer." }],
@@ -292,6 +301,7 @@ const AVEC_SUITE = [
   "L'IA ne répond pas pour le moment.",
   "La proposition de l'IA était inutilisable.",
   "Annonce introuvable.",
+  "Conversation introuvable.",
 ];
 
 // Les champs du profil vérifiés par lib/profil.ts : « <champ> : au moins N caractères », etc.
