@@ -7,6 +7,7 @@ import { totalNonLus, type Conversation } from "@/lib/messagerie";
 import { createClient } from "@/lib/supabase/server";
 import { textes } from "@/lib/i18n/serveur";
 import ChoixLangue from "./ChoixLangue";
+import MenuMobile from "./MenuMobile";
 
 // Deuxième ligne : le reste du menu. « Mon profil » est seulement dans le menu du compte (l'icône).
 const liens = [
@@ -21,7 +22,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 // En-tête des pages réservées aux étudiants connectés.
 // Ligne 1 : logo à gauche, « + Publier » et le menu du compte à droite.
-// Ligne 2 : le reste du menu, qui défile de côté sur un petit écran.
+// Ligne 2 : le reste du menu ; sur téléphone, il se déroule depuis un bouton « Menu ».
 // Ligne 3 (si `chemin`) : le fil d'Ariane, qui commence toujours par « Accueil » (le logo y mène aussi).
 export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: React.ReactNode }) {
   const t = (await textes()).entete;
@@ -47,7 +48,8 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
           </MenuCompte>
         </div>
       </div>
-      <nav aria-label={t.menuPrincipal} className="-mx-5 mt-3 overflow-x-auto px-5">
+      {/* Ordinateur et tablette : le menu sur une ligne. */}
+      <nav aria-label={t.menuPrincipal} className="mt-3 hidden md:block">
         <ul className="flex gap-5 whitespace-nowrap text-sm font-semibold uppercase tracking-wide">
           {liens.map((lien) => (
             <li key={lien.href}>
@@ -63,6 +65,28 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
           ))}
         </ul>
       </nav>
+      {/* Téléphone : un bouton « Menu » qui déroule la même liste. */}
+      <MenuMobile>
+        <nav aria-label={t.menuPrincipal}>
+          <ul className="text-sm font-semibold uppercase tracking-wide">
+            {liens.map((lien) => (
+              <li key={lien.href} className="border-t border-noir/15 first:border-t-0">
+                <Link
+                  href={lien.href}
+                  className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-gris focus-visible:bg-gris focus-visible:outline-none"
+                >
+                  {t.liens[lien.cle]}
+                  {lien.href === "/messagerie" && (
+                    <Suspense fallback={null}>
+                      <PastilleMessages />
+                    </Suspense>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </MenuMobile>
       {chemin && <FilAriane etapes={chemin} className="mt-3" />}
       {fil && <div className="mt-3">{fil}</div>}
     </header>

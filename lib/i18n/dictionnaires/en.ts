@@ -148,6 +148,7 @@ const en: Dictionnaire = {
     retourAccueil: "Mutual Aid, back to home",
     publierUneAnnonce: "Post a listing",
     publier: "Post",
+    menu: "Menu",
     menuPrincipal: "Main menu",
     liens: { annonces: "Listings", campus: "Campuses", evenements: "Events", messagerie: "Messages", classement: "Rankings" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", pending requests" : ", pending request"),

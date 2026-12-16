@@ -150,6 +150,7 @@ const fr = {
     retourAccueil: "Entraide, retour à l'accueil",
     publierUneAnnonce: "Publier une annonce",
     publier: "Publier",
+    menu: "Menu",
     menuPrincipal: "Menu principal",
     liens: { annonces: "Annonces", campus: "Campus", evenements: "Événements", messagerie: "Messagerie", classement: "Classement" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", demandes en attente" : ", demande en attente"),

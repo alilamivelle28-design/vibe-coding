@@ -148,6 +148,7 @@ const es: Dictionnaire = {
     retourAccueil: "Ayuda mutua, volver al inicio",
     publierUneAnnonce: "Publicar un anuncio",
     publier: "Publicar",
+    menu: "Menú",
     menuPrincipal: "Menú principal",
     liens: { annonces: "Anuncios", campus: "Campus", evenements: "Eventos", messagerie: "Mensajes", classement: "Clasificación" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", solicitudes pendientes" : ", solicitud pendiente"),
