@@ -6,10 +6,9 @@
 //     (le chemin commence toujours par MON id). Aucun fichier n'est déposé : le lien pointe vers GIPHY ;
 //   - messagerie : un GIF est un message dont le texte vaut exactement « [gif:<identifiant>] ».
 
-// Les 10 mèmes tendance du moment sur TikTok et Insta (choisis avec Alila le 16/12/2026), proposés en pdp.
+// Les mèmes tendance du moment sur TikTok et Insta (choisis avec Alila le 16/12/2026), proposés en pdp.
 // On cherche chacun sur GIPHY et on garde le premier résultat, affiché en image fixe (lienGifFixe).
 export const MEMES_GIF = [
-  { cle: "singe", recherche: "monkey with earphones meme" },
   { cle: "sixseven", recherche: "6 7 meme kid" },
   { cle: "chillguy", recherche: "chill guy meme" },
   { cle: "moodeng", recherche: "moo deng" },
@@ -18,8 +17,22 @@ export const MEMES_GIF = [
   { cle: "bananacat", recherche: "banana cat crying" },
   { cle: "hamster", recherche: "sad hamster meme" },
   { cle: "huhcat", recherche: "huh cat" },
-  { cle: "pesto", recherche: "pesto penguin" },
+  { cle: "capybara", recherche: "capybara meme" },
 ] as const;
+
+// Les mèmes fournis par Alila, rangés dans public/memes/ (pas chez GIPHY). Ils viennent en dernier dans la galerie.
+// En pdp, la colonne photo garde « <mon id>/meme-<clé>.png » (même règle de la base, aucun fichier déposé).
+export const MEMES_LOCAUX = [{ cle: "singe", image: "/memes/singe-ecouteurs.png" }] as const;
+
+export function cheminPdpMemeLocal(moi: string, cle: string): string {
+  return `${moi}/meme-${cle}.png`;
+}
+
+// L'image d'un mème local à partir du chemin de la pdp, ou null.
+export function memeLocalDuChemin(chemin: string | null | undefined): string | null {
+  const cle = chemin?.match(/\/meme-([a-z]{1,30})\.png$/)?.[1];
+  return MEMES_LOCAUX.find((m) => m.cle === cle)?.image ?? null;
+}
 
 export type MemeGif = (typeof MEMES_GIF)[number]["cle"];
 

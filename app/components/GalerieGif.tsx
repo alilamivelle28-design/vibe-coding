@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { lienGifFixe, type Gif } from "@/lib/giphy";
 import { useTextes } from "@/lib/i18n/client";
 
-export type GifCharge = Gif & { cle?: string };
+export type GifCharge = Gif & { cle?: string; image?: string }; // image : mème rangé sur le site (public/memes)
 type Reponse = { gifs: GifCharge[] } | { erreur: "sans_cle" | "panne" };
 
 // Demande des GIF au site (app/api/gif/route.ts), qui interroge GIPHY avec la clé cachée côté serveur.
@@ -43,7 +43,7 @@ export function GrilleGif({
   fixes?: boolean; // images fixes (pdp) au lieu des GIF animés
 }) {
   return (
-    <ul className={rondes ? "grid grid-cols-4 gap-3 sm:grid-cols-5" : "grid grid-cols-3 gap-2 sm:grid-cols-4"}>
+    <ul className={rondes ? "flex flex-wrap gap-3" : "grid grid-cols-3 gap-2 sm:grid-cols-4"}>
       {gifs.map((g) => {
         const actif = choisi === g.id;
         return (
@@ -55,12 +55,13 @@ export function GrilleGif({
               aria-label={etiquette(g)}
               title={etiquette(g)}
               onClick={() => choisir(g)}
-              className={`block w-full overflow-hidden bg-gris transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge disabled:opacity-60 ${
-                rondes ? `aspect-square rounded-full border-4 ${actif ? "border-noir" : "border-white"}` : "aspect-square rounded-xl"
+              // Rondes : même taille et même contour que les pastilles du personnage (size-16).
+              className={`block overflow-hidden bg-gris transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge disabled:opacity-60 ${
+                rondes ? `size-16 rounded-full border-4 ${actif ? "border-noir" : "border-white"}` : "aspect-square w-full rounded-xl"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- GIF animé hébergé par GIPHY */}
-              <img src={fixes ? lienGifFixe(g.id) : g.apercu} alt="" loading="lazy" className="size-full object-cover" />
+              <img src={g.image ?? (fixes ? lienGifFixe(g.id) : g.apercu)} alt="" loading="lazy" className="size-full object-cover" />
             </button>
           </li>
         );
@@ -69,7 +70,7 @@ export function GrilleGif({
   );
 }
 
-// Les 10 mèmes GIF proposés en pdp, chargés une fois.
+// Les mèmes GIPHY proposés en pdp, chargés une fois.
 export function useMemesGif() {
   const [etat, setEtat] = useState<Reponse | null>(null);
   useEffect(() => {

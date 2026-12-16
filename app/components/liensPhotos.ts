@@ -1,4 +1,4 @@
-import { gifDuChemin, lienGifFixe } from "@/lib/giphy";
+import { gifDuChemin, lienGifFixe, memeLocalDuChemin } from "@/lib/giphy";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -10,7 +10,9 @@ export async function liensPhotos(supabase: Pick<SupabaseClient, "storage">, tou
   for (const chemin of new Set(tous)) {
     if (!chemin) continue;
     const gif = gifDuChemin(chemin);
+    const local = memeLocalDuChemin(chemin);
     if (gif) liens.set(chemin, lienGifFixe(gif));
+    else if (local) liens.set(chemin, local);
     else chemins.push(chemin);
   }
   if (chemins.length) {

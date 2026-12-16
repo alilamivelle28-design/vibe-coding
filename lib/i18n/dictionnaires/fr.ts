@@ -586,7 +586,7 @@ const fr = {
       bananacat: "Le chat banane",
       hamster: "Le hamster triste",
       huhcat: "Le chat « huh ? »",
-      pesto: "Pesto le pingouin",
+      capybara: "Le capybara",
     } as Record<string, string>,
     couleurs: {
       violet: "Violet",

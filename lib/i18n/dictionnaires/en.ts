@@ -568,7 +568,7 @@ const en: Dictionnaire = {
       bananacat: "Banana cat",
       hamster: "Sad hamster",
       huhcat: "Huh cat",
-      pesto: "Pesto the penguin",
+      capybara: "Capybara",
     } as Record<string, string>,
     couleurs: {
       violet: "Violet",
