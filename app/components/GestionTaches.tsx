@@ -90,7 +90,7 @@ export default function GestionTaches({ evenement, taches }: { evenement: string
           {taches.map((t) => (
             <li key={t.id} className="flex flex-wrap items-center gap-3 rounded-[20px] bg-white p-4">
               <div className="min-w-0 flex-1">
-                <p className={`font-titres text-xl uppercase ${t.pourvue ? "text-noir/50 line-through" : ""}`}>{t.titre}</p>
+                <p className={`font-titres text-xl uppercase ${t.pourvue ? "text-noir/60 line-through" : ""}`}>{t.titre}</p>
                 <p className="text-xs font-semibold text-noir/70">
                   {textesSite.listes.categories[t.categorie] ?? t.categorie}
                   {t.remunere && tx.remunere}

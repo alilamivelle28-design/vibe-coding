@@ -58,7 +58,7 @@ export function IdeesReponse({
 
   return (
     <div className="mb-2" aria-live="polite">
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-noir/50">
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-noir/60">
         {aJour ? t.ideesTitre : t.ideesCharge}
       </p>
       {aJour ? (

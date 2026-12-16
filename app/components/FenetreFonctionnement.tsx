@@ -81,7 +81,7 @@ export default function FenetreFonctionnement({
             type="button"
             onClick={fermer}
             aria-label={v.fonctionnementFermer}
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-2xl leading-none text-noir/60 hover:bg-noir/10 hover:text-noir"
+            className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full text-2xl leading-none text-noir/60 hover:bg-noir/10 hover:text-noir"
           >
             ×
           </button>

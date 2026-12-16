@@ -73,3 +73,25 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/* Accessibilité (couleurs inchangées).
+   1. Focus visible partout au clavier : un contour rouge, comme sur les boutons qui l'avaient déjà.
+      Les champs qui montrent déjà un anneau au focus (outline-none + ring) ne sont pas touchés.
+   2. Sur écran tactile seulement, les boutons font au moins 44 px de haut : assez gros pour le pouce.
+      Sur ordinateur (souris), rien ne change. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--rouge);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    button,
+    summary,
+    select,
+    input[type="submit"],
+    input[type="button"] {
+      min-height: 44px;
+    }
+  }
+}

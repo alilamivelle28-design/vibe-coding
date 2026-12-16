@@ -121,7 +121,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
               <Link
                 href="/messagerie"
                 aria-label={t.retour}
-                className="-ml-1 grid size-9 place-items-center rounded-full text-xl hover:bg-gris md:hidden"
+                className="-ml-1 grid size-11 place-items-center rounded-full text-xl hover:bg-gris md:hidden"
               >
                 ←
               </Link>
