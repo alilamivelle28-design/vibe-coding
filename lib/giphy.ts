@@ -6,19 +6,19 @@
 //     (le chemin commence toujours par MON id). Aucun fichier n'est déposé : le lien pointe vers GIPHY ;
 //   - messagerie : un GIF est un message dont le texte vaut exactement « [gif:<identifiant>] ».
 
-// Les 10 mèmes les plus connus qui sont des images FIXES à l'origine (pas des vidéos figées), proposés en pdp.
+// Les 10 mèmes tendance du moment sur TikTok et Insta (choisis avec Alila le 16/12/2026), proposés en pdp.
 // On cherche chacun sur GIPHY et on garde le premier résultat, affiché en image fixe (lienGifFixe).
 export const MEMES_GIF = [
-  { cle: "boyfriend", recherche: "distracted boyfriend meme" },
-  { cle: "chat", recherche: "woman yelling at cat meme" },
-  { cle: "doge", recherche: "doge meme" },
-  { cle: "successkid", recherche: "success kid meme" },
-  { cle: "disastergirl", recherche: "disaster girl meme" },
-  { cle: "harold", recherche: "hide the pain harold" },
-  { cle: "changemymind", recherche: "change my mind meme" },
-  { cle: "pikachu", recherche: "surprised pikachu meme" },
-  { cle: "stonks", recherche: "stonks meme" },
-  { cle: "gigachad", recherche: "gigachad meme" },
+  { cle: "singe", recherche: "monkey with earphones meme" },
+  { cle: "sixseven", recherche: "6 7 meme kid" },
+  { cle: "chillguy", recherche: "chill guy meme" },
+  { cle: "moodeng", recherche: "moo deng" },
+  { cle: "tungtung", recherche: "tung tung tung sahur" },
+  { cle: "tralalero", recherche: "tralalero tralala" },
+  { cle: "bananacat", recherche: "banana cat crying" },
+  { cle: "hamster", recherche: "sad hamster meme" },
+  { cle: "huhcat", recherche: "huh cat" },
+  { cle: "pesto", recherche: "pesto penguin" },
 ] as const;
 
 export type MemeGif = (typeof MEMES_GIF)[number]["cle"];
