@@ -17,6 +17,7 @@ import {
   TACHE_TITRE_MIN,
 } from "../../evenements";
 import { TEXTE_MAX } from "../../messagerie";
+import { ADRESSE_MAX, NOM_MAX, NOM_UTILISATEUR_MAX, NOM_UTILISATEUR_MIN } from "../../inscription";
 import { PASSWORD_MIN_LENGTH } from "../../password";
 import {
   A_PROPOS_MAX,
@@ -78,12 +79,29 @@ const liste: [string, Traduction][] = [
     { en: "Something went wrong, try again in a moment.", es: "Algo ha fallado, inténtalo de nuevo en un momento." },
   ],
   ["Entre ton prénom.", { en: "Enter your first name.", es: "Escribe tu nombre." }],
-  ["Entre ton nom.", { en: "Enter your last name.", es: "Escribe tu apellido." }],
+  [
+    `Choisis un nom d'utilisateur de ${NOM_UTILISATEUR_MIN} à ${NOM_UTILISATEUR_MAX} caractères : lettres sans accent, chiffres, point ou tiret bas.`,
+    {
+      en: `Choose a username of ${NOM_UTILISATEUR_MIN} to ${NOM_UTILISATEUR_MAX} characters: letters without accents, numbers, dot or underscore.`,
+      es: `Elige un nombre de usuario de ${NOM_UTILISATEUR_MIN} a ${NOM_UTILISATEUR_MAX} caracteres: letras sin tilde, números, punto o guion bajo.`,
+    },
+  ],
+  [
+    "Ce nom d'utilisateur est déjà pris, choisis-en un autre.",
+    { en: "This username is already taken, choose another one.", es: "Este nombre de usuario ya está ocupado, elige otro." },
+  ],
+  [
+    `Le nom doit faire au plus ${NOM_MAX} caractères.`,
+    { en: `Your last name must be ${NOM_MAX} characters at most.`, es: `El apellido debe tener como máximo ${NOM_MAX} caracteres.` },
+  ],
+  [
+    `L'adresse doit faire au plus ${ADRESSE_MAX} caractères.`,
+    { en: `Your address must be ${ADRESSE_MAX} characters at most.`, es: `La dirección debe tener como máximo ${ADRESSE_MAX} caracteres.` },
+  ],
   [
     "Entre un numéro de téléphone valide, par exemple 06 12 34 56 78.",
     { en: "Enter a valid phone number, for example 06 12 34 56 78.", es: "Escribe un número de teléfono válido, por ejemplo 06 12 34 56 78." },
   ],
-  ["Entre ton adresse.", { en: "Enter your address.", es: "Escribe tu dirección." }],
   [
     `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`,
     {
