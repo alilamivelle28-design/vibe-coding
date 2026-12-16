@@ -1,10 +1,13 @@
 import { Suspense } from "react";
 import EnTete from "@/app/components/EnTete";
 import FormulaireAnnonce from "@/app/components/FormulaireAnnonce";
+import { estTypeAnnonce, nettoyerRecherche } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
 
-export default async function NouvelleAnnonce() {
+type Parametres = Promise<{ [cle: string]: string | string[] | undefined }>;
+
+export default async function NouvelleAnnonce({ searchParams }: { searchParams: Parametres }) {
   const t = await textes();
   const f = t.filAriane;
   return (
@@ -15,7 +18,7 @@ export default async function NouvelleAnnonce() {
         <p className="mt-2 font-manuscrit text-3xl text-rouge">{t.pages.publierAnnonceAccroche}</p>
         <div className="mt-6">
           <Suspense fallback={<p className="text-noir/60">{t.commun.chargement}</p>}>
-            <FormulaireConnecte />
+            <FormulaireConnecte searchParams={searchParams} />
           </Suspense>
         </div>
       </main>
@@ -23,7 +26,14 @@ export default async function NouvelleAnnonce() {
   );
 }
 
-async function FormulaireConnecte() {
+// ?type=cherche&phrase=… : arrivée depuis « Publie ta demande en 30 s avec l'IA » (recherche sans résultat).
+async function FormulaireConnecte({ searchParams }: { searchParams: Parametres }) {
   await exigerConnexion();
-  return <FormulaireAnnonce />;
+  const { type, phrase } = await searchParams;
+  return (
+    <FormulaireAnnonce
+      typeInitial={estTypeAnnonce(type) ? type : undefined}
+      phraseInitiale={nettoyerRecherche(phrase)}
+    />
+  );
 }

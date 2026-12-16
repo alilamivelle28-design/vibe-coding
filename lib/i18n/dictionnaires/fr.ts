@@ -253,6 +253,19 @@ const fr = {
     aucune: "rayon vide. ça se remplit, promis.",
     lanceToi: "Lance-toi : la première annonce, c'est peut-être la tienne.",
     onglets: { titre: "Offres ou demandes", tout: "Tout", propose: "Offres", cherche: "Demandes" },
+    // La recherche par mot-clé et le bouton IA quand rien ne correspond.
+    recherche: {
+      etiquette: "Chercher dans les annonces",
+      exemple: "Un skill, un besoin : photo, montage, coloc…",
+      chercher: "Chercher",
+      resultatsPour: (q: string): string => `Résultats pour « ${q} ».`,
+      effacer: "Effacer la recherche",
+      rien: (q: string): string => `personne pour « ${q} »… pour l'instant.`,
+    },
+    publierIA: {
+      texte: "Main character move : demande-le, quelqu'un sait sûrement faire.",
+      bouton: "Publie ta demande en 30 s avec l'IA",
+    },
     // VueAnnonces
     affichage: "Affichage",
     liste: "Liste",

@@ -249,6 +249,18 @@ const es: Dictionnaire = {
     aucune: "estante vacío. se llena rápido, prometido.",
     lanceToi: "Anímate: el primer anuncio quizá sea el tuyo.",
     onglets: { titre: "Ofertas o pedidos", tout: "Todo", propose: "Ofertas", cherche: "Pedidos" },
+    recherche: {
+      etiquette: "Buscar en los anuncios",
+      exemple: "Un skill, una necesidad: foto, edición, piso…",
+      chercher: "Buscar",
+      resultatsPour: (q: string) => `Resultados para «${q}».`,
+      effacer: "Borrar la búsqueda",
+      rien: (q: string) => `nadie para «${q}»… por ahora.`,
+    },
+    publierIA: {
+      texte: "Main character move: pídelo, seguro que alguien sabe hacerlo.",
+      bouton: "Publica tu solicitud en 30 s con la IA",
+    },
     affichage: "Vista",
     liste: "Lista",
     swipe: "Swipe",

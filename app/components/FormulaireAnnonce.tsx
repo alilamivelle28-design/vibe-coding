@@ -30,21 +30,31 @@ const vide: BrouillonAnnonce = {
 
 // Sert à publier (sans id) et à modifier (avec l'id de l'annonce).
 // Sans `apresEnvoi`, on part sur « Mes annonces » une fois l'annonce enregistrée.
+// `phraseInitiale` et `typeInitial` : la phrase pour l'IA déjà écrite et « Je cherche » déjà choisi
+// (lien « Publie ta demande en 30 s avec l'IA » d'une recherche sans résultat).
 export default function FormulaireAnnonce({
   id,
   initiale = vide,
+  phraseInitiale = "",
+  typeInitial,
   apresEnvoi,
 }: {
   id?: string;
   initiale?: BrouillonAnnonce;
+  phraseInitiale?: string;
+  typeInitial?: BrouillonAnnonce["type"];
   apresEnvoi?: () => void;
 }) {
   // Le formulaire envoie toujours un campus : vide tant que l'étudiant n'a rien choisi (anciennes annonces comprises).
-  const [annonce, setAnnonce] = useState<BrouillonAnnonce>({ ...initiale, campus: initiale.campus ?? "" });
+  const [annonce, setAnnonce] = useState<BrouillonAnnonce>({
+    ...initiale,
+    type: typeInitial ?? initiale.type,
+    campus: initiale.campus ?? "",
+  });
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   // L'assistant de rédaction : une phrase brute → une proposition qui remplit les champs, à relire avant de publier.
-  const [phrase, setPhrase] = useState("");
+  const [phrase, setPhrase] = useState(phraseInitiale);
   const [redaction, setRedaction] = useState(false);
   const [infoIA, setInfoIA] = useState<string | null>(null);
   const [erreurIA, setErreurIA] = useState<string | null>(null);

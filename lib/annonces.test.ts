@@ -74,3 +74,14 @@ test("choixStable : même id, même choix ; reste dans la liste ; ids différent
   assert.ok(vus.size > 10, "les étiquettes doivent varier d'une annonce à l'autre");
   assert.equal(choixStable(id, 0), 0);
 });
+
+test("la recherche garde les mots et retire ce qui changerait le filtre de la base", async () => {
+  const { nettoyerRecherche, RECHERCHE_MAX } = await import("./annonces.ts");
+  assert.equal(nettoyerRecherche("  montage   vidéo "), "montage vidéo");
+  assert.equal(nettoyerRecherche("photo,titre.eq.x"), "photo titre.eq.x");
+  assert.equal(nettoyerRecherche("a%b*c(d)\"e\\f"), "a b c d e f");
+  assert.equal(nettoyerRecherche("l'appart"), "l'appart");
+  assert.equal(nettoyerRecherche(["photo"]), "");
+  assert.equal(nettoyerRecherche(undefined), "");
+  assert.equal(nettoyerRecherche("x".repeat(200)).length, RECHERCHE_MAX);
+});
