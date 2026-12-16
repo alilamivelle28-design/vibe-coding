@@ -410,6 +410,18 @@ const en: Dictionnaire = {
     },
   },
 
+  attenteIA: {
+    phrases: [
+      "The AI is looking for words. Happens to the best 🫠",
+      "POV: the AI proofreads three times before sending",
+      "Loading aura… ✨",
+      "AI in its main character era, 2 secs",
+      "Let it cook 🍳",
+      "Skill issue? Nah, just suspense",
+      "The AI is grabbing a virtual coffee ☕",
+    ],
+  },
+
   supprimerAnnonce: {
     confirmer: (titre: string) => `Delete the listing “${titre}”? This can't be undone.`,
     suppression: "Deleting…",

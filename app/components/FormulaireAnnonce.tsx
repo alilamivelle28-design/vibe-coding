@@ -15,6 +15,7 @@ import { PHRASE_MAX, type PropositionAnnonce } from "@/lib/redaction";
 import { createClient } from "@/lib/supabase/client";
 import { useTextes } from "@/lib/i18n/client";
 import { traduireErreur } from "@/lib/i18n/textes";
+import AttenteIA from "./AttenteIA";
 
 const champ =
   "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
@@ -194,7 +195,7 @@ export default function FormulaireAnnonce({
           </div>
           <p role="status" aria-live="polite" className="mt-2 text-sm">
             {redaction && (
-              <span className="animate-pulse">{t.iaRedigeAttente}</span>
+              <AttenteIA consigne={t.iaRedigeAttente} />
             )}
             {!redaction && infoIA && <span className="font-semibold">{infoIA}</span>}
             {!redaction && erreurIA && <span className="font-semibold text-rouge">{erreurIA}</span>}

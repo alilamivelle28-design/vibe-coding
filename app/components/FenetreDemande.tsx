@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Annonce } from "./CarteAnnonce";
 import { useTextes } from "@/lib/i18n/client";
 import { traduireErreur } from "@/lib/i18n/textes";
+import AttenteIA from "./AttenteIA";
 
 // Pop-in « Demander le contact » : un court message, puis l'auteur de l'annonce accepte ou non.
 // `fermer(true)` si la demande est partie, `fermer(false)` si on a annulé.
@@ -149,7 +150,7 @@ export default function FenetreDemande({
           </button>
           <p role="status" aria-live="polite" className="mt-2 text-sm">
             {redaction && (
-              <span className="animate-pulse">{t.iaEcritAttente}</span>
+              <AttenteIA consigne={t.iaEcritAttente} />
             )}
             {!redaction && infoIA && <span className="font-semibold">{infoIA}</span>}
             {!redaction && erreurIA && <span className="font-semibold text-rouge">{erreurIA}</span>}

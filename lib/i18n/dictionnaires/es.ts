@@ -410,6 +410,18 @@ const es: Dictionnaire = {
     },
   },
 
+  attenteIA: {
+    phrases: [
+      "La IA busca sus palabras. Le pasa a cualquiera 🫠",
+      "POV: la IA relee tres veces antes de enviar",
+      "Cargando aura… ✨",
+      "La IA en su era de main character, 2 segundos",
+      "Déjala cocinar 🍳",
+      "¿Skill issue? No, solo suspense",
+      "La IA se toma un café virtual ☕",
+    ],
+  },
+
   supprimerAnnonce: {
     confirmer: (titre: string) => `¿Eliminar el anuncio «${titre}»? No se puede deshacer.`,
     suppression: "Eliminando…",
