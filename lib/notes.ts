@@ -117,3 +117,22 @@ export function classerCampus<C extends string>(parCampus: [C, LigneClassement[]
   }
   return top.sort((a, b) => b.missions - a.missions || (b.moyenne ?? 0) - (a.moyenne ?? 0));
 }
+
+// L'emoji de chaque badge, par catégorie (mêmes clés que lib/annonces.ts).
+export const EMOJIS_BADGE: Record<string, string> = {
+  photo: "📸",
+  video: "🎬",
+  graphisme: "🎨",
+  web: "💻",
+  reseaux: "📱",
+  redaction: "✍️",
+  evenementiel: "🎉",
+  marketing: "📈",
+  ia: "🤖",
+  langues: "🗣️",
+  logement: "🔑",
+  covoiturage: "🚗",
+  materiel: "🎒",
+  coup_de_main: "💪",
+  autre: "🧰",
+};
