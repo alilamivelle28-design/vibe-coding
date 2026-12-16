@@ -1,8 +1,8 @@
-import { gifDuChemin, lienGif } from "@/lib/giphy";
+import { gifDuChemin, lienGifFixe } from "@/lib/giphy";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Les liens des pdp, tous d'un coup : une pdp GIF pointe vers GIPHY (lib/giphy.ts), une vraie photo est dans un
+// Les liens des pdp, tous d'un coup : une pdp GIF pointe vers son image fixe chez GIPHY (lib/giphy.ts), une vraie photo est dans un
 // espace privé et reçoit un lien temporaire (1 h), seulement pour un étudiant connecté.
 export async function liensPhotos(supabase: Pick<SupabaseClient, "storage">, tous: (string | null | undefined)[]): Promise<Map<string, string>> {
   const liens = new Map<string, string>();
@@ -10,7 +10,7 @@ export async function liensPhotos(supabase: Pick<SupabaseClient, "storage">, tou
   for (const chemin of new Set(tous)) {
     if (!chemin) continue;
     const gif = gifDuChemin(chemin);
-    if (gif) liens.set(chemin, lienGif(gif));
+    if (gif) liens.set(chemin, lienGifFixe(gif));
     else chemins.push(chemin);
   }
   if (chemins.length) {

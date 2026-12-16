@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Gif } from "@/lib/giphy";
+import { lienGifFixe, type Gif } from "@/lib/giphy";
 import { useTextes } from "@/lib/i18n/client";
 
 export type GifCharge = Gif & { cle?: string };
@@ -32,6 +32,7 @@ export function GrilleGif({
   choisir,
   etiquette,
   rondes = false,
+  fixes = false,
 }: {
   gifs: GifCharge[];
   choisi?: string | null;
@@ -39,6 +40,7 @@ export function GrilleGif({
   choisir: (gif: GifCharge) => void;
   etiquette: (gif: GifCharge) => string;
   rondes?: boolean;
+  fixes?: boolean; // images fixes (pdp) au lieu des GIF animés
 }) {
   return (
     <ul className={rondes ? "grid grid-cols-4 gap-3 sm:grid-cols-5" : "grid grid-cols-3 gap-2 sm:grid-cols-4"}>
@@ -58,7 +60,7 @@ export function GrilleGif({
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- GIF animé hébergé par GIPHY */}
-              <img src={g.apercu} alt="" loading="lazy" className="size-full object-cover" />
+              <img src={fixes ? lienGifFixe(g.id) : g.apercu} alt="" loading="lazy" className="size-full object-cover" />
             </button>
           </li>
         );

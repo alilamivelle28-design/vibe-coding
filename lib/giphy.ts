@@ -37,6 +37,11 @@ export function lienGif(id: string): string {
   return `https://media.giphy.com/media/${id}/200w.webp`;
 }
 
+// La même image, fixe (première image du GIF) : utilisée pour les pdp, qui ne bougent pas.
+export function lienGifFixe(id: string): string {
+  return `https://media.giphy.com/media/${id}/200w_s.gif`;
+}
+
 // --- pdp ---
 export function cheminPdpGif(moi: string, id: string): string {
   return `${moi}/giphy-${id}.webp`;

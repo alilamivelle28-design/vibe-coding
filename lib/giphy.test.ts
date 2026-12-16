@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cheminPdpGif, estIdGif, gifDuChemin, gifDuMessage, lienGif, lireGifs, MEMES_GIF, texteGif } from "./giphy.ts";
+import { cheminPdpGif, estIdGif, gifDuChemin, gifDuMessage, lienGif, lienGifFixe, lireGifs, MEMES_GIF, texteGif } from "./giphy.ts";
 
 const moi = "0b6c3e5a-1f2d-4c3b-9a8e-7d6c5b4a3f21";
 
@@ -42,4 +42,8 @@ test("lireGifs garde les identifiants propres et des liens GIPHY seulement", () 
   ]);
   assert.deepEqual(lireGifs(null), []);
   assert.equal(estIdGif("a/b"), false);
+});
+
+test("la pdp utilise l'image fixe du GIF (elle ne bouge pas)", () => {
+  assert.equal(lienGifFixe("abc123"), "https://media.giphy.com/media/abc123/200w_s.gif");
 });

@@ -205,6 +205,7 @@ export default function ChoixAvatar({
           ) : (
             <GrilleGif
               rondes
+              fixes
               gifs={memes.gifs}
               choisi={gifChoisi}
               desactive={envoi !== null}
