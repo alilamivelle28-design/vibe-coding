@@ -20,7 +20,6 @@ const es: Dictionnaire = {
       "Tus datos de contacto quedan ocultos hasta que aceptes.",
       "Solo el autor puede modificar su anuncio.",
       "Ningún pago en línea: lo arregláis entre vosotros.",
-      "Sin notas ni opiniones sobre las personas.",
     ],
     signature: "Ayuda mutua del campus · proyecto estudiantil",
   },

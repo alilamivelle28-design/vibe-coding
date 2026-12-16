@@ -20,7 +20,6 @@ const en: Dictionnaire = {
       "Your contact details stay hidden until you agree.",
       "Only the author can edit their listing.",
       "No online payment: you sort it out between yourselves.",
-      "No ratings or reviews of people.",
     ],
     signature: "Campus Mutual Aid · a student project",
   },

@@ -19,7 +19,6 @@ const fr = {
       "Tes coordonnées restent cachées jusqu'à ton accord.",
       "Seul l'auteur peut modifier son annonce.",
       "Aucun paiement en ligne : vous vous arrangez entre vous.",
-      "Pas de notes ni d'avis sur les personnes.",
     ],
     signature: "L'entraide du campus · projet étudiant",
   },
