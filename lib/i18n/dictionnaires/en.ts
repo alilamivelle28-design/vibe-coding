@@ -236,6 +236,19 @@ const en: Dictionnaire = {
     swipe: "Swipe",
     demandeEnvoyeeA: (prenom: string | null) =>
       `Request sent to ${prenom ?? "the author"} ✓ Follow it in “Edit profile”.`,
+    jauge: {
+      titre: "What's in it for you",
+      progression: (avant: number, max: number) => `${avant}/${max} missions`,
+      badgeAuBout: (nom: string) => `Do this one and “${nom}” is yours. Yes, right now.`,
+      encore: (n: number, nom: string) =>
+        n === 1 ? `Just one more after this for “${nom}”.` : `${n} more after this one for “${nom}”. Getting there.`,
+      dejaBadge: (nom: string) => `“${nom}” already in the bag. This one's for glory (and your average).`,
+      rang: (r: number, campus: string) =>
+        r === 1 ? `+1 mission: #1 at ${campus}. No big deal.` : `+1 mission: you move up to #${r} at ${campus}.`,
+      resteNumeroUn: (campus: string) => `+1 mission: you stay #1 at ${campus}. The crown suits you.`,
+      garde: (r: number, campus: string) => `+1 mission: your #${r} spot at ${campus} gets comfier.`,
+      horsTop: (campus: string) => `${campus}'s top 10 is waiting for you. Almost.`,
+    },
     toutVu: "end of the aisle. you've seen it all!",
     revienPlusTard: "Come back later for new listings.",
     toutRevoir: "See all listings again",

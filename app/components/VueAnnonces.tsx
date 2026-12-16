@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CLE_ECARTEES, decisionSwipe, lireEcartees, type Decision } from "@/lib/swipe";
 import CarteAnnonce, { LigneAnnonce, type Annonce } from "./CarteAnnonce";
+import JaugeGain, { type Progression } from "./JaugeGain";
 import FenetreDemande from "./FenetreDemande";
 import { useTextes } from "@/lib/i18n/client";
 import type { Dictionnaire } from "@/lib/i18n/textes";
@@ -31,10 +32,13 @@ export default function VueAnnonces({
   annonces,
   moi,
   demandees,
+  progression,
 }: {
   annonces: Annonce[];
   moi: string;
   demandees: string[];
+  // Pour la jauge « ce que tu y gagnes » ; null si mes missions n'ont pas pu être lues.
+  progression: Progression | null;
 }) {
   const [mode, setMode] = useState<Mode>("liste");
   const textesSite = useTextes();
@@ -117,7 +121,7 @@ export default function VueAnnonces({
       {mode === "swipe" && (
         <div className="-mx-5 mt-6 overflow-x-hidden px-5 pb-2 md:hidden">
           {pile.length > 0 ? (
-            <PileSwipe t={textesSite} annonce={pile[0]} suivante={pile[1]} reste={pile.length} decider={decider} />
+            <PileSwipe t={textesSite} annonce={pile[0]} suivante={pile[1]} reste={pile.length} decider={decider} progression={progression} />
           ) : (
             <div className="rounded-[28px] border border-dashed border-noir/40 p-8 text-center">
               <p className="font-manuscrit text-3xl text-rouge">{t.toutVu}</p>
@@ -143,7 +147,15 @@ export default function VueAnnonces({
       <ul className={`mt-8 flex-col gap-4 ${mode === "swipe" ? "hidden md:flex" : "flex"}`}>
         {annonces.map((annonce) => (
           <li key={annonce.id}>
-            <LigneAnnonce t={textesSite} annonce={annonce}>
+            <LigneAnnonce
+              t={textesSite}
+              annonce={annonce}
+              jauge={
+                progression && annonce.type === "cherche" && annonce.auteur !== moi ? (
+                  <JaugeGain t={textesSite} categorie={annonce.categorie} progression={progression} />
+                ) : null
+              }
+            >
               {annonce.auteur === moi ? (
                 <p className="text-sm font-semibold text-noir/60 sm:text-center">{t.tonAnnonce}</p>
               ) : dejaDemandee(annonce.id) ? (
@@ -173,12 +185,14 @@ function PileSwipe({
   suivante,
   reste,
   decider,
+  progression,
 }: {
   t: Dictionnaire;
   annonce: Annonce;
   suivante?: Annonce;
   reste: number;
   decider: (annonce: Annonce, decision: Decision) => void;
+  progression: Progression | null;
 }) {
   const [deplacement, setDeplacement] = useState(0);
   const [glisse, setGlisse] = useState(false);
@@ -244,7 +258,11 @@ function PileSwipe({
           }}
           className="relative cursor-grab select-none active:cursor-grabbing"
         >
-          <CarteAnnonce t={textesSite} annonce={annonce} />
+          <CarteAnnonce t={textesSite} annonce={annonce}>
+            {progression && annonce.type === "cherche" && (
+              <JaugeGain t={textesSite} categorie={annonce.categorie} progression={progression} />
+            )}
+          </CarteAnnonce>
           <span
             aria-hidden
             style={{ opacity: x > 0 ? intensite : 0 }}

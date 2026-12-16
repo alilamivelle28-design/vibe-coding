@@ -236,6 +236,19 @@ const es: Dictionnaire = {
     swipe: "Swipe",
     demandeEnvoyeeA: (prenom: string | null) =>
       `Solicitud enviada a ${prenom ?? "el autor"} ✓ Síguela en «Editar el perfil».`,
+    jauge: {
+      titre: "Lo que ganas",
+      progression: (avant: number, max: number) => `${avant}/${max} misiones`,
+      badgeAuBout: (nom: string) => `Haz este y «${nom}» es tuyo. Sí, ya.`,
+      encore: (n: number, nom: string) =>
+        n === 1 ? `Solo una más después de esta para «${nom}».` : `${n} más después de esta para «${nom}». Vas bien.`,
+      dejaBadge: (nom: string) => `«${nom}» ya en el bolsillo. Esta es por la gloria (y tu media).`,
+      rang: (r: number, campus: string) =>
+        r === 1 ? `+1 misión: n.º 1 de ${campus}. Casi nada.` : `+1 misión: pasas al puesto ${r} de ${campus}.`,
+      resteNumeroUn: (campus: string) => `+1 misión: sigues n.º 1 de ${campus}. La corona te queda bien.`,
+      garde: (r: number, campus: string) => `+1 misión: tu puesto ${r} en ${campus} se afianza.`,
+      horsTop: (campus: string) => `El top 10 de ${campus} te espera. Bueno, casi.`,
+    },
     toutVu: "fin del pasillo. ¡lo has visto todo!",
     revienPlusTard: "Vuelve más tarde para ver nuevos anuncios.",
     toutRevoir: "Volver a ver todos los anuncios",

@@ -241,6 +241,19 @@ const fr = {
     swipe: "Swipe",
     demandeEnvoyeeA: (prenom: string | null): string =>
       `Demande envoyée à ${prenom ?? "l'auteur"} ✓ Tu la suis dans « Modifier le profil ».`,
+    jauge: {
+      titre: "Ce que tu y gagnes",
+      progression: (avant: number, max: number): string => `${avant}/${max} missions`,
+      badgeAuBout: (nom: string): string => `Rends ce service et « ${nom} » est à toi. Oui, là, maintenant.`,
+      encore: (n: number, nom: string): string =>
+        n === 1 ? `Plus qu'une après celle-ci pour « ${nom} ».` : `Encore ${n} après celle-ci pour « ${nom} ». Ça avance.`,
+      dejaBadge: (nom: string): string => `« ${nom} » déjà en poche. Celle-ci, c'est pour la gloire (et ta moyenne).`,
+      rang: (r: number, campus: string): string =>
+        r === 1 ? `+1 mission : n°1 de ${campus}. Rien que ça.` : `+1 mission : tu passes ${r}e de ${campus}.`,
+      resteNumeroUn: (campus: string): string => `+1 mission : tu restes n°1 de ${campus}. La couronne te va bien.`,
+      garde: (r: number, campus: string): string => `+1 mission : ta ${r}e place à ${campus} se consolide.`,
+      horsTop: (campus: string): string => `Le top 10 de ${campus} n'attend que toi. Enfin, presque.`,
+    },
     toutVu: "fin du rayon. tu as tout vu !",
     revienPlusTard: "Reviens plus tard pour les nouvelles annonces.",
     toutRevoir: "Revoir toutes les annonces",

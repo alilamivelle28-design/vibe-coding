@@ -136,3 +136,32 @@ export const EMOJIS_BADGE: Record<string, string> = {
   coup_de_main: "💪",
   autre: "🧰",
 };
+
+// ——— La jauge « ce que tu y gagnes » des annonces « Je cherche » ———
+export type GainMission = {
+  avant: number; // mes missions déjà remplies dans la catégorie
+  apres: number; // après ce service
+  restant: number; // missions qui manqueront encore pour le badge (0 = badge gagné)
+  dejaBadge: boolean;
+  rangApres: number | null; // ma place dans le classement de mon campus après ce service (null : pas de campus)
+  rangAvant: number | null; // ma place aujourd'hui (null : pas de campus, ou pas encore de mission)
+};
+
+// `classementCampus` : le top 10 « missions » de mon campus (classement('missions', campus)).
+export function calculerGain(
+  avant: number,
+  totalMissions: number,
+  classementCampus: { id: string; nb_missions: number }[] | null,
+  moi: string,
+): GainMission {
+  const apres = avant + 1;
+  const total = totalMissions + 1;
+  const rangApres = classementCampus
+    ? 1 + classementCampus.filter((l) => l.id !== moi && l.nb_missions > total).length
+    : null;
+  const rangAvant =
+    classementCampus && totalMissions > 0
+      ? 1 + classementCampus.filter((l) => l.id !== moi && l.nb_missions > totalMissions).length
+      : null;
+  return { avant, apres, restant: Math.max(MISSIONS_BADGE - apres, 0), dejaBadge: avant >= MISSIONS_BADGE, rangApres, rangAvant };
+}
