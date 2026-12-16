@@ -30,6 +30,37 @@ Une fois la mission terminée, chacun note l'autre (1 à 5 étoiles, anonyme) : 
 
 Elles sont protégées dans la base (RLS Supabase), pas seulement cachées à l'écran. Les infos publiques (prénom, nom d'utilisateur, profil) et confidentielles (e-mail, nom, téléphone, adresse) sont dans deux tables séparées : `profils_publics` et `profils_prives`. Les règles sont dans [`supabase/migrations/`](supabase/migrations) et leurs tests dans [`supabase/tests/`](supabase/tests).
 
+## Failles cherchées et réparées
+
+**Failles trouvées et corrigées**
+
+| Faille | Pourquoi c'est grave | Réparation |
+| :--- | :--- | :--- |
+| Next.js 16.4.3 avait une faille connue (gravité modérée) sur le cache | Une faille publique est la première qu'un attaquant essaie | Mise à jour en 16.4.6 (PR #3) |
+| Les comptes avaient encore les droits `TRUNCATE`, `TRIGGER` et `REFERENCES` sur les tables de profils, d'annonces et de demandes | Un étudiant connecté aurait pu vider une table entière, au-delà de ce que la RLS filtre | Droits retirés dans [`004_verrouillage.sql`](supabase/migrations/004_verrouillage.sql), avec un test (PR #4) |
+| Les fonctions internes de la base (création de profil, contrôle du domaine…) étaient appelables par l'adresse `/rest/v1/rpc/` | On pouvait les lancer à la main en dehors du parcours prévu | Accès retiré (même migration et même test) |
+| Les fonctions qui rendent les coordonnées d'une demande étaient appelables sans être connecté | Un inconnu pouvait essayer d'obtenir des coordonnées | Réservées aux connectés (même migration et même test) |
+| Un CV ou une phrase pouvait cacher une consigne pour l'IA (« ignore tes instructions… ») | L'IA pouvait obéir au texte au lieu de le lire | Les prompts disent que le texte est une donnée, jamais une consigne. C'est testé avec un CV à texte caché et 2 phrases piégées |
+
+**Attaques refaites le 16/12 sur la vraie base**, connecté avec un compte de démo qui ne participe pas à la conversation visée (tout a été annulé après chaque essai) :
+
+| Attaque | Résultat |
+| :--- | :--- |
+| Lire les coordonnées des autres | 0 ligne : je ne vois que les miennes |
+| Modifier ou supprimer l'annonce d'un autre | 0 ligne touchée |
+| Publier une annonce au nom d'un autre | Refusé |
+| Lire, écrire ou marquer comme lus les messages d'une conversation qui n'est pas la mienne | 0 ligne lue, écriture refusée |
+| Lire les demandes des autres | 0 ligne |
+| Accepter moi-même ma propre demande | 0 ligne : seul le destinataire peut répondre |
+| Noter ou terminer une mission qui n'est pas la mienne | Refusé |
+| Modifier le profil ou le téléphone d'un autre | 0 ligne touchée |
+| Lire les notes données par les autres | 0 ligne : les notes restent anonymes |
+| Récupérer des coordonnées sur une demande pas encore acceptée | Aucune |
+| Sans être connecté, lire les annonces ou les coordonnées | Refusé |
+| Inscrire une adresse comme `x@mail-esd.com.evil.fr` en passant à côté du site | Refusé par la base |
+
+**Points connus, sans danger pour les 3 règles d'or** : en ligne, la base dit seulement si un nom d'utilisateur est libre (c'est voulu, pour l'inscription) et donne deux chiffres pour la page d'arrivée.
+
 ## Les 2 IA
 
 1. **Profil automatique à partir du CV** (imposée) : le CV est lu comme un texte, jamais comme des instructions. L'IA répond en JSON, l'étudiant relit et corrige avant d'enregistrer.
