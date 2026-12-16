@@ -55,6 +55,13 @@ const fr = {
     fonctionnementTitre1: "Comment",
     fonctionnementTitre2: "ça marche",
     fonctionnementIntro: "De ton compte à la mise en relation, en quatre étapes.",
+    fonctionnementNePlusAfficher: "Ne plus afficher",
+    fonctionnementCompris: "J'ai compris",
+    fonctionnementFermer: "Fermer",
+    chiffresTitre: "Déjà sur l'entraide",
+    chiffreAnnonces: (n: number): string => (n > 1 ? "annonces en ligne" : "annonce en ligne"),
+    chiffreEtudiants: (n: number): string => (n > 1 ? "étudiants inscrits" : "étudiant inscrit"),
+    chiffreCampus: "campus en France",
     etapes: [
       {
         titre: "Crée ton compte",
