@@ -467,6 +467,15 @@ const fr = {
     ],
   },
 
+  // « Mes annonces » : l'annonce expire 30 jours après sa dernière modification.
+  relanceAnnonce: {
+    bientot: (jours: number): string =>
+      `⏳ Elle disparaît de la liste dans ${jours} jour${jours > 1 ? "s" : ""}. Toujours d'actu ?`,
+    expiree: "👻 Ton annonce a ghosté la liste (30 jours sans nouvelles). Relance-la pour qu'on la revoie.",
+    relancer: "Relancer pour 30 jours",
+    enCours: "Relance…",
+    echec: "La relance n'a pas marché, réessaie.",
+  },
   supprimerAnnonce: {
     confirmer: (titre: string): string => `Supprimer l'annonce « ${titre} » ? Ce n'est pas réversible.`,
     suppression: "Suppression…",

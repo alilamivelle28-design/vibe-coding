@@ -113,6 +113,29 @@ export function choixStable(id: string, taille: number): number {
   return taille > 0 ? h % taille : 0;
 }
 
+// Une annonce sans modification depuis 30 jours sort de la liste ; son auteur peut la relancer
+// (toute modification remet modifie_le à maintenant, voir 002_annonces.sql). Les tâches d'événements
+// ne sont pas concernées : elles vivent avec leur événement.
+export const JOURS_AVANT_EXPIRATION = 30;
+// L'auteur est prévenu quand il reste ce nombre de jours, ou moins.
+export const JOURS_RAPPEL = 7;
+const JOUR = 86_400_000;
+
+// Jours restants avant expiration (0 ou moins : expirée).
+export function joursAvantExpiration(modifieLe: string, maintenant: number): number {
+  return Math.ceil((new Date(modifieLe).getTime() + JOURS_AVANT_EXPIRATION * JOUR - maintenant) / JOUR);
+}
+
+export function estEnLigne(annonce: { modifie_le?: string | null; evenement?: string | null }, maintenant: number): boolean {
+  if (annonce.evenement || !annonce.modifie_le) return true;
+  return joursAvantExpiration(annonce.modifie_le, maintenant) > 0;
+}
+
+// La date avant laquelle une annonce (hors événement) est expirée, pour un filtre de la base.
+export function dateLimiteEnLigne(maintenant: number): string {
+  return new Date(maintenant - JOURS_AVANT_EXPIRATION * JOUR).toISOString();
+}
+
 export const RECHERCHE_MAX = 60;
 
 // Le mot-clé de la recherche (?q=…), prêt à être mis dans un filtre de la base.

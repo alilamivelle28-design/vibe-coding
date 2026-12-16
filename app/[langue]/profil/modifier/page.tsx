@@ -10,7 +10,9 @@ import EditeurExperiences from "@/app/components/EditeurExperiences";
 import FormulaireInfos from "@/app/components/FormulaireInfos";
 import FormulaireProfil from "@/app/components/FormulaireProfil";
 import EnTete from "@/app/components/EnTete";
+import RelanceAnnonce from "@/app/components/RelanceAnnonce";
 import { lienPhoto } from "@/app/components/FicheProfil";
+import { JOURS_RAPPEL, joursAvantExpiration } from "@/lib/annonces";
 import type { Demande } from "@/lib/demandes";
 import { COLONNES_EXPERIENCE, type Experience } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
@@ -66,6 +68,7 @@ async function ContenuProfil() {
 
   // Les deux fonctions de la base renvoient des lignes au format Demande (voir 003_demandes.sql).
   const photo = await lienPhoto(supabase, publics?.photo ?? null);
+  const maintenant = new Date().getTime();
 
   const demandesRecues = (recues ?? []) as Demande[];
   const demandesEnvoyees = (envoyees ?? []) as Demande[];
@@ -200,6 +203,14 @@ async function ContenuProfil() {
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {mesAnnonces.map((annonce) => (
               <CarteAnnonce key={annonce.id} t={textesSite} annonce={{ ...annonce, lienPhoto: photo }}>
+                {/* Expire dans 7 jours ou moins (ou déjà expirée) : on prévient et on propose de relancer. */}
+                {!annonce.evenement && annonce.modifie_le && joursAvantExpiration(annonce.modifie_le, maintenant) <= JOURS_RAPPEL && (
+                  <RelanceAnnonce
+                    id={annonce.id}
+                    titre={annonce.titre}
+                    jours={joursAvantExpiration(annonce.modifie_le, maintenant)}
+                  />
+                )}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     href={`/annonces/${annonce.id}/modifier`}

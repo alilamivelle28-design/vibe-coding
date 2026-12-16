@@ -8,7 +8,7 @@ import FenetreFonctionnement from "@/app/components/FenetreFonctionnement";
 import { chargerProfil } from "@/app/components/FicheProfil";
 import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import { compteursMessagerie, etapesProfil, pourcentageProfil, salutation } from "@/lib/accueil";
-import { CAMPUS, type Campus } from "@/lib/annonces";
+import { CAMPUS, dateLimiteEnLigne, estEnLigne, type Campus } from "@/lib/annonces";
 import { aujourdhuiParis, COLONNES_EVENEMENT, estAVenir, nomCampus, pastilleDate, type Evenement } from "@/lib/evenements";
 import { formaterMoyenne } from "@/lib/notes";
 import { chargerTopCampus } from "@/app/components/topCampus";
@@ -205,6 +205,7 @@ function Vide({ children }: { children: React.ReactNode }) {
 
 async function ApercuAnnonces() {
   const { supabase, id: moi } = await exigerConnexion();
+  const maintenant = new Date().getTime();
   const [{ data, error }, { count }] = await Promise.all([
     supabase
       .from("annonces")
@@ -212,11 +213,16 @@ async function ApercuAnnonces() {
       .eq("cloturee", false)
       .neq("auteur", moi)
       .order("cree_le", { ascending: false })
-      .limit(3)
+      .limit(12)
       .overrideTypes<Annonce[], { merge: false }>(),
-    supabase.from("annonces").select("id", { count: "exact", head: true }).eq("cloturee", false),
+    // Sans les annonces expirées (30 jours sans modification), sauf les tâches d'événements.
+    supabase
+      .from("annonces")
+      .select("id", { count: "exact", head: true })
+      .eq("cloturee", false)
+      .or(`modifie_le.gte.${dateLimiteEnLigne(maintenant)},evenement.not.is.null`),
   ]);
-  const annonces = data ? await ajouterPhotos(supabase, data) : [];
+  const annonces = data ? await ajouterPhotos(supabase, data.filter((a) => estEnLigne(a, maintenant)).slice(0, 3)) : [];
   const t = await textes();
   const a = t.accueil;
 

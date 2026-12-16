@@ -451,6 +451,13 @@ const en: Dictionnaire = {
     ],
   },
 
+  relanceAnnonce: {
+    bientot: (jours: number) => `⏳ It leaves the list in ${jours} day${jours > 1 ? "s" : ""}. Still relevant?`,
+    expiree: "👻 Your listing ghosted the list (30 days without news). Bump it so people see it again.",
+    relancer: "Bump for 30 days",
+    enCours: "Bumping…",
+    echec: "The bump didn't work, try again.",
+  },
   supprimerAnnonce: {
     confirmer: (titre: string) => `Delete the listing “${titre}”? This can't be undone.`,
     suppression: "Deleting…",
