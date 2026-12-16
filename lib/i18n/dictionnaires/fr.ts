@@ -132,7 +132,7 @@ const fr = {
     publierUneAnnonce: "Publier une annonce",
     publier: "Publier",
     menuPrincipal: "Menu principal",
-    liens: { annonces: "Annonces", campus: "Campus", evenements: "Événements", messagerie: "Messagerie" },
+    liens: { annonces: "Annonces", campus: "Campus", evenements: "Événements", messagerie: "Messagerie", classement: "Classement" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", demandes en attente" : ", demande en attente"),
     messagesNonLus: (n: number): string => (n > 1 ? " messages non lus" : " message non lu"),
   },
@@ -161,6 +161,7 @@ const fr = {
     gererEvenement: "Gérer l'événement",
     messagerie: "Messagerie",
     conversation: "Conversation",
+    classement: "Classement",
   },
 
   alternance: {
@@ -373,6 +374,20 @@ const fr = {
       `🔒 Les coordonnées de ${prenom} restent privées. Elles s'affichent seulement si ${prenom} accepte ta demande de contact.`,
     completer: "Compléter",
     demandeEnvoyeeA: (prenom: string): string => `Demande envoyée à ${prenom} ✓`,
+    avisEtBadges: "Notes et badges",
+    noteMoyenne: (moyenne: string, n: number): string => `${moyenne} ★ · ${n} avis`,
+    pasEncoreNote: "Pas encore noté",
+    missions: (n: number): string =>
+      n === 0 ? "Aucune mission remplie" : `${n} mission${n > 1 ? "s" : ""} remplie${n > 1 ? "s" : ""}`,
+    badges: "Badges",
+    badge: (categorie: string, n: number): string => `${categorie} · ${n} missions`,
+    niveaux: { or: "Or", argent: "Argent", bronze: "Bronze" } as Record<string, string>,
+    aucunBadge: (n: number): string => `Un badge s'obtient après ${n} missions remplies dans une même catégorie.`,
+    derniersAvis: "Derniers avis",
+    aucunAvis: "Aucun avis pour l'instant.",
+    avisAnonymes: "Les avis sont anonymes : personne ne voit qui a mis quelle note.",
+    etoilesSur5: (n: number): string => `${n} étoile${n > 1 ? "s" : ""} sur 5`,
+    voirClassement: "Voir le classement",
   },
 
   // Le formulaire du profil public
@@ -694,6 +709,52 @@ const fr = {
     envoyer: "Envoyer",
     enTrop: (n: number): string => `${n} caractère${n > 1 ? "s" : ""} en trop`,
     restants: (n: number): string => `${n} caractère${n > 1 ? "s" : ""} restant${n > 1 ? "s" : ""}`,
+  },
+
+  // La mission d'une conversation acceptée : la terminer, puis noter l'autre
+  mission: {
+    question: (prenom: string): string => `Le service avec ${prenom} est rendu ?`,
+    terminer: "Mission terminée",
+    confirmerTerminer: "Marquer la mission comme terminée ? Vous pourrez ensuite vous noter l'un l'autre.",
+    terminee: "Mission terminée ✓",
+    noter: (prenom: string): string => `Note ${prenom}`,
+    etoile: (n: number): string => `${n} étoile${n > 1 ? "s" : ""}`,
+    choisisEtoiles: "Choisis de 1 à 5 étoiles.",
+    commentaire: "Un mot sur la mission (facultatif)",
+    motsProposes: "Mots proposés :",
+    mots: {
+      bien: ["À l'heure", "Super sympa", "Très pro", "Travail soigné", "Bonne communication", "Je recommande"],
+      moyen: ["Correct", "Un peu de retard", "Communication à améliorer", "Résultat moyen"],
+      mal: ["En retard", "Peu de nouvelles", "Pas ce qui était prévu", "Décevant"],
+    } as Record<string, string[]>,
+    envoyer: "Envoyer ma note",
+    plusTard: "Plus tard",
+    merci: (prenom: string, n: number): string => `Tu as donné ${n} ★ à ${prenom}. Merci !`,
+    anonyme: "Ta note compte dans sa moyenne. Personne ne voit qui a mis quelle note.",
+    echec: "La note n'est pas partie. Réessaie dans un instant.",
+    echecTerminer: "La mission n'a pas pu être terminée. Réessaie dans un instant.",
+  },
+
+  // La page Classement
+  classement: {
+    titreLe: "Le",
+    titreClassement: "classement",
+    accroche: "ceux qui font vivre l'entraide.",
+    chargement: "Chargement du classement…",
+    criteres: "Type de classement",
+    mieuxNotes: "Les mieux notés",
+    plusMissions: "Le plus de missions",
+    campus: "Campus",
+    regleNotes: (n: number): string => `Au moins ${n} notes pour apparaître. Classé par note moyenne, puis par nombre de notes.`,
+    regleMissions: "Une mission compte pour la personne qui a rendu le service, une fois marquée « terminée » dans la messagerie.",
+    vide: "personne pour l'instant.",
+    videTexte: "Termine une mission depuis la messagerie, puis notez-vous : le classement se remplit tout seul.",
+    nAvis: (n: number): string => `${n} avis`,
+    nMissions: (n: number): string => `${n} mission${n > 1 ? "s" : ""}`,
+    toi: "toi",
+    rang: (n: number): string => `${n}e`,
+    premier: "1er",
+    erreur: "Le classement n'a pas pu être chargé. Recharge la page dans un instant.",
   },
 
   nouveauMotDePasse: {

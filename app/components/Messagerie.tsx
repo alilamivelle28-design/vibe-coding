@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "./Avatar";
+import CarteMission from "./CarteMission";
 import FilMessages from "./FilMessages";
 import { COLONNES_MESSAGE, CLASSES_ETIQUETTE, dateCourte, etiquetteStatut, type Conversation, type Message } from "@/lib/messagerie";
+import type { EtatMission } from "@/lib/notes";
 import { estAccessoire, estPersonnage } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
@@ -31,14 +33,20 @@ export default async function Messagerie({ selection }: { selection?: string }) 
   const lienPhoto = (c: Conversation) => (c.photo ? (liens.get(c.photo) ?? null) : null);
 
   let messages: Message[] = [];
+  // La mission (terminée ? déjà notée ?) : seulement pour une demande acceptée (015_notes.sql).
+  let mission: EtatMission | null = null;
   if (choisie?.statut === "acceptee") {
-    const { data: lus } = await supabase
-      .from("messages")
-      .select(COLONNES_MESSAGE)
-      .eq("demande", choisie.id)
-      .order("cree_le", { ascending: true })
-      .limit(500);
+    const [{ data: lus }, { data: etat }] = await Promise.all([
+      supabase
+        .from("messages")
+        .select(COLONNES_MESSAGE)
+        .eq("demande", choisie.id)
+        .order("cree_le", { ascending: true })
+        .limit(500),
+      supabase.rpc("etat_mission", { mission: choisie.id }).maybeSingle<EtatMission>(),
+    ]);
     messages = (lus ?? []) as Message[];
+    mission = etat ?? null;
   }
 
   return (
@@ -143,6 +151,14 @@ export default async function Messagerie({ selection }: { selection?: string }) 
                 </span>
               </Link>
             </header>
+            {mission && (
+              <CarteMission
+                key={choisie.id}
+                demande={choisie.id}
+                prenom={choisie.prenom}
+                etat={mission}
+              />
+            )}
             <FilMessages
               key={`${choisie.id}-${choisie.statut}`}
               conversation={choisie}
