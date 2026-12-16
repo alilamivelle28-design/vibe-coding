@@ -145,7 +145,7 @@ export function LigneAnnonce({
         aria-hidden
         className={`flex w-2 shrink-0 items-center justify-center text-center sm:w-40 sm:p-2 ${COULEUR_TYPE[annonce.type]}`}
       >
-        <p className="hidden -rotate-3 break-words font-manuscrit text-3xl leading-none sm:block">{etiquetteType(textesSite, annonce, moi)}</p>
+        <p className="hidden -rotate-3 break-words font-manuscrit text-3xl leading-none sm:block">{listes.typesCourts[annonce.type]}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
         <div className="min-w-0 flex-1">
@@ -155,8 +155,8 @@ export function LigneAnnonce({
             </div>
           )}
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            {/* Sur téléphone, la vignette devient un liseré : le type passe ici. Lu aussi par les lecteurs d'écran. */}
-            <span className={`rounded-full px-2.5 py-0.5 sm:sr-only ${COULEUR_TYPE[annonce.type]}`}>
+            {/* La vignette de gauche dit « Offre » ou « Demande » ; ici l'étiquette drôle (ou « Je propose » sur mes annonces). */}
+            <span className={`rounded-full px-2.5 py-0.5 ${COULEUR_TYPE[annonce.type]}`}>
               {etiquetteType(textesSite, annonce, moi)}
             </span>
             <span className="rounded-full border border-noir px-2.5 py-0.5">{listes.categories[annonce.categorie]}</span>

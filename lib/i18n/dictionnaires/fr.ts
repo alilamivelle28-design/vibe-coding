@@ -192,7 +192,8 @@ const fr = {
   // Libellés des listes de lib/annonces.ts (les clés restent celles de la base).
   listes: {
     types: { propose: "Je propose", cherche: "Je cherche" } as Record<string, string>,
-    // Sur l'annonce d'un autre, l'étiquette parle de l'auteur (« Inès propose »), pas de moi.
+    // Le mot court de la vignette de gauche (liste des annonces).
+    typesCourts: { propose: "Offre", cherche: "Demande" } as Record<string, string>,
     // Étiquettes drôles des annonces des autres, tirées au hasard (mais toujours la même pour une annonce).
     etiquettesAutre: {
       propose: [
@@ -249,7 +250,7 @@ const fr = {
     rienDansFiltre: "rayon vide pour ce filtre. on tente un autre ?",
     aucune: "rayon vide. ça se remplit, promis.",
     lanceToi: "Lance-toi : la première annonce, c'est peut-être la tienne.",
-    onglets: { titre: "Offres ou demandes", tout: "Tout", propose: "Offres d'aide", cherche: "Demandes d'aide" },
+    onglets: { titre: "Offres ou demandes", tout: "Tout", propose: "Offres", cherche: "Demandes" },
     // VueAnnonces
     affichage: "Affichage",
     liste: "Liste",

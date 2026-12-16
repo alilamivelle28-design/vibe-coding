@@ -189,6 +189,8 @@ const en: Dictionnaire = {
 
   listes: {
     types: { propose: "I'm offering", cherche: "I'm looking" },
+    // Le mot court de la vignette de gauche (liste des annonces).
+    typesCourts: { propose: "Offer", cherche: "Request" } as Record<string, string>,
     // Funny labels on other people's listings, picked at random (but always the same for a listing).
     etiquettesAutre: {
       propose: [
@@ -244,7 +246,7 @@ const en: Dictionnaire = {
     rienDansFiltre: "empty shelf for this filter. try another?",
     aucune: "empty shelf. it fills up fast, promise.",
     lanceToi: "Go for it: the first listing might be yours.",
-    onglets: { titre: "Offers or requests", tout: "All", propose: "Help offered", cherche: "Help wanted" },
+    onglets: { titre: "Offers or requests", tout: "All", propose: "Offers", cherche: "Requests" },
     affichage: "View",
     liste: "List",
     swipe: "Swipe",
