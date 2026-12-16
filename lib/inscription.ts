@@ -59,28 +59,28 @@ export function validerInfosPrivees(infos: InfosPrivees): string | null {
 
 export const MESSAGE_NOM_PRIS = "Ce nom d'utilisateur est déjà pris, choisis-en un autre.";
 
-// Idées de pseudo, dans le style de ce que les 18-25 ans mettent vraiment sur Insta ou TikTok :
-// sobre, avec juste un clin d'œil (extension de fichier, lettre doublée…). « {p} » = prénom nettoyé,
-// « {pp} » = prénom avec la dernière lettre doublée (ines → inesss).
+// Idées de pseudo : des pseudos naturels, comme ceux que les 18-25 ans mettent sur Insta ou TikTok
+// (extension de fichier, lettre doublée…), mélangés avec des références virales (goat, aura, pov…).
+// « {p} » = prénom nettoyé, « {pp} » = prénom avec la dernière lettre doublée (ines → inesss).
 // Les mêmes dans toutes les langues : ce sont des pseudos, pas des phrases à traduire.
 export const MODELES_PSEUDO = [
   "{p}.jpg",
+  "{p}.goat",
   "{p}_off",
+  "{p}_aura",
   "{pp}",
+  "pov.{p}",
   "_{p}_",
+  "{p}.rizz",
   "{p}.mp4",
+  "{p}.slay",
   "its.{p}",
+  "{p}_le_goat",
   "{p}.png",
+  "{p}.aura.max",
   "{p}__",
-  "{p}.zip",
-  "{p}_ofc",
-  "{p}.irl",
-  "{p}.mov",
-  "{p}.bis",
-  "{p}.exe",
-  "{p}.raw",
-  "x.{p}",
-]
+  "{p}.sigma",
+];
 
 // « Élodie-Anne » devient « elodieanne » : sans accent, minuscules, lettres et chiffres seulement.
 export function prenomPourPseudo(prenom: string): string {
