@@ -389,6 +389,10 @@ const en: Dictionnaire = {
     badge: (categorie: string, n: number) => `${categorie} · ${n} missions`,
     niveaux: { or: "Gold", argent: "Silver", bronze: "Bronze" } as Record<string, string>,
     aucunBadge: (n: number) => `No badge yet. ${n} missions in one category and it starts to shine.`,
+    aDebloquer: (n: number) => `To unlock (${n})`,
+    aDebloquerIntro: "the full collection? nobody has it yet. for now.",
+    verrou: (n: number, categorie: string) => `🔒 ${n} missions · ${categorie}`,
+    collectionComplete: "full collection. we have nothing left to teach you.",
     titresNiveau: { or: "Campus legend", argent: "Safe bet", bronze: "Off to a flying start" } as Record<string, string>,
     missionsBadge: (n: number) => `${n} missions`,
     // Un nom et une petite phrase par catégorie (même clés que lib/annonces.ts).

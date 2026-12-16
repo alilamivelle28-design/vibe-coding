@@ -403,6 +403,10 @@ const fr = {
     badge: (categorie: string, n: number): string => `${categorie} · ${n} missions`,
     niveaux: { or: "Or", argent: "Argent", bronze: "Bronze" } as Record<string, string>,
     aucunBadge: (n: number): string => `Pas encore de badge. ${n} missions dans une même catégorie, et ça brille.`,
+    aDebloquer: (n: number): string => `À débloquer (${n})`,
+    aDebloquerIntro: "la collection complète ? personne ne l'a encore. pour l'instant.",
+    verrou: (n: number, categorie: string): string => `🔒 ${n} missions · ${categorie}`,
+    collectionComplete: "collection complète. on n'a plus rien à t'apprendre.",
     titresNiveau: { or: "Légende du campus", argent: "Valeur sûre", bronze: "Ça démarre fort" } as Record<string, string>,
     missionsBadge: (n: number): string => `${n} missions`,
     // Un nom et une petite phrase par catégorie (même clés que lib/annonces.ts).
