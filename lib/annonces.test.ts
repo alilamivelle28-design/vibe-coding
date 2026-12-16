@@ -88,3 +88,14 @@ test("une annonce expire 30 jours après sa dernière modification, sauf les tâ
   assert.ok(estEnLigne({}, maintenant));
   assert.equal(dateLimiteEnLigne(maintenant), "2026-12-01T12:00:00.000Z");
 });
+
+test("la recherche garde les mots et retire ce qui changerait le filtre de la base", async () => {
+  const { nettoyerRecherche, RECHERCHE_MAX } = await import("./annonces.ts");
+  assert.equal(nettoyerRecherche("  montage   vidéo "), "montage vidéo");
+  assert.equal(nettoyerRecherche("photo,titre.eq.x"), "photo titre.eq.x");
+  assert.equal(nettoyerRecherche("a%b*c(d)\"e\\f"), "a b c d e f");
+  assert.equal(nettoyerRecherche("l'appart"), "l'appart");
+  assert.equal(nettoyerRecherche(["photo"]), "");
+  assert.equal(nettoyerRecherche(undefined), "");
+  assert.equal(nettoyerRecherche("x".repeat(200)).length, RECHERCHE_MAX);
+});

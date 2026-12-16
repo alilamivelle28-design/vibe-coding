@@ -15,6 +15,7 @@ import { PHRASE_MAX, type PropositionAnnonce } from "@/lib/redaction";
 import { createClient } from "@/lib/supabase/client";
 import { useTextes } from "@/lib/i18n/client";
 import { traduireErreur } from "@/lib/i18n/textes";
+import AttenteIA from "./AttenteIA";
 
 const champ =
   "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
@@ -30,21 +31,31 @@ const vide: BrouillonAnnonce = {
 
 // Sert à publier (sans id) et à modifier (avec l'id de l'annonce).
 // Sans `apresEnvoi`, on part sur « Mes annonces » une fois l'annonce enregistrée.
+// `phraseInitiale` et `typeInitial` : la phrase pour l'IA déjà écrite et « Je cherche » déjà choisi
+// (lien « Publie ta demande en 30 s avec l'IA » d'une recherche sans résultat).
 export default function FormulaireAnnonce({
   id,
   initiale = vide,
+  phraseInitiale = "",
+  typeInitial,
   apresEnvoi,
 }: {
   id?: string;
   initiale?: BrouillonAnnonce;
+  phraseInitiale?: string;
+  typeInitial?: BrouillonAnnonce["type"];
   apresEnvoi?: () => void;
 }) {
   // Le formulaire envoie toujours un campus : vide tant que l'étudiant n'a rien choisi (anciennes annonces comprises).
-  const [annonce, setAnnonce] = useState<BrouillonAnnonce>({ ...initiale, campus: initiale.campus ?? "" });
+  const [annonce, setAnnonce] = useState<BrouillonAnnonce>({
+    ...initiale,
+    type: typeInitial ?? initiale.type,
+    campus: initiale.campus ?? "",
+  });
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   // L'assistant de rédaction : une phrase brute → une proposition qui remplit les champs, à relire avant de publier.
-  const [phrase, setPhrase] = useState("");
+  const [phrase, setPhrase] = useState(phraseInitiale);
   const [redaction, setRedaction] = useState(false);
   const [infoIA, setInfoIA] = useState<string | null>(null);
   const [erreurIA, setErreurIA] = useState<string | null>(null);
@@ -194,7 +205,7 @@ export default function FormulaireAnnonce({
           </div>
           <p role="status" aria-live="polite" className="mt-2 text-sm">
             {redaction && (
-              <span className="animate-pulse">{t.iaRedigeAttente}</span>
+              <AttenteIA consigne={t.iaRedigeAttente} />
             )}
             {!redaction && infoIA && <span className="font-semibold">{infoIA}</span>}
             {!redaction && erreurIA && <span className="font-semibold text-rouge">{erreurIA}</span>}

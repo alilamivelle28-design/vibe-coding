@@ -155,6 +155,7 @@ const en: Dictionnaire = {
     liens: { annonces: "Listings", campus: "Campuses", evenements: "Events", messagerie: "Messages", classement: "Rankings" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", pending requests" : ", pending request"),
     messagesNonLus: (n: number): string => (n > 1 ? " unread messages" : " unread message"),
+    demandesRecues: (n: number): string => `${n} new`,
   },
 
   menuCompte: {
@@ -249,6 +250,18 @@ const en: Dictionnaire = {
     aucune: "empty shelf. it fills up fast, promise.",
     lanceToi: "Go for it: the first listing might be yours.",
     onglets: { titre: "Offers or requests", tout: "All", propose: "Offers", cherche: "Requests" },
+    recherche: {
+      etiquette: "Search listings",
+      exemple: "A skill, a need: photo, editing, flatshare…",
+      chercher: "Search",
+      resultatsPour: (q: string) => `Results for “${q}”.`,
+      effacer: "Clear search",
+      rien: (q: string) => `nobody for “${q}”… yet.`,
+    },
+    publierIA: {
+      texte: "Main character move: ask for it, someone surely can.",
+      bouton: "Post your request in 30 s with AI",
+    },
     affichage: "View",
     liste: "List",
     swipe: "Swipe",
@@ -392,6 +405,33 @@ const en: Dictionnaire = {
     refuser: "Decline",
     confirmerAccord: (prenom: string) => `Accept? ${prenom} will see your phone and email, and you'll see theirs.`,
     reponseEchec: "Your answer wasn't sent, try again.",
+    suivi: {
+      titre: "Request progress",
+      envoyee: "Sent",
+      recue: "Received",
+      acceptee: "Accepted",
+      refusee: "Declined",
+      coordonnees: "Contacts visible",
+      etapeFaite: "done",
+      etapeEnCours: "in progress",
+      etapeAVenir: "coming up",
+      phraseEnvoyee: "Cooking. The ball's in their court 🎾",
+      phraseRecue: "The ball's in your court. No ghosting 👻",
+      phraseAcceptee: "It's a match! You can now message each other ✨",
+      phraseRefusee: "You said no. Your time, your rules 💅",
+    },
+  },
+
+  attenteIA: {
+    phrases: [
+      "The AI is looking for words. Happens to the best 🫠",
+      "POV: the AI proofreads three times before sending",
+      "Loading aura… ✨",
+      "AI in its main character era, 2 secs",
+      "Let it cook 🍳",
+      "Skill issue? Nah, just suspense",
+      "The AI is grabbing a virtual coffee ☕",
+    ],
   },
 
   relanceAnnonce: {

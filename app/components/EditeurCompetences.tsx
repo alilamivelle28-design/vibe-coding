@@ -16,6 +16,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useTextes } from "@/lib/i18n/client";
 import { traduireErreur } from "@/lib/i18n/textes";
+import AttenteIA from "./AttenteIA";
 
 const bouton =
   "bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-60";
@@ -199,8 +200,8 @@ export default function EditeurCompetences({
 
   if (etape === "analyse") {
     return (
-      <p role="status" className="mt-4 animate-pulse rounded-full bg-white px-4 py-2 font-semibold">
-        {t.iaLit}
+      <p role="status" className="mt-4 rounded-[20px] bg-white px-4 py-3 text-sm font-semibold">
+        <AttenteIA consigne={t.iaLit} lignes={4} />
       </p>
     );
   }

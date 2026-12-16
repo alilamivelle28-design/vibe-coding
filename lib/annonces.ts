@@ -135,3 +135,19 @@ export function estEnLigne(annonce: { modifie_le?: string | null; evenement?: st
 export function dateLimiteEnLigne(maintenant: number): string {
   return new Date(maintenant - JOURS_AVANT_EXPIRATION * JOUR).toISOString();
 }
+
+export const RECHERCHE_MAX = 60;
+
+// Le mot-clé de la recherche (?q=…), prêt à être mis dans un filtre de la base.
+// On garde lettres, chiffres, espaces, tirets, apostrophes et points ; le reste (virgules, parenthèses,
+// %, *, guillemets…) changerait le sens du filtre : on le remplace par un espace.
+export function nettoyerRecherche(valeur: unknown): string {
+  if (typeof valeur !== "string") return "";
+  return valeur
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}\s'’.-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, RECHERCHE_MAX)
+    .trim();
+}

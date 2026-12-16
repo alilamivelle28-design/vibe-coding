@@ -178,7 +178,7 @@ export default function FilMessages({
       <div className="min-h-0 flex-1 overflow-y-auto bg-papier px-4 py-4" aria-live="polite">
         <ol className="flex flex-col gap-1.5">
           {/* La demande de contact ouvre toujours le fil. */}
-          <li aria-hidden className="mb-1 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
+          <li aria-hidden className="mb-1 text-center text-xs font-semibold uppercase tracking-wide text-noir/60">
             {t.demandeContact(jourMessage(demande_le, new Date(), dates))}
           </li>
           <li className={`flex ${je_demande ? "justify-end" : "justify-start"}`}>
@@ -189,7 +189,7 @@ export default function FilMessages({
             >
               <span className="sr-only">{t.demandeDe(je_demande ? t.toiMinuscule : prenom)}</span>
               <p className="whitespace-pre-line break-words leading-snug">{demande_texte}</p>
-              <p className="mt-0.5 text-right text-[11px] text-noir/50">{heureMessage(demande_le, dates.locale)}</p>
+              <p className="mt-0.5 text-right text-[11px] text-noir/60">{heureMessage(demande_le, dates.locale)}</p>
             </div>
           </li>
           {explication && (
@@ -222,7 +222,7 @@ export default function FilMessages({
             return (
               <Fragment key={m.id}>
                 {nouveauJour && (
-                  <li aria-hidden className="my-3 text-center text-xs font-semibold uppercase tracking-wide text-noir/50">
+                  <li aria-hidden className="my-3 text-center text-xs font-semibold uppercase tracking-wide text-noir/60">
                     {jourMessage(m.cree_le, new Date(), dates)}
                   </li>
                 )}
@@ -239,7 +239,7 @@ export default function FilMessages({
                     ) : (
                       <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
                     )}
-                    <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/50"}`}>
+                    <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/60"}`}>
                       {heureMessage(m.cree_le, dates.locale)}
                       {deMoi && m.lu_le && <span>{t.lu}</span>}
                     </p>

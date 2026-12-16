@@ -4,9 +4,10 @@ import BoutonPublier from "@/app/components/BoutonPublier";
 import { COLONNES_ANNONCE, type Annonce } from "@/app/components/CarteAnnonce";
 import EnTete from "@/app/components/EnTete";
 import { ajouterPhotos } from "@/app/components/photosAnnonces";
+import RechercheAnnonces from "@/app/components/RechercheAnnonces";
 import VueAnnonces from "@/app/components/VueAnnonces";
 import type { Progression } from "@/app/components/JaugeGain";
-import { CAMPUS, estCampus, estCategorie, estEnLigne, estTypeAnnonce, FAMILLES_CATEGORIES } from "@/lib/annonces";
+import { CAMPUS, estCampus, estCategorie, estEnLigne, estTypeAnnonce, FAMILLES_CATEGORIES, nettoyerRecherche } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
 
@@ -30,6 +31,9 @@ export default async function Annonces({ searchParams }: { searchParams: Filtres
         {/* Les deux sous-pages (offres / demandes) : des onglets qui gardent les autres filtres. */}
         <Suspense fallback={null}>
           <OngletsType searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Recherche searchParams={searchParams} />
         </Suspense>
         {/* Une seule ligne : le menu des filtres à gauche, « Publier une annonce » à droite. */}
         <div className="mt-6 flex items-start justify-between gap-3">
@@ -55,6 +59,8 @@ async function lireFiltres(searchParams: Filtres) {
     campus: estCampus(parametres.campus) ? parametres.campus : "",
     // ?evenement=… : seulement les annonces des tâches de cet événement (lien depuis la page Événements).
     evenement: typeof parametres.evenement === "string" && UUID.test(parametres.evenement) ? parametres.evenement : "",
+    // ?q=… : un mot-clé cherché dans le titre et la description.
+    q: nettoyerRecherche(parametres.q),
   };
 }
 
@@ -79,7 +85,7 @@ async function BoutonFiltres({ actifs }: { actifs: number }) {
 // Le menu déroulant des filtres (élément <details> : marche aussi sans JavaScript).
 // Sur ordinateur il s'ouvre par-dessus la liste ; sur téléphone il prend toute la largeur.
 async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
-  const { type, categorie, campus } = await lireFiltres(searchParams);
+  const { type, categorie, campus, q } = await lireFiltres(searchParams);
   const actifs = [categorie, campus].filter(Boolean).length;
   const textesSite = await textes();
   const t = textesSite.annonces;
@@ -96,6 +102,7 @@ async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
       >
         {/* Le type se choisit avec les onglets : on le garde quand on applique les filtres. */}
         {type && <input type="hidden" name="type" value={type} />}
+        {q && <input type="hidden" name="q" value={q} />}
         <label className="text-sm font-semibold">
           {t.categorie}
           <select name="categorie" defaultValue={categorie} className={choix}>
@@ -139,7 +146,7 @@ async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
 
 // Les onglets « Tout / Offres d'aide / Demandes d'aide » : chacun est une sous-page (?type=…).
 async function OngletsType({ searchParams }: { searchParams: Filtres }) {
-  const { type, categorie, campus, evenement } = await lireFiltres(searchParams);
+  const { type, categorie, campus, evenement, q } = await lireFiltres(searchParams);
   const t = (await textes()).annonces.onglets;
   const lien = (valeur: string) => {
     const params = new URLSearchParams();
@@ -147,6 +154,7 @@ async function OngletsType({ searchParams }: { searchParams: Filtres }) {
     if (categorie) params.set("categorie", categorie);
     if (campus) params.set("campus", campus);
     if (evenement) params.set("evenement", evenement);
+    if (q) params.set("q", q);
     const texte = params.toString();
     return texte ? `/annonces?${texte}` : "/annonces";
   };
@@ -169,7 +177,7 @@ async function OngletsType({ searchParams }: { searchParams: Filtres }) {
 
 async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
   const { supabase, id: moi } = await exigerConnexion();
-  const { type, categorie, campus, evenement } = await lireFiltres(searchParams);
+  const { type, categorie, campus, evenement, q } = await lireFiltres(searchParams);
 
   // Les annonces de tâches pourvues (événements) sortent du flux ; les demandes déjà reçues restent.
   let requete = supabase
@@ -182,6 +190,8 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
   if (categorie) requete = requete.eq("categorie", categorie);
   if (campus) requete = requete.eq("campus", campus);
   if (evenement) requete = requete.eq("evenement", evenement);
+  // Le mot-clé est nettoyé (nettoyerRecherche) : ni virgule ni parenthèse ne peut changer le filtre.
+  if (q) requete = requete.or(`titre.ilike.%${q}%,description.ilike.%${q}%`);
   const [{ data, error }, { data: envoyees }, { data: infoEvenement }, progression] = await Promise.all([
     requete.overrideTypes<Annonce[], { merge: false }>(),
     supabase.rpc("mes_demandes_envoyees").select("annonce"),
@@ -194,7 +204,9 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
   // Les annonces sans modification depuis 30 jours sont expirées : elles sortent de la liste.
   const maintenant = new Date().getTime();
   const annonces = data ? await ajouterPhotos(supabase, data.filter((a) => estEnLigne(a, maintenant))) : [];
-  const t = (await textes()).annonces;
+  const textesSite = await textes();
+  const t = textesSite.annonces;
+  const listes = textesSite.listes;
 
   return (
     <>
@@ -215,15 +227,37 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
       ) : annonces.length === 0 ? (
         <div className="mt-8 rounded-[28px] border border-dashed border-noir/40 p-8 text-center">
           <p className="font-manuscrit text-3xl text-rouge">
-            {type || categorie || campus || evenement ? t.rienDansFiltre : t.aucune}
+            {q ? t.recherche.rien(q) : type || categorie || campus || evenement ? t.rienDansFiltre : t.aucune}
           </p>
-          <p className="mt-2 text-noir/70">{t.lanceToi}</p>
+          <p className="mt-2 text-noir/70">{q || type || categorie || campus ? t.publierIA.texte : t.lanceToi}</p>
+          {/* Rien ne correspond : on propose de demander. Le formulaire s'ouvre en « Je cherche »,
+              avec le mot-clé (ou la catégorie) déjà écrit pour l'IA. */}
+          {(q || type || categorie || campus) && (
+            <Link
+              href={lienDemandeIA(q || (categorie ? listes.categories[categorie] : ""))}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 bg-violet px-5 py-3 font-titres text-lg uppercase tracking-wide text-noir hover:bg-violet-fonce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge dark:hover:brightness-125"
+            >
+              <span aria-hidden>✨</span> {t.publierIA.bouton}
+            </Link>
+          )}
         </div>
       ) : (
         <VueAnnonces annonces={annonces} moi={moi} progression={progression} demandees={((envoyees ?? []) as { annonce: string }[]).map((d) => d.annonce)} />
       )}
     </>
   );
+}
+
+// Le lien « Publie ta demande en 30 s avec l'IA » : le formulaire en « Je cherche », la phrase déjà écrite.
+function lienDemandeIA(phrase: string): string {
+  const params = new URLSearchParams({ type: "cherche" });
+  if (phrase) params.set("phrase", phrase);
+  return `/annonces/nouvelle?${params}`;
+}
+
+// La barre de recherche (composant à part) avec les filtres lus dans l'adresse.
+async function Recherche({ searchParams }: { searchParams: Filtres }) {
+  return <RechercheAnnonces {...await lireFiltres(searchParams)} />;
 }
 
 // Pour la jauge « ce que tu y gagnes » : mes missions par catégorie (017), mon total et le top 10 de mon campus.

@@ -53,7 +53,7 @@ export default function BoutonPublier() {
               type="button"
               onClick={fermer}
               aria-label={textesSite.commun.fermer}
-              className="size-10 shrink-0 border border-noir text-xl hover:bg-noir hover:text-white"
+              className="size-11 shrink-0 border border-noir text-xl hover:bg-noir hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
             >
               ✕
             </button>

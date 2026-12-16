@@ -157,6 +157,8 @@ const fr = {
     liens: { annonces: "Annonces", campus: "Campus", evenements: "Événements", messagerie: "Messagerie", classement: "Classement" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", demandes en attente" : ", demande en attente"),
     messagesNonLus: (n: number): string => (n > 1 ? " messages non lus" : " message non lu"),
+    // Dans le menu du compte, à côté de « Mes demandes ».
+    demandesRecues: (n: number): string => (n > 1 ? `${n} reçues` : `${n} reçue`),
   },
 
   menuCompte: {
@@ -253,6 +255,19 @@ const fr = {
     aucune: "rayon vide. ça se remplit, promis.",
     lanceToi: "Lance-toi : la première annonce, c'est peut-être la tienne.",
     onglets: { titre: "Offres ou demandes", tout: "Tout", propose: "Offres", cherche: "Demandes" },
+    // La recherche par mot-clé et le bouton IA quand rien ne correspond.
+    recherche: {
+      etiquette: "Chercher dans les annonces",
+      exemple: "Un skill, un besoin : photo, montage, coloc…",
+      chercher: "Chercher",
+      resultatsPour: (q: string): string => `Résultats pour « ${q} ».`,
+      effacer: "Effacer la recherche",
+      rien: (q: string): string => `personne pour « ${q} »… pour l'instant.`,
+    },
+    publierIA: {
+      texte: "Main character move : demande-le, quelqu'un sait sûrement faire.",
+      bouton: "Publie ta demande en 30 s avec l'IA",
+    },
     // VueAnnonces
     affichage: "Affichage",
     liste: "Liste",
@@ -404,6 +419,35 @@ const fr = {
     confirmerAccord: (prenom: string): string =>
       `Accepter ? ${prenom} verra ton téléphone et ton e-mail, et tu verras les siens.`,
     reponseEchec: "La réponse n'est pas partie, réessaie.",
+    // Le suivi en 3 étapes sur chaque demande (envoyée → acceptée → coordonnées visibles).
+    suivi: {
+      titre: "Où en est la demande",
+      envoyee: "Envoyée",
+      recue: "Reçue",
+      acceptee: "Acceptée",
+      refusee: "Refusée",
+      coordonnees: "Contacts visibles",
+      etapeFaite: "étape faite",
+      etapeEnCours: "étape en cours",
+      etapeAVenir: "étape à venir",
+      phraseEnvoyee: "Ça mijote. La balle est dans son camp 🎾",
+      phraseRecue: "La balle est dans ton camp. Pas de ghosting 👻",
+      phraseAcceptee: "C'est un match ! Vous pouvez vous écrire ✨",
+      phraseRefusee: "Tu as dit non. Ton temps, tes règles 💅",
+    },
+  },
+
+  // Pendant que l'IA réfléchit (AttenteIA) : phrases drôles qui tournent.
+  attenteIA: {
+    phrases: [
+      "L'IA cherche ses mots. Elle aussi, parfois 🫠",
+      "POV : l'IA relit trois fois avant d'envoyer",
+      "Chargement de l'aura… ✨",
+      "L'IA fait sa main character, 2 secondes",
+      "Laisse-la cook 🍳",
+      "Skill issue ? Non, juste du suspense",
+      "L'IA prend un café virtuel ☕",
+    ],
   },
 
   // « Mes annonces » : l'annonce expire 30 jours après sa dernière modification.

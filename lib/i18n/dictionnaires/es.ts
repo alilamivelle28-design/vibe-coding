@@ -155,6 +155,7 @@ const es: Dictionnaire = {
     liens: { annonces: "Anuncios", campus: "Campus", evenements: "Eventos", messagerie: "Mensajes", classement: "Clasificación" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", solicitudes pendientes" : ", solicitud pendiente"),
     messagesNonLus: (n: number): string => (n > 1 ? " mensajes sin leer" : " mensaje sin leer"),
+    demandesRecues: (n: number): string => (n > 1 ? `${n} nuevas` : `${n} nueva`),
   },
 
   menuCompte: {
@@ -249,6 +250,18 @@ const es: Dictionnaire = {
     aucune: "estante vacío. se llena rápido, prometido.",
     lanceToi: "Anímate: el primer anuncio quizá sea el tuyo.",
     onglets: { titre: "Ofertas o pedidos", tout: "Todo", propose: "Ofertas", cherche: "Pedidos" },
+    recherche: {
+      etiquette: "Buscar en los anuncios",
+      exemple: "Un skill, una necesidad: foto, edición, piso…",
+      chercher: "Buscar",
+      resultatsPour: (q: string) => `Resultados para «${q}».`,
+      effacer: "Borrar la búsqueda",
+      rien: (q: string) => `nadie para «${q}»… por ahora.`,
+    },
+    publierIA: {
+      texte: "Main character move: pídelo, seguro que alguien sabe hacerlo.",
+      bouton: "Publica tu solicitud en 30 s con la IA",
+    },
     affichage: "Vista",
     liste: "Lista",
     swipe: "Swipe",
@@ -392,6 +405,33 @@ const es: Dictionnaire = {
     refuser: "Rechazar",
     confirmerAccord: (prenom: string) => `¿Aceptar? ${prenom} verá tu teléfono y tu correo, y tú verás los suyos.`,
     reponseEchec: "La respuesta no se envió, inténtalo de nuevo.",
+    suivi: {
+      titre: "Estado de la solicitud",
+      envoyee: "Enviada",
+      recue: "Recibida",
+      acceptee: "Aceptada",
+      refusee: "Rechazada",
+      coordonnees: "Contactos visibles",
+      etapeFaite: "hecho",
+      etapeEnCours: "en curso",
+      etapeAVenir: "por venir",
+      phraseEnvoyee: "Se está cocinando. La pelota está en su tejado 🎾",
+      phraseRecue: "La pelota está en tu tejado. Nada de ghosting 👻",
+      phraseAcceptee: "¡Es un match! Ya podéis escribiros ✨",
+      phraseRefusee: "Dijiste que no. Tu tiempo, tus reglas 💅",
+    },
+  },
+
+  attenteIA: {
+    phrases: [
+      "La IA busca sus palabras. Le pasa a cualquiera 🫠",
+      "POV: la IA relee tres veces antes de enviar",
+      "Cargando aura… ✨",
+      "La IA en su era de main character, 2 segundos",
+      "Déjala cocinar 🍳",
+      "¿Skill issue? No, solo suspense",
+      "La IA se toma un café virtual ☕",
+    ],
   },
 
   relanceAnnonce: {
