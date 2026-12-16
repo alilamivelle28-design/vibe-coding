@@ -30,16 +30,16 @@ export default async function PiedDePage() {
 
         <nav aria-label={p.explorer}>
           <h2 className="font-titres text-lg uppercase tracking-wide">{p.explorer}</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-3 text-sm sm:space-y-2">
             {liens.map((lien) => (
               <li key={lien.href}>
-                <Link href={lien.href} className={`text-noir/70 hover:text-rouge ${focus}`}>
+                <Link href={lien.href} className={`inline-block py-2 text-noir/70 hover:text-rouge sm:py-0 ${focus}`}>
                   {t.entete.liens[lien.cle]}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/profil" className={`text-noir/70 hover:text-rouge ${focus}`}>
+              <Link href="/profil" className={`inline-block py-2 text-noir/70 hover:text-rouge sm:py-0 ${focus}`}>
                 {t.menuCompte.monProfil}
               </Link>
             </li>

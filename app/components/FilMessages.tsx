@@ -252,7 +252,7 @@ export default function FilMessages({
         <div ref={bas} />
       </div>
 
-      <form onSubmit={envoyer} className="border-t-2 border-noir/10 bg-white p-3">
+      <form onSubmit={envoyer} className="relative border-t-2 border-noir/10 bg-white p-3">
         {erreur && (
           <p role="alert" className="mb-2 text-sm font-semibold text-rouge">
             {erreur}
@@ -277,7 +277,8 @@ export default function FilMessages({
             )}
           </p>
         )}
-        <div className="flex items-end gap-2">
+        {/* Sur téléphone, la case prend toute la largeur et les boutons passent dessous (sinon elle est trop étroite). */}
+        <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
           <AideBrouillon
             conversation={demande}
             brouillon={texte}
@@ -309,12 +310,12 @@ export default function FilMessages({
             disabled={!ouverte}
             maxLength={TEXTE_MAX + 50}
             placeholder={ouverte ? t.ecrisA(prenom) : statut === "refusee" ? t.fermee : t.attenteAcceptation}
-            className="max-h-40 min-h-11 flex-1 resize-none rounded-[20px] border border-noir/30 bg-papier px-4 py-2.5 text-base outline-none [field-sizing:content] focus:border-noir focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-60"
+            className="order-first max-h-40 min-h-11 w-full flex-1 basis-full resize-none sm:order-none sm:w-auto sm:basis-0 rounded-[20px] border border-noir/30 bg-papier px-4 py-2.5 text-base outline-none [field-sizing:content] focus:border-noir focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={!ouverte || envoi || !texte.trim()}
-            className="h-11 shrink-0 bg-noir px-4 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-50"
+            className="ml-auto h-11 shrink-0 bg-noir px-4 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge disabled:opacity-50"
           >
             {envoi ? "…" : t.envoyer}
           </button>
