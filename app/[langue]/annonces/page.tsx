@@ -5,6 +5,7 @@ import { COLONNES_ANNONCE, type Annonce } from "@/app/components/CarteAnnonce";
 import EnTete from "@/app/components/EnTete";
 import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import VueAnnonces from "@/app/components/VueAnnonces";
+import type { Progression } from "@/app/components/JaugeGain";
 import { CAMPUS, estCampus, estCategorie, estTypeAnnonce, FAMILLES_CATEGORIES, TYPES_ANNONCE } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
@@ -156,12 +157,13 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
   if (categorie) requete = requete.eq("categorie", categorie);
   if (campus) requete = requete.eq("campus", campus);
   if (evenement) requete = requete.eq("evenement", evenement);
-  const [{ data, error }, { data: envoyees }, { data: infoEvenement }] = await Promise.all([
+  const [{ data, error }, { data: envoyees }, { data: infoEvenement }, progression] = await Promise.all([
     requete.overrideTypes<Annonce[], { merge: false }>(),
     supabase.rpc("mes_demandes_envoyees").select("annonce"),
     evenement
       ? supabase.from("evenements").select("titre").eq("id", evenement).maybeSingle<{ titre: string }>()
       : Promise.resolve({ data: null }),
+    chargerProgression(supabase, moi),
   ]);
   // Les pdp des auteurs : liens temporaires vers l'espace privé des photos.
   const annonces = data ? await ajouterPhotos(supabase, data) : [];
@@ -191,8 +193,34 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
           <p className="mt-2 text-noir/70">{t.lanceToi}</p>
         </div>
       ) : (
-        <VueAnnonces annonces={annonces} moi={moi} demandees={((envoyees ?? []) as { annonce: string }[]).map((d) => d.annonce)} />
+        <VueAnnonces annonces={annonces} moi={moi} progression={progression} demandees={((envoyees ?? []) as { annonce: string }[]).map((d) => d.annonce)} />
       )}
     </>
   );
+}
+
+// Pour la jauge « ce que tu y gagnes » : mes missions par catégorie (017), mon total et le top 10 de mon campus.
+// Si quelque chose manque (fonction pas encore en base…), pas de jauge : la page reste utilisable.
+async function chargerProgression(
+  supabase: Awaited<ReturnType<typeof exigerConnexion>>["supabase"],
+  moi: string,
+): Promise<Progression | null> {
+  const [{ data: missions, error }, { data: profil }] = await Promise.all([
+    supabase.rpc("mes_missions_par_categorie"),
+    supabase.from("profils_publics").select("campus").eq("id", moi).maybeSingle<{ campus: string | null }>(),
+  ]);
+  if (error || !missions) return null;
+  const parCategorie: Record<string, number> = {};
+  let total = 0;
+  for (const m of missions as { categorie: string; missions: number }[]) {
+    parCategorie[m.categorie] = m.missions;
+    total += m.missions;
+  }
+  const campus = estCampus(profil?.campus) ? profil.campus : null;
+  let classementCampus: Progression["classementCampus"] = null;
+  if (campus) {
+    const { data: lignes } = await supabase.rpc("classement", { critere: "missions", campus_choisi: campus });
+    classementCampus = ((lignes ?? []) as { id: string; nb_missions: number }[]).map((l) => ({ id: l.id, nb_missions: l.nb_missions }));
+  }
+  return { moi, parCategorie, total, campus, classementCampus };
 }

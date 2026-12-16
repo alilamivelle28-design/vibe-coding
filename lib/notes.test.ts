@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   basculerMot,
+  calculerGain,
   classerCampus,
   meilleurDuCampus,
   COMMENTAIRE_MAX,
@@ -83,4 +84,28 @@ test("les campus sont classés par missions, puis par moyenne ; un campus sans m
   assert.equal(top[0].moyenne, 4.8);
   assert.equal(top[0].meilleur.prenom, "Inès");
   assert.equal(top[1].moyenne, 4.3);
+});
+
+test("calculerGain : première mission, badge pas encore là, place au campus", () => {
+  const top = [
+    { id: "a", nb_missions: 5 },
+    { id: "b", nb_missions: 2 },
+    { id: "moi", nb_missions: 1 },
+  ];
+  assert.deepEqual(calculerGain(0, 1, top, "moi"), { avant: 0, apres: 1, restant: 2, dejaBadge: false, rangApres: 2, rangAvant: 3 });
+});
+
+test("calculerGain : la mission qui donne le badge, puis badge déjà en poche, sans campus", () => {
+  assert.equal(calculerGain(2, 4, [], "moi").restant, 0);
+  assert.equal(calculerGain(2, 4, [], "moi").dejaBadge, false);
+  assert.equal(calculerGain(3, 4, null, "moi").dejaBadge, true);
+  assert.equal(calculerGain(3, 4, null, "moi").rangApres, null);
+  assert.equal(calculerGain(0, 0, [{ id: "x", nb_missions: 1 }], "moi").rangApres, 1);
+});
+
+test("calculerGain : déjà n°1, on le reste ; sans mission, pas de place avant", () => {
+  const top = [{ id: "moi", nb_missions: 5 }, { id: "b", nb_missions: 4 }];
+  assert.equal(calculerGain(0, 5, top, "moi").rangAvant, 1);
+  assert.equal(calculerGain(0, 5, top, "moi").rangApres, 1);
+  assert.equal(calculerGain(0, 0, top, "moi").rangAvant, null);
 });

@@ -106,11 +106,14 @@ export function LigneAnnonce({
   annonce,
   t: textesSite,
   children,
+  jauge,
   sansAuteur = false,
 }: {
   annonce: Annonce;
   t: Dictionnaire;
   children?: React.ReactNode;
+  // Sous le texte : la jauge « ce que tu y gagnes » (annonces « Je cherche » des autres).
+  jauge?: React.ReactNode;
   // Sur le profil de l'auteur, inutile de répéter son prénom et ses compétences.
   sansAuteur?: boolean;
 }) {
@@ -174,6 +177,7 @@ export function LigneAnnonce({
               )}
             </ul>
           )}
+          {jauge}
         </div>
         {children && <div className="sm:w-56 sm:shrink-0">{children}</div>}
       </div>
