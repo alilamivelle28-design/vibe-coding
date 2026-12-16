@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BoutonsReponse from "./BoutonsReponse";
+import { AideBrouillon, IdeesReponse } from "./AideMessage";
 import {
   ajouterMessage,
   COLONNES_MESSAGE,
@@ -43,6 +44,11 @@ export default function FilMessages({
   const [texte, setTexte] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // L'aide de l'IA : une note sous la case (proposition à relire, IA qui travaille ou erreur) et le texte d'avant,
+  // pour pouvoir annuler une proposition. Rien n'est envoyé sans le clic sur « Envoyer ».
+  const [noteIA, setNoteIA] = useState<{ sorte: "info" | "attente" | "erreur"; texte: string } | null>(null);
+  const [texteAvantIA, setTexteAvantIA] = useState<string | null>(null);
+  const caseTexte = useRef<HTMLTextAreaElement>(null);
   const bas = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [supabase] = useState(createClient);
@@ -130,11 +136,34 @@ export default function FilMessages({
       return;
     }
     setTexte("");
+    setNoteIA(null);
+    setTexteAvantIA(null);
     setMessages((avant) => ajouterMessage(avant, data as Message));
     router.refresh();
   }
 
   const restant = TEXTE_MAX - texte.trim().length;
+
+  // La proposition de l'IA remplit la case ; l'ancien texte est gardé pour « Annuler ».
+  function proposerIA(proposition: string) {
+    setTexteAvantIA(texte);
+    setTexte(proposition.slice(0, TEXTE_MAX));
+    setErreur(null);
+    setNoteIA({ sorte: "info", texte: t.proposition });
+    caseTexte.current?.focus();
+  }
+  function annulerIA() {
+    if (texteAvantIA === null) return;
+    setTexte(texteAvantIA);
+    setTexteAvantIA(null);
+    setNoteIA(null);
+    caseTexte.current?.focus();
+  }
+  const signalerErreurIA = (texteErreur: string) => setNoteIA({ sorte: "erreur", texte: texteErreur });
+
+  // Les idées de réponse apparaissent quand le dernier message vient de l'autre.
+  const dernier = messages.at(-1);
+  const dernierDeLautre = dernier ? dernier.auteur !== moi : !je_demande;
 
   return (
     <>
@@ -215,11 +244,39 @@ export default function FilMessages({
             {erreur}
           </p>
         )}
+        {/* Comme sur Teams : des idées de réponse au dernier message de l'autre, tant que la case est vide. */}
+        {ouverte && dernierDeLautre && !texte.trim() && (
+          <IdeesReponse conversation={demande} dernierMessage={dernier?.id ?? "demande"} choisir={proposerIA} />
+        )}
+        {noteIA && (
+          <p
+            role={noteIA.sorte === "erreur" ? "alert" : "status"}
+            className={`mb-2 flex flex-wrap items-center gap-x-2 text-sm ${
+              noteIA.sorte === "erreur" ? "font-semibold text-rouge" : "text-violet-fonce"
+            }`}
+          >
+            <span>{noteIA.texte}</span>
+            {noteIA.sorte === "info" && texteAvantIA !== null && (
+              <button type="button" onClick={annulerIA} className="font-semibold underline underline-offset-2 hover:text-rouge">
+                {t.annuler}
+              </button>
+            )}
+          </p>
+        )}
         <div className="flex items-end gap-2">
+          <AideBrouillon
+            conversation={demande}
+            brouillon={texte}
+            desactive={!ouverte || envoi}
+            remplacer={proposerIA}
+            signalerErreur={signalerErreurIA}
+            enCours={(oui) => setNoteIA((note) => (oui ? { sorte: "attente", texte: t.aideCharge } : note?.sorte === "attente" ? null : note))}
+          />
           <label htmlFor={`texte-${demande}`} className="sr-only">
             {t.tonMessageA(prenom)}
           </label>
           <textarea
+            ref={caseTexte}
             id={`texte-${demande}`}
             value={texte}
             onChange={(e) => {

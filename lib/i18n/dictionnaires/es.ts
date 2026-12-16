@@ -775,6 +775,18 @@ const es: Dictionnaire = {
     envoyer: "Enviar",
     enTrop: (n: number) => `${n} carácter${n > 1 ? "es" : ""} de más`,
     restants: (n: number) => `${n} carácter${n > 1 ? "es" : ""} restante${n > 1 ? "s" : ""}`,
+    // Ayuda de la IA para escribir (como en Teams)
+    ideesCharge: "La IA está pensando… 🧠",
+    ideesTitre: "Respuestas sugeridas por la IA",
+    iaMuette: "La IA no responde en este momento. Puedes escribir tu mensaje a mano.",
+    aide: "Mejorar con la IA",
+    aideTitre: "Haz brillar tu mensaje ✨",
+    aideVide: "Escribe primero un borrador y la IA lo mejora después.",
+    actions: { reformuler: "Reformular", poli: "Más educado", court: "Más corto", fun: "Más divertido 😎" },
+    aideCharge: "La IA está retocando tu mensaje…",
+    aideEchec: "La IA no pudo retocar tu mensaje. Puedes enviarlo tal cual o modificarlo a mano.",
+    proposition: "Propuesta de la IA: léela antes de enviar, eres tú quien firma.",
+    annuler: "Deshacer",
   },
 
   mission: {

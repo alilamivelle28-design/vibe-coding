@@ -771,6 +771,18 @@ const en: Dictionnaire = {
     envoyer: "Send",
     enTrop: (n: number) => `${n} character${n > 1 ? "s" : ""} too many`,
     restants: (n: number) => `${n} character${n > 1 ? "s" : ""} left`,
+    // AI writing help (like on Teams)
+    ideesCharge: "The AI is thinking… 🧠",
+    ideesTitre: "Replies suggested by the AI",
+    iaMuette: "The AI isn't answering right now. You can write your message yourself.",
+    aide: "Improve with AI",
+    aideTitre: "Make your message shine ✨",
+    aideVide: "Write a draft first, then the AI polishes it.",
+    actions: { reformuler: "Rephrase", poli: "More polite", court: "Shorter", fun: "More fun 😎" },
+    aideCharge: "The AI is polishing your message…",
+    aideEchec: "The AI couldn't polish your message. You can send it as is or edit it yourself.",
+    proposition: "AI suggestion: read it before sending, you're the one signing it.",
+    annuler: "Undo",
   },
 
   mission: {

@@ -2,7 +2,16 @@ import "server-only";
 // Appel à l'IA Gemini (Google). Ce fichier ne s'exécute que sur le serveur :
 // la clé est lue dans les variables d'environnement de Vercel et n'est jamais envoyée au navigateur.
 import { CATEGORIES } from "../annonces.ts";
-import { PROMPT_ANNONCE, PROMPT_CV, PROMPT_DEMANDE, consigneLangue } from "./prompts.ts";
+import type { ActionBrouillon } from "../redaction-messagerie.ts";
+import {
+  CONSIGNES_BROUILLON,
+  PROMPT_ANNONCE,
+  PROMPT_BROUILLON,
+  PROMPT_CV,
+  PROMPT_DEMANDE,
+  PROMPT_REPONSES_RAPIDES,
+  consigneLangue,
+} from "./prompts.ts";
 
 // « gemini-3.5-flash-lite » : modèle stable, rapide, qui lit les PDF et réfléchit au minimum par défaut.
 // (« gemini-flash-latest » ne répondait pas en 45 secondes, même pour un CV d'une page.)
@@ -24,6 +33,9 @@ async function demanderJSON(
   schema: object,
   temperature: number,
   langue: string,
+  // Pour les petits textes de la messagerie : un délai plus court et une réponse plafonnée, pour qu'un modèle qui
+  // s'emballe (texte qui tourne en boucle) ne fasse pas attendre l'étudiant 40 secondes.
+  limites: { delaiMs?: number; jetonsMax?: number } = {},
 ): Promise<ResultatIA> {
   const cle = process.env.GEMINI_API_KEY;
   if (!cle) return { ok: false, raison: "sans_cle" };
@@ -33,12 +45,17 @@ async function demanderJSON(
     const reponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELE}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": cle },
-      signal: AbortSignal.timeout(DELAI_MAX_MS),
+      signal: AbortSignal.timeout(limites.delaiMs ?? DELAI_MAX_MS),
       body: JSON.stringify({
         // Les consignes vont dans systemInstruction ; le contenu de l'étudiant va à part, comme une simple donnée.
         systemInstruction: { parts: [{ text: consignes + consigneLangue(langue) }] },
         contents: [{ role: "user", parts: parties }],
-        generationConfig: { temperature, responseMimeType: "application/json", responseSchema: schema },
+        generationConfig: {
+          temperature,
+          responseMimeType: "application/json",
+          responseSchema: schema,
+          ...(limites.jetonsMax ? { maxOutputTokens: limites.jetonsMax } : {}),
+        },
       }),
     });
     if (!reponse.ok) {
@@ -144,5 +161,57 @@ export function proposerDemande(annonce: AnnoncePourDemande, idee: string, langu
     },
     0.5,
     langue,
+  );
+}
+
+// Idées de réponse rapides dans la messagerie. L'IA reçoit seulement le titre de l'annonce et les derniers messages,
+// déjà mis en forme et vidés de toute coordonnée par preparerHistorique : ni nom de famille, ni profil.
+// La réponse est ensuite contrôlée par lireReponsesRapides.
+export function proposerReponsesRapides(titreAnnonce: string, historique: string, langue = "fr"): Promise<ResultatIA> {
+  return demanderJSON(
+    "réponses rapides",
+    PROMPT_REPONSES_RAPIDES,
+    [
+      {
+        text: `<annonce>\n${neutraliser(titreAnnonce)}\n</annonce>\n<conversation>\n${historique}\n</conversation>\nRéponds avec le JSON demandé.`,
+      },
+    ],
+    {
+      type: "OBJECT",
+      properties: { reponses: { type: "ARRAY", items: { type: "STRING" } } },
+      required: ["reponses"],
+    },
+    0.8,
+    langue,
+    { delaiMs: 15_000, jetonsMax: 300 },
+  );
+}
+
+// Aide au brouillon dans la messagerie : le brouillon (déjà vidé de toute coordonnée), la consigne choisie et, pour le
+// contexte, les derniers messages mis en forme par preparerHistorique. La réponse est contrôlée par lireBrouillon.
+export function retravaillerBrouillon(
+  brouillon: string,
+  action: ActionBrouillon,
+  historique: string,
+  langue = "fr",
+): Promise<ResultatIA> {
+  const blocConversation = historique ? `<conversation>\n${historique}\n</conversation>\n` : "";
+  return demanderJSON(
+    "brouillon",
+    PROMPT_BROUILLON,
+    [
+      {
+        text: `${blocConversation}<brouillon>\n${neutraliser(brouillon)}\n</brouillon>\n<consigne>\n${CONSIGNES_BROUILLON[action]}\n</consigne>\nRéponds avec le JSON demandé.`,
+      },
+    ],
+    {
+      type: "OBJECT",
+      properties: { message: { type: "STRING" } },
+      required: ["message"],
+    },
+    action === "fun" ? 0.7 : 0.3,
+    langue,
+    // Le message fait au plus 1000 caractères, soit environ 300 jetons : 700 laissent de la marge sans laisser filer.
+    { delaiMs: 20_000, jetonsMax: 700 },
   );
 }
