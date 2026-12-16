@@ -119,7 +119,7 @@ async function ContenuProfil() {
       <section id="mes-informations" className="mt-12 scroll-mt-6 rounded-[28px] bg-gris p-7">
         <h2 className="font-titres text-2xl uppercase">
           {t.mesInformations}
-          <span className="ml-2 rounded-full bg-noir px-2 py-0.5 align-middle font-sans text-xs font-semibold normal-case tracking-normal text-white">
+          <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-noir px-2 py-0.5 align-middle font-sans text-xs font-semibold normal-case tracking-normal text-white">
             {t.visiblesParToi}
           </span>
         </h2>

@@ -36,7 +36,7 @@ export default function ChoixLangue({ className = "" }: { className?: string }) 
             onClick={() => choisir(langue)}
             aria-pressed={langue === actuelle}
             title={NOMS_LANGUES[langue]}
-            className={`px-1 py-1 ${langue === actuelle ? "text-noir underline decoration-2 underline-offset-4" : "text-noir/60 hover:text-rouge"} ${focus}`}
+            className={`px-1 py-1 pointer-coarse:min-w-11 ${langue === actuelle ? "text-noir underline decoration-2 underline-offset-4" : "text-noir/60 hover:text-rouge"} ${focus}`}
           >
             {langue}
             <span className="sr-only"> ({NOMS_LANGUES[langue]})</span>

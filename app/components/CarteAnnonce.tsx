@@ -240,7 +240,7 @@ export function BandeauAuteur({ annonce, t, lien = true }: { annonce: Annonce; t
         t.alternance,
       ),
     auteur?.formation,
-    auteur?.campus && `📍 ${CAMPUS[auteur.campus] ?? auteur.campus}`,
+    auteur?.campus && `📍\u00a0${CAMPUS[auteur.campus] ?? auteur.campus}`,
   ].filter(Boolean);
 
   return (
@@ -258,7 +258,7 @@ export function BandeauAuteur({ annonce, t, lien = true }: { annonce: Annonce; t
       />
       <div className="min-w-0 leading-tight">
         {lien ? <LienAuteur annonce={annonce} unEtudiant={t.commun.unEtudiant} /> : <span className="font-semibold text-noir">{prenom}</span>}
-        {details.length > 0 && <p className="line-clamp-2 text-xs text-noir/75">{details.join(" · ")}</p>}
+        {details.length > 0 && <p className="line-clamp-2 text-xs text-noir/75">{details.join("\u00a0· ")}</p>}
       </div>
     </div>
   );

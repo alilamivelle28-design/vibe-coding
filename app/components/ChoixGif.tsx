@@ -59,7 +59,8 @@ export default function ChoixGif({ desactive, envoyer }: { desactive: boolean; e
   }, [ouvert, recherche]);
 
   return (
-    <div ref={boite} className="relative shrink-0">
+    // Sur téléphone, la fenêtre se cale sur toute la zone d'écriture (pas sur le bouton), pour ne pas déborder.
+    <div ref={boite} className="shrink-0 sm:relative">
       <button
         type="button"
         onClick={() => setOuvert((o) => !o)}
@@ -76,7 +77,7 @@ export default function ChoixGif({ desactive, envoyer }: { desactive: boolean; e
         <div
           role="dialog"
           aria-label={t.bouton}
-          className="absolute bottom-full left-0 z-20 mb-2 flex max-h-[60dvh] w-[min(22rem,calc(100vw-2rem))] flex-col rounded-[20px] border-2 border-noir/10 bg-white p-3 shadow-lg"
+          className="absolute inset-x-3 bottom-full z-20 mb-2 flex max-h-[60dvh] flex-col sm:inset-x-auto sm:left-0 sm:w-[22rem] rounded-[20px] border-2 border-noir/10 bg-white p-3 shadow-lg"
         >
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="recherche-gif" className="text-xs font-bold uppercase tracking-wide text-violet-fonce">
