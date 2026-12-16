@@ -30,8 +30,8 @@ export default function CarteDemande({
       <p className="mt-2 whitespace-pre-line leading-relaxed">{demande.message}</p>
       {acceptee && (
         <dl className="mt-4 grid gap-2 border-t border-noir/20 pt-4 sm:grid-cols-2">
-          <Coordonnee nom={t.telephone} valeur={demande.telephone} />
-          <Coordonnee nom={t.email} valeur={demande.email} />
+          <Coordonnee nom={t.telephone} valeur={demande.telephone} vide={t.nonRenseigne} />
+          <Coordonnee nom={t.email} valeur={demande.email} vide={t.nonRenseigne} />
         </dl>
       )}
       {acceptee && (
@@ -47,11 +47,12 @@ export default function CarteDemande({
   );
 }
 
-function Coordonnee({ nom, valeur }: { nom: string; valeur: string | null }) {
+// Un téléphone non renseigné (facultatif depuis 018) : on le dit, plutôt qu'un tiret.
+function Coordonnee({ nom, valeur, vide }: { nom: string; valeur: string | null; vide: string }) {
   return (
     <div>
       <dt className="text-xs font-semibold uppercase tracking-wide text-noir/60">{nom}</dt>
-      <dd className="mt-0.5 break-all font-semibold">{valeur ?? "—"}</dd>
+      <dd className="mt-0.5 break-all font-semibold">{valeur ?? <span className="font-normal text-noir/60">{vide}</span>}</dd>
     </div>
   );
 }

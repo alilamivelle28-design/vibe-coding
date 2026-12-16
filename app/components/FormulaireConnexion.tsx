@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { isSchoolEmail, SCHOOL_EMAIL_DOMAIN } from "@/lib/email";
-import { type InfosInscription, validateInscription } from "@/lib/inscription";
+import {
+  ideesPseudo,
+  MESSAGE_NOM_PRIS,
+  normaliserNomUtilisateur,
+  NOM_UTILISATEUR_MAX,
+  type InfosInscription,
+  validateInscription,
+} from "@/lib/inscription";
 import { messageErreurAuth } from "@/lib/messages-auth";
 import { PASSWORD_MIN_LENGTH, validateNewPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +23,7 @@ type Retour = { type: "erreur" | "ok"; texte: string } | null;
 const champ =
   "mt-1 w-full border border-noir bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-rouge";
 const etiquette = "mt-4 block font-titres text-base uppercase tracking-wide";
-const infosVides: InfosInscription = { prenom: "", nom: "", telephone: "", adresse: "" };
+const infosVides: InfosInscription = { prenom: "", nomUtilisateur: "" };
 
 function Badge({ publique }: { publique: boolean }) {
   const t = useTextes().connexion;
@@ -42,6 +49,8 @@ export default function FormulaireConnexion() {
   const [infos, setInfos] = useState<InfosInscription>(infosVides);
   const [retour, setRetour] = useState<Retour>(null);
   const [envoi, setEnvoi] = useState(false);
+  // Position dans la liste des idées de pseudo (le bouton « autres idées » l'avance).
+  const [departIdees, setDepartIdees] = useState(0);
   const router = useRouter();
   const textesSite = useTextes();
   const t = textesSite.connexion;
@@ -88,6 +97,16 @@ export default function FormulaireConnexion() {
     const origine = window.location.origin;
     setEnvoi(true);
 
+    if (mode === "inscription") {
+      // Nom d'utilisateur déjà pris ? On prévient avant de créer le compte (la base refuse de toute façon un doublon).
+      const { data: libre } = await supabase.rpc("nom_utilisateur_libre", { nom: infos.nomUtilisateur });
+      if (libre === false) {
+        setEnvoi(false);
+        setRetour({ type: "erreur", texte: erreur(MESSAGE_NOM_PRIS) });
+        return;
+      }
+    }
+
     if (mode === "connexion") {
       const { error } = await supabase.auth.signInWithPassword({ email: adresse, password: motDePasse });
       setEnvoi(false);
@@ -105,11 +124,10 @@ export default function FormulaireConnexion() {
         password: motDePasse,
         options: {
           emailRedirectTo: `${origine}/auth/confirm`,
+          // Seulement le prénom et le nom d'utilisateur : le reste se remplit dans « Modifier le profil ».
           data: {
             prenom: infos.prenom.trim(),
-            nom: infos.nom.trim(),
-            telephone: infos.telephone.trim(),
-            adresse: infos.adresse.trim(),
+            nom_utilisateur: normaliserNomUtilisateur(infos.nomUtilisateur),
           },
         },
       });
@@ -159,24 +177,29 @@ export default function FormulaireConnexion() {
           <p className="mt-2 text-sm text-noir/70">
             {t.inscriptionIntro}
           </p>
-          <div className="grid gap-x-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="prenom" className={etiquette}>
-                {t.prenom} <Badge publique />
-              </label>
-              <input id="prenom" name="prenom" autoComplete="given-name" value={infos.prenom}
-                onChange={(e) => changerInfo("prenom", e.target.value)}
-                aria-describedby="retour-formulaire" className={champ} />
-            </div>
-            <div>
-              <label htmlFor="nom" className={etiquette}>
-                {t.nom} <Badge publique={false} />
-              </label>
-              <input id="nom" name="nom" autoComplete="family-name" value={infos.nom}
-                onChange={(e) => changerInfo("nom", e.target.value)}
-                aria-describedby="retour-formulaire" className={champ} />
-            </div>
-          </div>
+          <label htmlFor="prenom" className={etiquette}>
+            {t.prenom} <Badge publique />
+          </label>
+          <input id="prenom" name="prenom" autoComplete="given-name" value={infos.prenom}
+            onChange={(e) => changerInfo("prenom", e.target.value)}
+            aria-describedby="retour-formulaire" className={champ} />
+
+          <label htmlFor="nom-utilisateur" className={etiquette}>
+            {t.nomUtilisateur} <Badge publique />
+          </label>
+          <input id="nom-utilisateur" name="nom-utilisateur" autoComplete="username" autoCapitalize="none"
+            spellCheck={false} maxLength={NOM_UTILISATEUR_MAX} placeholder={t.exempleNomUtilisateur}
+            value={infos.nomUtilisateur}
+            onChange={(e) => changerInfo("nomUtilisateur", e.target.value)}
+            aria-describedby="aide-nom-utilisateur retour-formulaire" className={champ} />
+          <p id="aide-nom-utilisateur" className="mt-1 text-xs text-noir/60">{t.aideNomUtilisateur}</p>
+          <IdeesPseudo
+            prenom={infos.prenom}
+            depart={departIdees}
+            choisi={normaliserNomUtilisateur(infos.nomUtilisateur)}
+            onChoisir={(idee) => changerInfo("nomUtilisateur", idee)}
+            onAutres={() => setDepartIdees((d) => d + 4)}
+          />
         </>
       )}
 
@@ -199,25 +222,6 @@ export default function FormulaireConnexion() {
         aria-describedby="retour-formulaire"
         className={champ}
       />
-
-      {mode === "inscription" && (
-        <>
-          <label htmlFor="telephone" className={etiquette}>
-            {t.telephone} <Badge publique={false} />
-          </label>
-          <input id="telephone" name="telephone" type="tel" inputMode="tel" autoComplete="tel"
-            placeholder="06 12 34 56 78" value={infos.telephone}
-            onChange={(e) => changerInfo("telephone", e.target.value)}
-            aria-describedby="retour-formulaire" className={champ} />
-          <label htmlFor="adresse" className={etiquette}>
-            {t.adresse} <Badge publique={false} />
-          </label>
-          <input id="adresse" name="adresse" autoComplete="street-address"
-            placeholder={t.exempleAdresse} value={infos.adresse}
-            onChange={(e) => changerInfo("adresse", e.target.value)}
-            aria-describedby="retour-formulaire" className={champ} />
-        </>
-      )}
 
       {mode !== "oubli" && (
         <>
@@ -303,5 +307,49 @@ export default function FormulaireConnexion() {
         )}
       </div>
     </form>
+  );
+}
+
+// Idées de pseudo drôles, construites à partir du prénom : un clic remplit le champ.
+function IdeesPseudo({
+  prenom,
+  depart,
+  choisi,
+  onChoisir,
+  onAutres,
+}: {
+  prenom: string;
+  depart: number;
+  choisi: string;
+  onChoisir: (idee: string) => void;
+  onAutres: () => void;
+}) {
+  const t = useTextes().connexion;
+  const idees = ideesPseudo(prenom, depart);
+  if (idees.length === 0) {
+    return <p className="mt-2 font-manuscrit text-xl text-rouge">{t.ideesSansPrenom}</p>;
+  }
+  return (
+    <div className="mt-2">
+      <p className="font-manuscrit text-xl text-rouge">{t.ideesPseudo}</p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {idees.map((idee) => (
+          <button
+            key={idee}
+            type="button"
+            onClick={() => onChoisir(idee)}
+            aria-pressed={choisi === idee}
+            className={`rounded-full border border-noir px-3 py-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge ${
+              choisi === idee ? "bg-noir text-white" : "bg-white hover:bg-lavande"
+            }`}
+          >
+            @{idee}
+          </button>
+        ))}
+        <button type="button" onClick={onAutres} className={`${lien} px-1`}>
+          {t.autresIdees}
+        </button>
+      </div>
+    </div>
   );
 }

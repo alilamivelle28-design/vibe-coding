@@ -7,6 +7,7 @@ import CarteDemande from "@/app/components/CarteDemande";
 import ChoixAvatar from "@/app/components/ChoixAvatar";
 import EditeurCompetences from "@/app/components/EditeurCompetences";
 import EditeurExperiences from "@/app/components/EditeurExperiences";
+import FormulaireInfos from "@/app/components/FormulaireInfos";
 import FormulaireProfil from "@/app/components/FormulaireProfil";
 import EnTete from "@/app/components/EnTete";
 import { lienPhoto } from "@/app/components/FicheProfil";
@@ -44,7 +45,7 @@ async function ContenuProfil() {
     { data: mesCompetences },
     { data: mesExperiences },
   ] = await Promise.all([
-    supabase.from("profils_publics").select("prenom, alternance, alternance_entreprise, alternance_poste, formation, campus, a_propos, personnage, accessoire, photo").eq("id", id).single(),
+    supabase.from("profils_publics").select("prenom, nom_utilisateur, alternance, alternance_entreprise, alternance_poste, formation, campus, a_propos, personnage, accessoire, photo").eq("id", id).single(),
     supabase.from("profils_prives").select("nom, email, telephone, adresse").eq("id", id).single(),
     supabase
       .from("annonces")
@@ -119,13 +120,18 @@ async function ContenuProfil() {
             {t.visiblesParToi}
           </span>
         </h2>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Info nom={t.infoPrenom} valeur={publics?.prenom} />
-          <Info nom={t.infoNom} valeur={prives?.nom} />
-          <Info nom={t.infoEmail} valeur={prives?.email} />
-          <Info nom={t.infoTelephone} valeur={prives?.telephone} />
-          <Info nom={t.infoAdresse} valeur={prives?.adresse} />
-        </dl>
+        <p className="mt-1 text-sm text-noir/80">{t.mesInformationsTexte}</p>
+        <FormulaireInfos
+          id={id}
+          prenom={publics?.prenom ?? ""}
+          email={prives?.email ?? ""}
+          initial={{
+            nomUtilisateur: publics?.nom_utilisateur ?? "",
+            nom: prives?.nom ?? "",
+            telephone: prives?.telephone ?? "",
+            adresse: prives?.adresse ?? "",
+          }}
+        />
       </section>
 
       <section id="mes-competences" className="mt-12 scroll-mt-6 rounded-[28px] bg-jaune/50 p-7">
@@ -213,13 +219,3 @@ async function ContenuProfil() {
     </>
   );
 }
-
-function Info({ nom, valeur }: { nom: string; valeur?: string | null }) {
-  return (
-    <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-noir/60">{nom}</dt>
-      <dd className="mt-0.5">{valeur ?? "—"}</dd>
-    </div>
-  );
-}
-

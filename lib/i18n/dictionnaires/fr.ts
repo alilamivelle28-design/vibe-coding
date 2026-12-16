@@ -128,14 +128,16 @@ const fr = {
       "Si un compte existe pour cette adresse, un lien pour choisir un nouveau mot de passe vient d'être envoyé.",
     oubliIntro: "Entre ton adresse de l'école : tu recevras un lien pour choisir un nouveau mot de passe.",
     inscriptionIntro:
-      "Seul ton prénom est visible par les autres étudiants. Ton nom, ton téléphone, ton adresse et ton e-mail restent confidentiels.",
+      "Seuls ton prénom et ton nom d'utilisateur sont visibles par les autres étudiants. Ton nom, ton téléphone et ton adresse sont facultatifs : tu pourras les ajouter plus tard dans « Modifier le profil ».",
     prenom: "Prénom",
-    nom: "Nom",
+    nomUtilisateur: "Nom d'utilisateur",
+    exempleNomUtilisateur: "ex. nina.goat",
+    aideNomUtilisateur: "3 à 20 caractères : lettres sans accent, chiffres, point ou tiret bas.",
+    ideesPseudo: "En panne d'inspi ? Pioche :",
+    autresIdees: "🎲 Autres idées",
+    ideesSansPrenom: "Écris ton prénom, on te trouve un pseudo qui a de l'aura.",
     email: "Adresse e-mail de l'école",
     exempleEmail: (domaine: string): string => `prenom.nom@${domaine}`,
-    telephone: "Téléphone",
-    adresse: "Adresse",
-    exempleAdresse: "Numéro, rue, code postal, ville",
     motDePasse: "Mot de passe",
     confirmation: "Confirme ton mot de passe",
     aideInscription: (domaine: string, min: number): string =>
@@ -362,6 +364,13 @@ const fr = {
     infoEmail: "E-mail · partagé si tu acceptes une demande",
     infoTelephone: "Téléphone · partagé si tu acceptes une demande",
     infoAdresse: "Adresse · jamais partagée",
+    infoNomUtilisateur: "Nom d'utilisateur · visible par tous",
+    nomUtilisateurVide: "pas encore choisi",
+    mesInformationsTexte: "Tout est facultatif, sauf ton prénom. Ton e-mail et ton téléphone ne sont partagés que si tu acceptes une demande.",
+    enregistrerInfos: "Enregistrer",
+    infosEnregistrees: "Informations enregistrées ✓",
+    facultatif: "Facultatif",
+    echecInfos: (detail: string): string => `L'enregistrement n'a pas marché, réessaie. (Détail : ${detail})`,
     mesCompetences: "Mes compétences",
     mesCompetencesTexte: "Visibles par les étudiants connectés, avec ton prénom. Jamais tes coordonnées.",
     mesExperiences: "Mes expériences",
@@ -380,6 +389,7 @@ const fr = {
 
   // Une demande de contact (reçue ou envoyée)
   carteDemande: {
+    nonRenseigne: "Pas renseigné",
     acceptee: "Acceptée",
     refusee: "Refusée",
     enAttente: "En attente",
