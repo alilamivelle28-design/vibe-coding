@@ -85,3 +85,35 @@ export function formaterMoyenne(moyenne: number | string | null, locale = "fr-FR
 }
 
 export const MEDAILLES: Record<NiveauBadge, string> = { or: "🥇", argent: "🥈", bronze: "🥉" };
+
+// Le top des campus de l'accueil, calculé à partir du classement « missions » de chaque campus (top 10).
+// Un campus est classé par missions remplies par ses étudiants, puis par sa moyenne.
+// Sa meilleure personne : la mieux notée parmi celles qui ont au moins 3 notes, sinon celle qui a le plus de missions.
+export type TopCampus<C extends string = string> = {
+  campus: C;
+  missions: number;
+  moyenne: number | null;
+  nbNotes: number;
+  meilleur: LigneClassement;
+};
+
+export function meilleurDuCampus(lignes: LigneClassement[]): LigneClassement | null {
+  const notes = lignes.filter((l) => l.nb_notes >= NOTES_MIN_CLASSEMENT && l.moyenne !== null);
+  if (notes.length) {
+    return [...notes].sort((a, b) => Number(b.moyenne) - Number(a.moyenne) || b.nb_notes - a.nb_notes || b.nb_missions - a.nb_missions)[0];
+  }
+  return lignes[0] ?? null;
+}
+
+export function classerCampus<C extends string>(parCampus: [C, LigneClassement[]][]): TopCampus<C>[] {
+  const top: TopCampus<C>[] = [];
+  for (const [campus, lignes] of parCampus) {
+    const meilleur = meilleurDuCampus(lignes);
+    if (!meilleur) continue;
+    const missions = lignes.reduce((s, l) => s + l.nb_missions, 0);
+    const nbNotes = lignes.reduce((s, l) => s + l.nb_notes, 0);
+    const somme = lignes.reduce((s, l) => s + (l.moyenne === null ? 0 : Number(l.moyenne) * l.nb_notes), 0);
+    top.push({ campus, missions, nbNotes, moyenne: nbNotes ? Math.round((somme / nbNotes) * 10) / 10 : null, meilleur });
+  }
+  return top.sort((a, b) => b.missions - a.missions || (b.moyenne ?? 0) - (a.moyenne ?? 0));
+}

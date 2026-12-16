@@ -10,6 +10,8 @@ import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import { compteursMessagerie, etapesProfil, pourcentageProfil, salutation } from "@/lib/accueil";
 import { CAMPUS, type Campus } from "@/lib/annonces";
 import { aujourdhuiParis, COLONNES_EVENEMENT, estAVenir, nomCampus, pastilleDate, type Evenement } from "@/lib/evenements";
+import { formaterMoyenne } from "@/lib/notes";
+import { chargerTopCampus } from "@/app/components/topCampus";
 import { CLASSES_ETIQUETTE, etiquetteStatut, type Conversation } from "@/lib/messagerie";
 import { estAccessoire, estPersonnage, ligneAlternance } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
@@ -56,9 +58,15 @@ export default async function Accueil() {
           <Suspense fallback={<Tuile titre={a.messagerie} couleur="bg-rouge" lien="/messagerie" fond="bg-lavande"><Chargement /></Tuile>}>
             <ApercuMessagerie />
           </Suspense>
-          <Suspense fallback={<Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose" className="lg:col-span-2"><Chargement /></Tuile>}>
-            <ApercuEvenements />
-          </Suspense>
+          {/* Événements et podium empilés à côté de la messagerie : pas de trou dans la grille. */}
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+            <Suspense fallback={<Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose"><Chargement /></Tuile>}>
+              <ApercuEvenements />
+            </Suspense>
+            <Suspense fallback={<Tuile titre={a.topCampus} couleur="bg-jaune" lien="/classement" className="flex-1"><Chargement /></Tuile>}>
+              <TopCampus />
+            </Suspense>
+          </div>
           <Suspense fallback={<Tuile titre={a.lesCampus} couleur="bg-violet-fonce" lien="/campus" className="lg:col-span-3"><Chargement /></Tuile>}>
             <ApercuCampus />
           </Suspense>
@@ -351,14 +359,14 @@ async function ApercuProfil() {
   );
 }
 
-// ——— Messagerie : compteurs + 3 dernières conversations ———
+// ——— Messagerie : compteurs + 3 dernières conversations (5 sur ordi, pour remplir la colonne) ———
 
 async function ApercuMessagerie() {
   const { supabase } = await exigerConnexion();
   const { data, error } = await supabase.rpc("mes_conversations");
   const conversations = (data ?? []) as Conversation[];
   const { nonLus, recues, envoyees } = compteursMessagerie(conversations);
-  const recentes = conversations.slice(0, 3);
+  const recentes = conversations.slice(0, 5);
   const t = await textes();
   const a = t.accueil;
 
@@ -387,10 +395,10 @@ async function ApercuMessagerie() {
             </p>
           ) : (
             <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
-              {recentes.map((c) => {
+              {recentes.map((c, i) => {
                 const etiquette = etiquetteStatut(c, t.statuts);
                 return (
-                  <li key={c.id}>
+                  <li key={c.id} className={i >= 3 ? "max-lg:hidden" : undefined}>
                     <Link
                       href={`/messagerie/${c.id}`}
                       className={`flex items-center gap-3 rounded-[20px] bg-white px-3 py-2 hover:bg-violet ${focus}`}
@@ -469,7 +477,7 @@ async function ApercuEvenements() {
   const a = t.accueil;
 
   return (
-    <Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose" className="lg:col-span-2 lg:self-start">
+    <Tuile titre={a.evenements} couleur="bg-caramel" lien="/evenements" fond="bg-rose">
       {error ? (
         <Erreur quoi={a.erreurEvenements} />
       ) : evenements.length === 0 ? (
@@ -563,6 +571,81 @@ async function ApercuCampus() {
           );
         })}
       </ul>
+    </Tuile>
+  );
+}
+
+// ——— Le podium des campus : les 3 premiers, avec la star de chacun. Le détail est dans Classement › Campus ———
+
+// Ordre d'affichage du podium : 2e à gauche, 1er au centre, 3e à droite.
+const PODIUM = [
+  { place: 1, ordre: "order-2", hauteur: "h-36 sm:h-44", avatar: "size-16 text-2xl sm:size-20", medaille: "🥇" },
+  { place: 2, ordre: "order-1", hauteur: "h-28 sm:h-36", avatar: "size-14 text-xl sm:size-16", medaille: "🥈" },
+  { place: 3, ordre: "order-3", hauteur: "h-24 sm:h-28", avatar: "size-14 text-xl sm:size-16", medaille: "🥉" },
+];
+
+async function TopCampus() {
+  const { supabase, id: moi } = await exigerConnexion();
+  const { top, erreur, lienPhoto } = await chargerTopCampus(supabase);
+  const textesSite = await textes();
+  const t = textesSite.accueil;
+
+  return (
+    <Tuile titre={t.topCampus} couleur="bg-jaune" lien="/classement?critere=campus" texteLien={t.voirClassement} className="flex-1">
+      {erreur && !top.length ? (
+        <Erreur quoi={t.erreurTop} />
+      ) : !top.length ? (
+        <Vide>{t.aucunTop}</Vide>
+      ) : (
+        <>
+          <p className="-mt-2 mb-4 text-sm text-noir/60">{t.topIntro}</p>
+          <ol className="mx-auto mt-auto grid w-full max-w-3xl grid-cols-3 items-end gap-2 sm:gap-4">
+            {PODIUM.map(({ place, ordre, hauteur, avatar, medaille }) => {
+              const c = top[place - 1];
+              if (!c) return <li key={place} aria-hidden className={ordre} />;
+              const star = c.meilleur;
+              return (
+                <li key={c.campus} className={`flex min-w-0 flex-col items-center ${ordre}`}>
+                  <span className="sr-only">{t.rangCampus(place)} : </span>
+                  <Link
+                    href={star.id === moi ? "/profil" : `/profil/${star.id}`}
+                    className={`group flex min-w-0 max-w-full flex-col items-center text-center ${focus}`}
+                  >
+                    <span className="relative">
+                      <Avatar
+                        prenom={star.prenom}
+                        photo={lienPhoto(star.photo)}
+                        personnage={estPersonnage(star.personnage) ? star.personnage : null}
+                        accessoire={estAccessoire(star.accessoire) ? star.accessoire : null}
+                        className={`${avatar} border-4 border-white`}
+                      />
+                      <span aria-hidden className="absolute -bottom-1 -right-1 text-2xl leading-none">{medaille}</span>
+                    </span>
+                    <span className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-violet-fonce sm:text-[11px]">⭐ {t.starDuCampus}</span>
+                    <span className="block max-w-full truncate font-semibold group-hover:text-rouge">{star.prenom}</span>
+                    <span className="block text-xs text-noir/70">
+                      {star.nb_notes > 0 ? `★ ${formaterMoyenne(star.moyenne, textesSite.locale)}` : t.missionsCampus(star.nb_missions)}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/classement?critere=campus"
+                    className={`group relative mt-2 flex w-full flex-col items-center justify-start overflow-hidden rounded-t-[18px] pt-3 text-blanc ${hauteur} ${focus}`}
+                  >
+                    <Image src={PHOTOS[c.campus]} alt="" placeholder="blur" fill sizes="(min-width: 768px) 260px, 33vw" className="object-cover transition duration-300 group-hover:scale-105" />
+                    <span aria-hidden className={`absolute inset-0 ${place === 1 ? "bg-violet-fonce/80 dark:bg-encre/70" : "bg-encre/65"}`} />
+                    <span className="relative font-titres text-4xl leading-none drop-shadow sm:text-5xl" aria-hidden>{place}</span>
+                    <span className="relative mt-1 max-w-full truncate px-1 font-titres text-lg uppercase leading-none drop-shadow sm:text-2xl">{CAMPUS[c.campus]}</span>
+                    <span className="relative mt-1 text-[11px] font-semibold sm:text-xs">
+                      {t.missionsCampus(c.missions)}
+                      {c.moyenne !== null && <span className="hidden sm:inline"> · ★ {formaterMoyenne(c.moyenne, textesSite.locale)}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
     </Tuile>
   );
 }

@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Avatar from "@/app/components/Avatar";
 import EnTete from "@/app/components/EnTete";
-import { CAMPUS, estCampus } from "@/lib/annonces";
+import { chargerTopCampus } from "@/app/components/topCampus";
+import { CAMPUS, estCampus, type Campus } from "@/lib/annonces";
 import { estCritere, formaterMoyenne, NOTES_MIN_CLASSEMENT, type CritereClassement, type LigneClassement } from "@/lib/notes";
 import { estAccessoire, estPersonnage } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
@@ -34,7 +35,10 @@ export default async function PageClassement({ searchParams }: { searchParams: F
   );
 }
 
-function lien(critere: CritereClassement, campus: string | null) {
+// L'onglet « Campus » classe les campus eux-mêmes (pas de filtre par campus).
+type Onglet = CritereClassement | "campus";
+
+function lien(critere: Onglet, campus: string | null) {
   const params = new URLSearchParams({ critere });
   if (campus) params.set("campus", campus);
   return `/classement?${params}`;
@@ -43,10 +47,28 @@ function lien(critere: CritereClassement, campus: string | null) {
 async function Classement({ searchParams }: { searchParams: Filtres }) {
   const { supabase, id: moi } = await exigerConnexion();
   const filtres = await searchParams;
-  const critere: CritereClassement = estCritere(filtres.critere) ? filtres.critere : "notes";
+  const onglet: Onglet = filtres.critere === "campus" ? "campus" : estCritere(filtres.critere) ? filtres.critere : "notes";
+  const critere: CritereClassement = onglet === "campus" ? "notes" : onglet;
   const campus = estCampus(filtres.campus) ? filtres.campus : null;
   const textesSite = await textes();
   const t = textesSite.classement;
+
+  const onglet_ = (actif: boolean) =>
+    `flex-1 px-3 py-2.5 text-center font-titres text-base uppercase tracking-wide sm:px-4 sm:text-lg ${focus} ${actif ? "bg-noir text-white" : "bg-white hover:bg-lavande"}`;
+  const navOnglets = (
+    <nav aria-label={t.criteres} className="mt-6 flex overflow-hidden rounded-full border-2 border-noir">
+      <Link href={lien("notes", campus)} aria-current={onglet === "notes" ? "page" : undefined} className={onglet_(onglet === "notes")}>
+        ★ {t.mieuxNotes}
+      </Link>
+      <Link href={lien("missions", campus)} aria-current={onglet === "missions" ? "page" : undefined} className={`border-x-2 border-noir ${onglet_(onglet === "missions")}`}>
+        ✓ {t.plusMissions}
+      </Link>
+      <Link href={lien("campus", null)} aria-current={onglet === "campus" ? "page" : undefined} className={onglet_(onglet === "campus")}>
+        📍 {t.ongletCampus}
+      </Link>
+    </nav>
+  );
+  if (onglet === "campus") return <ClassementCampus nav={navOnglets} moi={moi} />;
 
   const { data, error } = await supabase.rpc("classement", { critere, campus_choisi: campus });
   const lignes = (data ?? []) as LigneClassement[];
@@ -59,25 +81,12 @@ async function Classement({ searchParams }: { searchParams: Filtres }) {
     for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
   }
 
-  const onglet = (actif: boolean) =>
-    `flex-1 px-3 py-2.5 text-center font-titres text-base uppercase sm:px-4 sm:text-lg tracking-wide ${focus} ${actif ? "bg-noir text-white" : "bg-white hover:bg-lavande"}`;
   const pastille = (actif: boolean) =>
     `inline-block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${focus} ${actif ? "bg-violet-fonce text-white" : "bg-white hover:bg-lavande"}`;
 
   return (
     <>
-      <nav aria-label={t.criteres} className="mt-6 flex overflow-hidden rounded-full border-2 border-noir">
-        <Link href={lien("notes", campus)} aria-current={critere === "notes" ? "page" : undefined} className={onglet(critere === "notes")}>
-          ★ {t.mieuxNotes}
-        </Link>
-        <Link
-          href={lien("missions", campus)}
-          aria-current={critere === "missions" ? "page" : undefined}
-          className={onglet(critere === "missions")}
-        >
-          ✓ {t.plusMissions}
-        </Link>
-      </nav>
+      {navOnglets}
 
       <nav aria-label={t.campus} className="-mx-5 mt-4 overflow-x-auto px-5">
         <ul className="flex gap-2 pb-1">
@@ -169,6 +178,105 @@ async function Classement({ searchParams }: { searchParams: Filtres }) {
               </li>
             );
           })}
+        </ol>
+      )}
+    </>
+  );
+}
+
+// L'onglet « Campus » : tous les campus, classés par missions remplies, avec leur star et leurs 3 premiers.
+async function ClassementCampus({ nav, moi }: { nav: React.ReactNode; moi: string }) {
+  const { supabase } = await exigerConnexion();
+  const { top, etudiants, erreur, lienPhoto } = await chargerTopCampus(supabase);
+  const textesSite = await textes();
+  const t = textesSite.classement;
+  const classes = new Set(top.map((c) => c.campus));
+  const sansMission = (Object.keys(CAMPUS) as Campus[]).filter((c) => !classes.has(c));
+  const lienProfil = (id: string) => (id === moi ? "/profil" : `/profil/${id}`);
+
+  return (
+    <>
+      {nav}
+      <p className="mt-3 text-sm text-noir/60">{t.regleCampus}</p>
+      {erreur && !top.length ? (
+        <p role="alert" className="mt-6 font-semibold text-rouge">
+          {t.erreur}
+        </p>
+      ) : (
+        <ol className="mt-6 grid gap-4">
+          {top.map((c, i) => {
+            const nom = CAMPUS[c.campus];
+            const premiers = (etudiants.get(c.campus) ?? []).slice(0, 3);
+            return (
+              <li key={c.campus}>
+                <article className={`overflow-hidden rounded-[24px] ${i === 0 ? "bg-white ring-2 ring-violet-fonce" : "bg-white"}`}>
+                  <div className="flex items-center gap-4 px-4 py-3">
+                    <span className="grid w-10 shrink-0 place-items-center font-titres text-2xl">
+                      {i < 3 ? <span aria-hidden className="text-3xl">{PODIUM[i]}</span> : t.rang(i + 1)}
+                      {i < 3 && <span className="sr-only">{i === 0 ? t.premier : t.rang(i + 1)}</span>}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-titres text-3xl uppercase leading-none">{nom}</span>
+                      <span className="text-sm text-noir/70">
+                        {t.nMissions(c.missions)}
+                        {c.moyenne !== null && ` · ★ ${formaterMoyenne(c.moyenne, textesSite.locale)} · ${t.nAvis(c.nbNotes)}`}
+                      </span>
+                    </span>
+                    <Link
+                      href={lien("notes", c.campus)}
+                      className={`hidden shrink-0 text-sm font-semibold underline underline-offset-4 hover:text-rouge sm:inline ${focus}`}
+                    >
+                      {t.voirCampus(nom)}
+                    </Link>
+                  </div>
+                  <ul className="grid gap-px border-t-2 border-noir/10 bg-noir/10 sm:grid-cols-3">
+                    {premiers.map((l) => {
+                      const star = l.id === c.meilleur.id;
+                      return (
+                        <li key={l.id} className={star ? "bg-jaune/40" : "bg-white"}>
+                          <Link href={lienProfil(l.id)} className={`flex items-center gap-3 px-4 py-3 hover:bg-lavande ${focus}`}>
+                            <Avatar
+                              prenom={l.prenom}
+                              photo={lienPhoto(l.photo)}
+                              personnage={estPersonnage(l.personnage) ? l.personnage : null}
+                              accessoire={estAccessoire(l.accessoire) ? l.accessoire : null}
+                              className="size-11 text-lg"
+                            />
+                            <span className="min-w-0">
+                              {star && <span className="block text-[11px] font-semibold uppercase tracking-wide text-violet-fonce">⭐ {t.starDuCampus}</span>}
+                              <span className="block truncate font-semibold">
+                                {l.prenom}
+                                {l.id === moi && <span className="font-normal text-noir/60"> ({t.toi})</span>}
+                              </span>
+                              <span className="block text-xs text-noir/70">
+                                {t.nMissions(l.nb_missions)}
+                                {l.nb_notes > 0 && ` · ★ ${formaterMoyenne(l.moyenne, textesSite.locale)}`}
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <Link
+                    href={lien("notes", c.campus)}
+                    className={`block border-t-2 border-noir/10 px-4 py-2 text-center text-sm font-semibold hover:text-rouge sm:hidden ${focus}`}
+                  >
+                    {t.voirCampus(nom)} →
+                  </Link>
+                </article>
+              </li>
+            );
+          })}
+          {sansMission.map((c) => (
+            <li key={c} className="flex items-center gap-4 rounded-[20px] bg-white/60 px-4 py-3 text-noir/60">
+              <span className="w-10 shrink-0 text-center" aria-hidden>
+                –
+              </span>
+              <span className="font-titres text-2xl uppercase text-noir/70">{CAMPUS[c]}</span>
+              <span className="text-sm">{t.sansMission}</span>
+            </li>
+          ))}
         </ol>
       )}
     </>
