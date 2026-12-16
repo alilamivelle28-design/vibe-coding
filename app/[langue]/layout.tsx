@@ -3,6 +3,7 @@ import { Anton, Caveat_Brush, Figtree } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { FournisseurLangue } from "@/lib/i18n/client";
+import PiedDePage from "@/app/components/PiedDePage";
 import { DICTIONNAIRES } from "@/lib/i18n/textes";
 import { estLangue, LANGUES } from "@/lib/i18n/langues";
 
@@ -51,7 +52,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <FournisseurLangue langue={langue}>{children}</FournisseurLangue>
+        <FournisseurLangue langue={langue}>
+          {children}
+          <PiedDePage />
+        </FournisseurLangue>
       </body>
     </html>
   );

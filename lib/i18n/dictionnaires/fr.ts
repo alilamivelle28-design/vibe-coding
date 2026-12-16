@@ -8,7 +8,20 @@ const fr = {
   site: {
     titre: "L'entraide du campus",
     description: "Propose ce que tu sais faire, trouve ce dont tu as besoin.",
-    piedDePage: "L'entraide du campus · projet étudiant",
+  },
+
+  piedDePage: {
+    accroche: "propose, demande, avance.",
+    reserve: "Réservé aux étudiants de l'école, avec une adresse @mail-esd.com.",
+    explorer: "Explorer",
+    engagements: "Nos engagements",
+    listeEngagements: [
+      "Tes coordonnées restent cachées jusqu'à ton accord.",
+      "Seul l'auteur peut modifier son annonce.",
+      "Aucun paiement en ligne : vous vous arrangez entre vous.",
+      "Pas de notes ni d'avis sur les personnes.",
+    ],
+    signature: "L'entraide du campus · projet étudiant",
   },
 
   langue: {

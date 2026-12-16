@@ -9,7 +9,20 @@ const en: Dictionnaire = {
   site: {
     titre: "Campus Mutual Aid",
     description: "Offer what you're good at, find what you need.",
-    piedDePage: "Campus Mutual Aid · a student project",
+  },
+
+  piedDePage: {
+    accroche: "offer, ask, move forward.",
+    reserve: "For students of the school only, with an @mail-esd.com address.",
+    explorer: "Explore",
+    engagements: "Our commitments",
+    listeEngagements: [
+      "Your contact details stay hidden until you agree.",
+      "Only the author can edit their listing.",
+      "No online payment: you sort it out between yourselves.",
+      "No ratings or reviews of people.",
+    ],
+    signature: "Campus Mutual Aid · a student project",
   },
 
   langue: {

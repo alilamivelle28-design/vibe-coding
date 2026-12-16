@@ -9,7 +9,20 @@ const es: Dictionnaire = {
   site: {
     titre: "Ayuda mutua del campus",
     description: "Ofrece lo que sabes hacer, encuentra lo que necesitas.",
-    piedDePage: "Ayuda mutua del campus · proyecto estudiantil",
+  },
+
+  piedDePage: {
+    accroche: "ofrece, pide, avanza.",
+    reserve: "Solo para estudiantes de la escuela, con una dirección @mail-esd.com.",
+    explorer: "Explorar",
+    engagements: "Nuestros compromisos",
+    listeEngagements: [
+      "Tus datos de contacto quedan ocultos hasta que aceptes.",
+      "Solo el autor puede modificar su anuncio.",
+      "Ningún pago en línea: lo arregláis entre vosotros.",
+      "Sin notas ni opiniones sobre las personas.",
+    ],
+    signature: "Ayuda mutua del campus · proyecto estudiantil",
   },
 
   langue: {

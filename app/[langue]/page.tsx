@@ -114,10 +114,6 @@ export default async function Home() {
           </div>
         </section>
       </main>
-
-      <footer className="border-t border-noir/10 py-8 text-center text-sm text-noir/60">
-        {t.site.piedDePage}
-      </footer>
     </>
   );
 }
