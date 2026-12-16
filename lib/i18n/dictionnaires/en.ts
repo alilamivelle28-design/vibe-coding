@@ -155,6 +155,7 @@ const en: Dictionnaire = {
     liens: { annonces: "Listings", campus: "Campuses", evenements: "Events", messagerie: "Messages", classement: "Rankings" },
     demandesEnAttente: (n: number): string => (n > 1 ? ", pending requests" : ", pending request"),
     messagesNonLus: (n: number): string => (n > 1 ? " unread messages" : " unread message"),
+    demandesRecues: (n: number): string => `${n} new`,
   },
 
   menuCompte: {

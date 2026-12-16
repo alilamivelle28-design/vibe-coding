@@ -9,8 +9,9 @@ import ChoixLangue from "./ChoixLangue";
 const element = "block w-full px-4 py-3 text-left text-sm font-semibold uppercase tracking-wide hover:bg-gris focus-visible:bg-gris focus-visible:outline-none";
 
 // Icône du compte en haut à droite : ouvre un petit menu (mon profil, le modifier, mes demandes, déconnexion).
-// `children` reçoit la pastille du nombre de demandes en attente.
-export default function MenuCompte({ children }: { children?: React.ReactNode }) {
+// `children` reçoit la pastille du nombre de demandes en attente (sur l'icône) ;
+// `pastilleMenu` la même info en clair (« 1 reçue »), à côté de « Mes demandes » dans le menu ouvert.
+export default function MenuCompte({ children, pastilleMenu }: { children?: React.ReactNode; pastilleMenu?: React.ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
@@ -77,8 +78,13 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
             </Link>
           </li>
           <li>
-            <Link href="/profil/modifier#demandes-recues" onClick={() => setOuvert(false)} className={element}>
+            <Link
+              href="/profil/modifier#demandes-recues"
+              onClick={() => setOuvert(false)}
+              className={`${element} flex items-center justify-between gap-2`}
+            >
               {t.mesDemandes}
+              {pastilleMenu}
             </Link>
           </li>
           <li className="border-t border-noir/15">

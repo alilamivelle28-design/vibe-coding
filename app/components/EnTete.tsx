@@ -41,7 +41,13 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
           >
             <span aria-hidden>+</span> {t.publier}
           </Link>
-          <MenuCompte>
+          <MenuCompte
+            pastilleMenu={
+              <Suspense fallback={null}>
+                <PastilleDemandes enClair />
+              </Suspense>
+            }
+          >
             <Suspense fallback={null}>
               <PastilleDemandes />
             </Suspense>
@@ -94,7 +100,8 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
 }
 
 // Nombre de demandes reçues en attente de réponse (la base ne compte que les miennes).
-async function PastilleDemandes() {
+// Sur l'icône du compte : un chiffre. Dans le menu ouvert (`enClair`) : « 1 reçue ».
+async function PastilleDemandes({ enClair = false }: { enClair?: boolean }) {
   const supabase = await createClient();
   const { count } = await supabase
     .from("demandes")
@@ -102,6 +109,14 @@ async function PastilleDemandes() {
     .eq("statut", "en_attente");
   if (!count) return null;
   const t = (await textes()).entete;
+
+  if (enClair) {
+    return (
+      <span className="shrink-0 rounded-full bg-rouge px-2 py-0.5 text-xs normal-case tracking-normal text-white">
+        {t.demandesRecues(count)}
+      </span>
+    );
+  }
 
   return (
     <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
