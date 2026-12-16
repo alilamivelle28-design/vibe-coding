@@ -151,7 +151,7 @@ export default function CarteMission({ demande, prenom, etat }: { demande: strin
           onChange={(e) => setCommentaire(e.target.value)}
           className="mt-1 w-full border border-noir bg-white px-3 py-2 text-base outline-none focus:ring-2 focus:ring-rouge"
         />
-        <span className="mt-0.5 block text-right text-xs text-noir/50">
+        <span className="mt-0.5 block text-right text-xs text-noir/60">
           {commentaire.length}/{COMMENTAIRE_MAX}
         </span>
       </label>

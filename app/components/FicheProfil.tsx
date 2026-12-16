@@ -173,7 +173,7 @@ t.noteMoyenne(formaterMoyenne(stats.moyenne, textesSite.locale), stats.nb_notes)
               </span>
             ))}
           </p>
-          <p className="mt-1 text-sm text-noir/50">{t.depuis(moisAnnee.format(new Date(profil.cree_le)))}</p>
+          <p className="mt-1 text-sm text-noir/60">{t.depuis(moisAnnee.format(new Date(profil.cree_le)))}</p>
         </div>
       </section>
 
@@ -258,7 +258,7 @@ t.noteMoyenne(formaterMoyenne(stats.moyenne, textesSite.locale), stats.nb_notes)
                     <span className="text-xs font-semibold uppercase tracking-wide text-violet-fonce">
                       {textesSite.listes.categories[a.categorie] ?? a.categorie}
                     </span>
-                    <span className="text-xs text-noir/50">{moisAnnee.format(new Date(a.cree_le))}</span>
+                    <span className="text-xs text-noir/60">{moisAnnee.format(new Date(a.cree_le))}</span>
                   </p>
                   {a.commentaire && <p className="mt-1 text-noir/85">« {a.commentaire} »</p>}
                 </li>

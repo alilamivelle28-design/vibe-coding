@@ -60,7 +60,7 @@ export default function CarteEvenement({
             <ul className="mt-2 flex flex-col gap-2">
               {taches.map((tache) => (
                 <li key={tache.id} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className={`font-semibold ${tache.pourvue ? "text-noir/50 line-through" : ""}`}>{tache.titre}</span>
+                  <span className={`font-semibold ${tache.pourvue ? "text-noir/60 line-through" : ""}`}>{tache.titre}</span>
                   <span className="rounded-full border border-noir px-2 py-0.5 text-xs font-semibold">
                     {textesSite.listes.categories[tache.categorie] ?? tache.categorie}
                   </span>

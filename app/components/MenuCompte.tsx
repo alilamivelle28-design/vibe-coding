@@ -50,7 +50,7 @@ export default function MenuCompte({ children }: { children?: React.ReactNode })
         aria-expanded={ouvert}
         aria-controls={idMenu}
         onClick={() => setOuvert((o) => !o)}
-        className="relative grid size-10 place-items-center rounded-full bg-lavande text-violet-fonce hover:bg-violet hover:text-noir focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
+        className="relative grid size-11 place-items-center rounded-full bg-lavande text-violet-fonce hover:bg-violet hover:text-noir focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
       >
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
           <circle cx="12" cy="8" r="4" />

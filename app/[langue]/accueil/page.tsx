@@ -446,7 +446,7 @@ async function ApercuMessagerie() {
 function Compteur({ nombre, texte, couleur }: { nombre: number; texte: string; couleur: string }) {
   return (
     <li className="rounded-[20px] bg-white px-1 py-3">
-      <span className={`mx-auto grid size-10 place-items-center rounded-full font-titres text-xl ${nombre ? couleur : "bg-gris text-noir/50"}`}>
+      <span className={`mx-auto grid size-10 place-items-center rounded-full font-titres text-xl ${nombre ? couleur : "bg-gris text-noir/60"}`}>
         {nombre}
       </span>
       <span className="mt-1 block text-xs font-semibold uppercase tracking-wide">{texte}</span>
