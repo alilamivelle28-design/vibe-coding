@@ -60,3 +60,17 @@ test("les campus du site sont les mêmes que ceux de la base", () => {
   const dansLaBase = [...bloc.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
   assert.deepEqual(dansLaBase, Object.keys(CAMPUS).sort());
 });
+
+test("choixStable : même id, même choix ; reste dans la liste ; ids différents répartis", async () => {
+  const { choixStable } = await import("./annonces.ts");
+  const id = "f0000000-0000-4000-8000-000000000001";
+  assert.equal(choixStable(id, 15), choixStable(id, 15));
+  const vus = new Set<number>();
+  for (let i = 0; i < 200; i++) {
+    const n = choixStable(`a${i}-${i * 7}`, 15);
+    assert.ok(n >= 0 && n < 15);
+    vus.add(n);
+  }
+  assert.ok(vus.size > 10, "les étiquettes doivent varier d'une annonce à l'autre");
+  assert.equal(choixStable(id, 0), 0);
+});

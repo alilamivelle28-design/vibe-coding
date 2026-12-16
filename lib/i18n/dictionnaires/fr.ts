@@ -193,10 +193,19 @@ const fr = {
   listes: {
     types: { propose: "Je propose", cherche: "Je cherche" } as Record<string, string>,
     // Sur l'annonce d'un autre, l'étiquette parle de l'auteur (« Inès propose »), pas de moi.
-    typesAutre: {
-      propose: (prenom: string | null): string => (prenom ? `${prenom} propose` : "Propose"),
-      cherche: (prenom: string | null): string => (prenom ? `${prenom} cherche` : "Cherche"),
-    } as Record<string, (prenom: string | null) => string>,
+    // Étiquettes drôles des annonces des autres, tirées au hasard (mais toujours la même pour une annonce).
+    etiquettesAutre: {
+      propose: [
+        "Dispo pour toi", "Offre spéciale", "Plug dispo 🔌", "Green flag 🟢", "Livré avec le sourire",
+        "Talent caché", "Ça passe crème", "Le bon plan", "Je gère 😎", "Coup de main offert",
+        "Prêt à dépanner", "Service compris", "Je m'en occupe", "Dispo, motivé", "Le sauveur est là",
+      ],
+      cherche: [
+        "À l'aide !", "Quête dispo", "SOS 🆘", "Besoin d'un plug", "Appel à l'aide 📢",
+        "Wanted 🤠", "Cherche un sauveur", "Mission ouverte", "Help me, please 🙏", "Avis de recherche",
+        "Qui gère ?", "Coup de main recherché", "En galère 😅", "Qui s'en occupe ?", "Besoin de renfort",
+      ],
+    } as Record<string, string[]>,
     familles: ["Savoir-faire", "Vie étudiante"],
     categories: {
       photo: "Photo",
@@ -240,6 +249,7 @@ const fr = {
     rienDansFiltre: "rayon vide pour ce filtre. on tente un autre ?",
     aucune: "rayon vide. ça se remplit, promis.",
     lanceToi: "Lance-toi : la première annonce, c'est peut-être la tienne.",
+    onglets: { titre: "Offres ou demandes", tout: "Tout", propose: "Offres d'aide", cherche: "Demandes d'aide" },
     // VueAnnonces
     affichage: "Affichage",
     liste: "Liste",

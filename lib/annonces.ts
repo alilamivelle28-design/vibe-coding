@@ -104,3 +104,11 @@ export function validateAnnonce(annonce: BrouillonAnnonce): string | null {
 
   return null;
 }
+
+// Choisit une case d'une liste « au hasard », mais toujours la même pour un même id d'annonce
+// (sinon l'étiquette changerait à chaque affichage, et entre le serveur et le navigateur).
+export function choixStable(id: string, taille: number): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return taille > 0 ? h % taille : 0;
+}

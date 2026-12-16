@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Avatar from "./Avatar";
-import { CAMPUS, type Campus, type TypeAnnonce } from "@/lib/annonces";
+import { CAMPUS, choixStable, type Campus, type TypeAnnonce } from "@/lib/annonces";
 import { ligneAlternance, PERSONNAGES, type Accessoire, type Personnage } from "@/lib/profil";
 import type { Dictionnaire } from "@/lib/i18n/textes";
 
@@ -45,11 +45,13 @@ export const COULEUR_TYPE: Record<TypeAnnonce, string> = {
 // Sur la carte, on montre quelques compétences de l'auteur (publiques, comme le prénom).
 const COMPETENCES_SUR_CARTE = 4;
 
-// L'étiquette du type vue par celui qui lit : « Je propose » sur mes annonces, « Inès propose » sur celles des autres.
+// L'étiquette du type vue par celui qui lit : « Je propose » sur mes annonces ; sur celles des autres,
+// une étiquette drôle tirée de la liste du dictionnaire, toujours la même pour une annonce donnée.
 // Sans `moi` (page qui ne sait pas qui lit), on garde « Je propose ».
 export function etiquetteType(t: Dictionnaire, annonce: Annonce, moi?: string): string {
   if (moi === undefined || annonce.auteur === moi) return t.listes.types[annonce.type];
-  return t.listes.typesAutre[annonce.type](annonce.profils_publics?.prenom ?? null);
+  const liste = t.listes.etiquettesAutre[annonce.type];
+  return liste[choixStable(annonce.id, liste.length)];
 }
 
 // Les textes (`t`) viennent du parent : ce composant sert côté serveur comme côté client.
