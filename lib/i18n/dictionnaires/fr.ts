@@ -406,6 +406,19 @@ const fr = {
     reponseEchec: "La réponse n'est pas partie, réessaie.",
   },
 
+  // Pendant que l'IA réfléchit (AttenteIA) : phrases drôles qui tournent.
+  attenteIA: {
+    phrases: [
+      "L'IA cherche ses mots. Elle aussi, parfois 🫠",
+      "POV : l'IA relit trois fois avant d'envoyer",
+      "Chargement de l'aura… ✨",
+      "L'IA fait sa main character, 2 secondes",
+      "Laisse-la cook 🍳",
+      "Skill issue ? Non, juste du suspense",
+      "L'IA prend un café virtuel ☕",
+    ],
+  },
+
   supprimerAnnonce: {
     confirmer: (titre: string): string => `Supprimer l'annonce « ${titre} » ? Ce n'est pas réversible.`,
     suppression: "Suppression…",
