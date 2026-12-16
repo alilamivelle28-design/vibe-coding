@@ -7,12 +7,16 @@
 -- Aucune coordonnée n'est lue ici.
 
 create table public.favoris (
+  -- Un identifiant simple. Attention : PAS de clé primaire (etudiant, annonce) ; sinon l'API de Supabase voit
+  -- favoris comme un pont entre annonces et profils_publics, et la liste des annonces (annonces + profils_publics)
+  -- ne charge plus (« more than one relationship »). Constaté le 16/12, corrigé tout de suite.
+  id uuid primary key default gen_random_uuid(),
   -- La personne qui enregistre : toujours la personne connectée.
   etudiant uuid not null default auth.uid() references public.profils_publics (id) on delete cascade,
   annonce uuid not null references public.annonces (id) on delete cascade,
   cree_le timestamptz not null default now(),
   -- Un seul cœur par annonce et par personne.
-  primary key (etudiant, annonce)
+  unique (etudiant, annonce)
 );
 
 create index favoris_annonce_idx on public.favoris (annonce);
