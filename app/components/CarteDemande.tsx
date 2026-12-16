@@ -83,7 +83,7 @@ function Suivi({
   const pastille: Record<EtatEtape, string> = {
     faite: "bg-noir text-white",
     en_cours: "border-2 border-noir bg-white text-noir",
-    a_venir: "border-2 border-dashed border-noir/40 bg-white text-noir/50",
+    a_venir: "border-2 border-dashed border-noir/40 bg-white text-noir/60",
     refusee: "bg-rouge text-blanc",
   };
 
@@ -115,7 +115,7 @@ function Suivi({
                 i + 1
               )}
             </span>
-            <span className={etape.etat === "a_venir" ? "text-noir/50" : etape.etat === "refusee" ? "text-rouge" : ""}>
+            <span className={etape.etat === "a_venir" ? "text-noir/60" : etape.etat === "refusee" ? "text-rouge" : ""}>
               {etape.texte}
               <span className="sr-only"> ({nomEtat[etape.etat]})</span>
             </span>
