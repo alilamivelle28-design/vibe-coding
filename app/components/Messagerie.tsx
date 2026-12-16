@@ -6,8 +6,10 @@ import FilMessages from "./FilMessages";
 import { COLONNES_MESSAGE, CLASSES_ETIQUETTE, dateCourte, etiquetteStatut, type Conversation, type Message } from "@/lib/messagerie";
 import type { EtatMission } from "@/lib/notes";
 import { estAccessoire, estPersonnage } from "@/lib/profil";
+import { gifDuMessage } from "@/lib/giphy";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
+import { liensPhotos } from "./liensPhotos";
 
 // La messagerie : la liste des conversations à gauche, le fil à droite.
 // Sur téléphone, deux écrans : la liste (/messagerie), puis le fil en plein écran (/messagerie/<id>).
@@ -21,12 +23,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
   if (selection && !error && !choisie) notFound();
 
   // Les pdp : liens temporaires vers l'espace privé des photos, tous d'un coup.
-  const chemins = [...new Set(conversations.map((c) => c.photo).filter((c): c is string => !!c))];
-  const liens = new Map<string, string>();
-  if (chemins.length) {
-    const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
-    for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
-  }
+  const liens = await liensPhotos(supabase, conversations.map((c) => c.photo));
   const textesSite = await textes();
   const t = textesSite.messagerie;
   const etiquetteChoisie = choisie ? etiquetteStatut(choisie, textesSite.statuts) : null;
@@ -67,7 +64,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
             {conversations.map((c) => {
               const active = c.id === choisie?.id;
               const deMoi = c.dernier_texte ? c.dernier_auteur === moi : c.je_demande;
-              const apercu = c.dernier_texte ?? c.demande_texte;
+              const apercu = gifDuMessage(c.dernier_texte) ? t.apercuGif : (c.dernier_texte ?? c.demande_texte);
               const etiquette = etiquetteStatut(c, textesSite.statuts);
               return (
                 <li key={c.id}>

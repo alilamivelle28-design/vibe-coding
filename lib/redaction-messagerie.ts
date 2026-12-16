@@ -4,6 +4,7 @@
 // Rien n'est envoyé ici : la proposition remplit la case d'écriture, l'étudiant la relit et clique sur « Envoyer ».
 import { TEXTE_MAX } from "./messagerie.ts";
 import { masquerCoordonnees } from "./redaction.ts";
+import { gifDuMessage } from "./giphy.ts";
 
 export const ACTIONS_BROUILLON = ["reformuler", "poli", "court", "fun"] as const;
 export type ActionBrouillon = (typeof ACTIONS_BROUILLON)[number];
@@ -35,7 +36,8 @@ export function preparerHistorique(lignes: LigneHistorique[], prenomAutre: strin
   return lignes
     .slice(-HISTORIQUE_MAX)
     .map(({ deMoi, texte }) => {
-      const propre = couper(nettoyerLigne(masquerCoordonnees(texte)), LIGNE_HISTORIQUE_MAX);
+      // Un GIF n'a pas de texte à lire : on dit seulement qu'il y en a eu un.
+      const propre = gifDuMessage(texte) ? "(un GIF)" : couper(nettoyerLigne(masquerCoordonnees(texte)), LIGNE_HISTORIQUE_MAX);
       return `${deMoi ? "Moi" : autre} : ${neutraliser(propre)}`;
     })
     .join("\n");

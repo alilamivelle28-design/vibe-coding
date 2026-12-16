@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Avatar, { Personnage } from "./Avatar";
+import { GrilleGif, MentionGiphy, useMemesGif, useTexteErreurGif, type GifCharge } from "./GalerieGif";
+import { cheminPdpGif, cheminPdpMemeLocal, gifDuChemin, MEMES_LOCAUX, memeLocalDuChemin } from "@/lib/giphy";
 import {
   ACCESSOIRES,
   PERSONNAGES,
@@ -61,7 +63,13 @@ export default function ChoixAvatar({
 }) {
   // Couleur affichée dans les choix d'accessoire : celle déjà choisie, sinon violet.
   const couleur = personnage ?? "violet";
-  const [envoi, setEnvoi] = useState<"photo" | "personnage" | null>(null);
+  const [envoi, setEnvoi] = useState<"photo" | "personnage" | "gif" | null>(null);
+  // Le mème choisi : identifiant GIPHY, ou « local-<clé> » pour un mème rangé sur le site.
+  const memeLocal = MEMES_LOCAUX.find((m) => m.image === memeLocalDuChemin(photo));
+  const gifChoisi = gifDuChemin(photo) ?? (memeLocal ? `local-${memeLocal.cle}` : null);
+  const memesLocaux: GifCharge[] = MEMES_LOCAUX.map((m) => ({ id: `local-${m.cle}`, cle: m.cle, titre: "", apercu: m.image, image: m.image }));
+  const memes = useMemesGif();
+  const texteErreurGif = useTexteErreurGif();
   const [erreur, setErreur] = useState<string | null>(null);
   const router = useRouter();
   const textesSite = useTextes();
@@ -69,7 +77,8 @@ export default function ChoixAvatar({
 
   async function retirerFichier(chemin: string | null) {
     // Ménage sans bloquer : si ça échoue, l'ancienne photo n'est plus affichée de toute façon.
-    if (chemin) await createClient().storage.from("photos").remove([chemin]);
+    // Une pdp mème n'a pas de fichier déposé : le GIF reste chez GIPHY, le mème local est dans public/memes.
+    if (chemin && !gifDuChemin(chemin) && !memeLocalDuChemin(chemin)) await createClient().storage.from("photos").remove([chemin]);
   }
 
   async function deposer(fichier: File | undefined) {
@@ -98,6 +107,21 @@ export default function ChoixAvatar({
       router.refresh();
     } catch {
       setErreur(t.photoEchec);
+    }
+    setEnvoi(null);
+  }
+
+  // Un mème GIF devient ma pdp : on garde seulement son identifiant GIPHY (aucun fichier déposé).
+  async function choisirGif(gif: GifCharge) {
+    if (gif.id === gifChoisi) return;
+    setErreur(null);
+    setEnvoi("gif");
+    const chemin = gif.image && gif.cle ? cheminPdpMemeLocal(id, gif.cle) : cheminPdpGif(id, gif.id);
+    const { error } = await createClient().from("profils_publics").update({ photo: chemin }).eq("id", id);
+    if (error) setErreur(t.gifEchec);
+    else {
+      await retirerFichier(photo);
+      router.refresh();
     }
     setEnvoi(null);
   }
@@ -151,7 +175,7 @@ export default function ChoixAvatar({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap gap-3">
           <label className={`${boutonSecondaire} cursor-pointer ${envoi ? "pointer-events-none opacity-60" : ""}`}>
-            {envoi === "photo" ? textesSite.commun.envoi : photo ? t.changerPhoto : t.mettrePhoto}
+            {envoi === "photo" ? textesSite.commun.envoi : photo && !gifChoisi ? t.changerPhoto : t.mettrePhoto}
             <input
               type="file"
               accept="image/*"
@@ -165,13 +189,35 @@ export default function ChoixAvatar({
           </label>
           {photo && (
             <button type="button" disabled={envoi !== null} onClick={retirerPhoto} className={boutonSecondaire}>
-              {t.retirerPhoto}
+              {gifChoisi ? t.retirerGif : t.retirerPhoto}
             </button>
           )}
         </div>
         <p className="mt-2 text-xs text-noir/70">
           {t.aidePhoto}
         </p>
+
+        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="text-sm font-semibold">{t.ouMeme}</p>
+          <MentionGiphy />
+        </div>
+        <div className="mt-3">
+          {memes === null ? (
+            <p className="mb-2 text-sm text-noir/70">{textesSite.gif.chargement}</p>
+          ) : (
+            "erreur" in memes && <p className="mb-2 text-sm text-noir/70">{texteErreurGif(memes.erreur)}</p>
+          )}
+          {/* Les mèmes du site s'affichent même si GIPHY ne répond pas. */}
+          <GrilleGif
+              rondes
+              fixes
+              gifs={[...(memes && "gifs" in memes ? memes.gifs : []), ...memesLocaux]}
+              choisi={gifChoisi}
+              desactive={envoi !== null}
+              choisir={choisirGif}
+              etiquette={(g) => (g.cle && t.memesGif[g.cle]) || g.titre || "GIF"}
+            />
+        </div>
 
         <p className="mt-5 text-sm font-semibold">{t.ouPersonnage}</p>
         <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-noir/60">{t.saCouleur}</p>

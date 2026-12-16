@@ -573,6 +573,21 @@ const fr = {
     sansAccessoire: "Sans accessoire",
     aucun: "Aucun",
     retirePhoto: "Choisir un personnage retire ta photo.",
+    ouMeme: "Ou un mème du moment, pour l'aura :",
+    retirerGif: "Retirer le GIF",
+    gifEchec: "Le GIF n'a pas pu être enregistré, réessaie.",
+    memesGif: {
+      singe: "Le singe aux écouteurs",
+      sixseven: "6 7",
+      chillguy: "Chill guy",
+      moodeng: "Moo Deng",
+      tungtung: "Tung Tung Sahur",
+      tralalero: "Tralalero Tralala",
+      bananacat: "Le chat banane",
+      hamster: "Le hamster triste",
+      huhcat: "Le chat « huh ? »",
+      capybara: "Le capybara",
+    } as Record<string, string>,
     couleurs: {
       violet: "Violet",
       prune: "Prune",
@@ -766,6 +781,18 @@ const fr = {
   },
 
   // La messagerie
+  // Les GIF de GIPHY (pdp et messagerie)
+  gif: {
+    bouton: "Envoyer un GIF",
+    titre: "Cherche un GIF",
+    placeholder: "Ex. : merci, goat, pov…",
+    chargement: "Les GIF arrivent…",
+    aucun: "Aucun GIF pour ça. Skill issue de GIPHY, essaie un autre mot.",
+    sansCle: "Les GIF ne sont pas encore branchés sur le site.",
+    panne: "GIPHY ne répond pas pour le moment, réessaie dans un instant.",
+    envoyerGif: (titre: string): string => `Envoyer le GIF « ${titre} »`,
+  },
+
   messagerie: {
     mesConversations: "Mes conversations",
     erreur: "Les conversations n'ont pas pu être chargées. Recharge la page dans un instant.",
@@ -800,6 +827,8 @@ const fr = {
     fermee: "Conversation fermée",
     attenteAcceptation: "En attente d'acceptation…",
     envoyer: "Envoyer",
+    apercuGif: "GIF 🎞️",
+    gifEnvoye: "GIF",
     enTrop: (n: number): string => `${n} caractère${n > 1 ? "s" : ""} en trop`,
     restants: (n: number): string => `${n} caractère${n > 1 ? "s" : ""} restant${n > 1 ? "s" : ""}`,
     // L'aide à l'écriture par l'IA (comme sur Teams)

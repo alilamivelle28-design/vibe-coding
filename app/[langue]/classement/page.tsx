@@ -8,6 +8,7 @@ import { estCritere, formaterMoyenne, NOTES_MIN_CLASSEMENT, type CritereClasseme
 import { estAccessoire, estPersonnage } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
+import { liensPhotos } from "@/app/components/liensPhotos";
 
 type Filtres = Promise<{ [cle: string]: string | string[] | undefined }>;
 
@@ -74,12 +75,7 @@ async function Classement({ searchParams }: { searchParams: Filtres }) {
   const lignes = (data ?? []) as LigneClassement[];
 
   // Les photos sont dans un espace privé : liens temporaires (1 h), tous d'un coup.
-  const chemins = [...new Set(lignes.map((l) => l.photo).filter((c): c is string => !!c))];
-  const liens = new Map<string, string>();
-  if (chemins.length) {
-    const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
-    for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
-  }
+  const liens = await liensPhotos(supabase, lignes.map((l) => l.photo));
 
   const pastille = (actif: boolean) =>
     `inline-block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${focus} ${actif ? "bg-violet-fonce text-white" : "bg-white hover:bg-lavande"}`;

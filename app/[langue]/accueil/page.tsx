@@ -23,6 +23,7 @@ import nantes from "@/public/campus/nantes.jpg";
 import paris from "@/public/campus/paris.jpg";
 import strasbourg from "@/public/campus/strasbourg.jpg";
 import toulouse from "@/public/campus/toulouse.jpg";
+import { liensPhotos } from "@/app/components/liensPhotos";
 
 const PHOTOS: Record<Campus, StaticImageData> = { paris, lyon, bordeaux, toulouse, nantes, lille, strasbourg };
 
@@ -371,12 +372,7 @@ async function ApercuMessagerie() {
   const a = t.accueil;
 
   // Les pdp : liens temporaires vers l'espace privé des photos.
-  const chemins = [...new Set(recentes.map((c) => c.photo).filter((c): c is string => !!c))];
-  const liens = new Map<string, string>();
-  if (chemins.length) {
-    const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
-    for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
-  }
+  const liens = await liensPhotos(supabase, recentes.map((c) => c.photo));
 
   return (
     <Tuile titre={a.messagerie} couleur="bg-rouge" lien="/messagerie" fond="bg-lavande">
