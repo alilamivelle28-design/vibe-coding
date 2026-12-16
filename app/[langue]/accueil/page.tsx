@@ -4,6 +4,7 @@ import Link from "next/link";
 import Avatar from "@/app/components/Avatar";
 import { COLONNES_ANNONCE, COULEUR_TYPE, type Annonce } from "@/app/components/CarteAnnonce";
 import EnTete from "@/app/components/EnTete";
+import FenetreFonctionnement from "@/app/components/FenetreFonctionnement";
 import { chargerProfil } from "@/app/components/FicheProfil";
 import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import { compteursMessagerie, etapesProfil, pourcentageProfil, salutation } from "@/lib/accueil";
@@ -38,6 +39,12 @@ export default async function Accueil() {
         <Suspense fallback={<Bandeau />}>
           <BandeauBienvenue />
         </Suspense>
+        <div className="mt-3 flex justify-end">
+          <FenetreFonctionnement
+            ouvrirAuto
+            classeLien="text-sm font-semibold uppercase tracking-wide underline underline-offset-4 hover:text-rouge"
+          />
+        </div>
 
         <div className="mt-6 grid gap-5 lg:grid-cols-3">
           <Suspense fallback={<Tuile titre={a.lesAnnonces} couleur="bg-jaune" lien="/annonces" className="lg:col-span-2"><Chargement /></Tuile>}>
