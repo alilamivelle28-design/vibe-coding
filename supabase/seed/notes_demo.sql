@@ -18,10 +18,12 @@ from (values
 where p.id = c.id and p.campus is null;
 
 -- 2. Les missions : (annonce « Je propose », personne qui a demandé, étoiles données à l'auteur, commentaire).
-create temporary table missions_demo (annonce uuid, demandeur uuid, etoiles smallint, commentaire text) on commit drop;
-insert into missions_demo values
+-- (la liste est reprise dans chaque requête : le script marche aussi en plusieurs envois)
+
+-- 3. La demande de contact, acceptée puis terminée.
+with missions_demo (annonce, demandeur, etoiles, commentaire) as (values
   -- Inès, photo : 4 missions → badge or
-  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002', 5, 'Très pro, Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000001'::uuid, 'f0000000-0000-4000-8000-000000000002'::uuid, 5::smallint, 'Très pro, Travail soigné'),
   ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000003', 5, 'À l''heure, Je recommande'),
   ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000004', 4, null),
   ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000005', 5, 'Super sympa'),
@@ -37,23 +39,82 @@ insert into missions_demo values
   ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000007', 5, 'Super sympa'),
   ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000008', 5, null),
   -- Noah, IA : 1 mission
-  ('a0000000-0000-4000-8000-000000000008', 'f0000000-0000-4000-8000-000000000001', 4, 'Bonne communication');
-
--- 3. La demande de contact, acceptée puis terminée.
+  ('a0000000-0000-4000-8000-000000000008', 'f0000000-0000-4000-8000-000000000001', 4, 'Bonne communication')
+)
 insert into public.demandes (annonce, demandeur, message)
 select m.annonce, m.demandeur, 'Bonjour, ton annonce m''intéresse, tu es disponible cette semaine ?'
 from missions_demo m
 on conflict (annonce, demandeur) do nothing;
 
+with missions_demo (annonce, demandeur, etoiles, commentaire) as (values
+  -- Inès, photo : 4 missions → badge or
+  ('a0000000-0000-4000-8000-000000000001'::uuid, 'f0000000-0000-4000-8000-000000000002'::uuid, 5::smallint, 'Très pro, Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000003', 5, 'À l''heure, Je recommande'),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000004', 4, null),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000005', 5, 'Super sympa'),
+  -- Yasmine, graphisme : 3 missions → badge argent
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000001', 5, 'Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000005', 4, 'Bonne communication'),
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000007', 4, null),
+  -- Théo, web : 3 missions → badge argent
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000002', 4, 'Très pro'),
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000006', 3, 'Un peu de retard'),
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000008', 4, null),
+  -- Malik, relecture : 2 missions (pas encore de badge)
+  ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000007', 5, 'Super sympa'),
+  ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000008', 5, null),
+  -- Noah, IA : 1 mission
+  ('a0000000-0000-4000-8000-000000000008', 'f0000000-0000-4000-8000-000000000001', 4, 'Bonne communication')
+)
 update public.demandes d set statut = 'acceptee'
 from missions_demo m
 where d.annonce = m.annonce and d.demandeur = m.demandeur and d.statut = 'en_attente';
 
+with missions_demo (annonce, demandeur, etoiles, commentaire) as (values
+  -- Inès, photo : 4 missions → badge or
+  ('a0000000-0000-4000-8000-000000000001'::uuid, 'f0000000-0000-4000-8000-000000000002'::uuid, 5::smallint, 'Très pro, Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000003', 5, 'À l''heure, Je recommande'),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000004', 4, null),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000005', 5, 'Super sympa'),
+  -- Yasmine, graphisme : 3 missions → badge argent
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000001', 5, 'Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000005', 4, 'Bonne communication'),
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000007', 4, null),
+  -- Théo, web : 3 missions → badge argent
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000002', 4, 'Très pro'),
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000006', 3, 'Un peu de retard'),
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000008', 4, null),
+  -- Malik, relecture : 2 missions (pas encore de badge)
+  ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000007', 5, 'Super sympa'),
+  ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000008', 5, null),
+  -- Noah, IA : 1 mission
+  ('a0000000-0000-4000-8000-000000000008', 'f0000000-0000-4000-8000-000000000001', 4, 'Bonne communication')
+)
 update public.demandes d set terminee_le = now()
 from missions_demo m
 where d.annonce = m.annonce and d.demandeur = m.demandeur and d.terminee_le is null;
 
 -- 4. La note de la personne qui a demandé (la base remplit la personne notée : l'auteur de l'annonce).
+with missions_demo (annonce, demandeur, etoiles, commentaire) as (values
+  -- Inès, photo : 4 missions → badge or
+  ('a0000000-0000-4000-8000-000000000001'::uuid, 'f0000000-0000-4000-8000-000000000002'::uuid, 5::smallint, 'Très pro, Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000003', 5, 'À l''heure, Je recommande'),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000004', 4, null),
+  ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000005', 5, 'Super sympa'),
+  -- Yasmine, graphisme : 3 missions → badge argent
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000001', 5, 'Travail soigné'),
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000005', 4, 'Bonne communication'),
+  ('a0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000007', 4, null),
+  -- Théo, web : 3 missions → badge argent
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000002', 4, 'Très pro'),
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000006', 3, 'Un peu de retard'),
+  ('a0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000008', 4, null),
+  -- Malik, relecture : 2 missions (pas encore de badge)
+  ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000007', 5, 'Super sympa'),
+  ('a0000000-0000-4000-8000-000000000006', 'f0000000-0000-4000-8000-000000000008', 5, null),
+  -- Noah, IA : 1 mission
+  ('a0000000-0000-4000-8000-000000000008', 'f0000000-0000-4000-8000-000000000001', 4, 'Bonne communication')
+)
 insert into public.notes (demande, auteur, etoiles, commentaire)
 select d.id, m.demandeur, m.etoiles, m.commentaire
 from missions_demo m
