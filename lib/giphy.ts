@@ -6,18 +6,19 @@
 //     (le chemin commence toujours par MON id). Aucun fichier n'est déposé : le lien pointe vers GIPHY ;
 //   - messagerie : un GIF est un message dont le texte vaut exactement « [gif:<identifiant>] ».
 
-// Les 10 mèmes GIF les plus connus, proposés en pdp. On cherche chacun sur GIPHY et on garde le premier résultat.
+// Les 10 mèmes les plus connus qui sont des images FIXES à l'origine (pas des vidéos figées), proposés en pdp.
+// On cherche chacun sur GIPHY et on garde le premier résultat, affiché en image fixe (lienGifFixe).
 export const MEMES_GIF = [
-  { cle: "thisisfine", recherche: "this is fine dog fire" },
-  { cle: "travolta", recherche: "confused travolta" },
-  { cle: "pikachu", recherche: "surprised pikachu" },
-  { cle: "blinking", recherche: "blinking white guy" },
-  { cle: "dicaprio", recherche: "leonardo dicaprio cheers" },
-  { cle: "mindblown", recherche: "mind blown meme" },
-  { cle: "homer", recherche: "homer simpson backing into bushes" },
-  { cle: "mrbean", recherche: "mr bean waiting" },
-  { cle: "rollsafe", recherche: "roll safe think about it" },
-  { cle: "drake", recherche: "drake hotline bling no yes" },
+  { cle: "boyfriend", recherche: "distracted boyfriend meme" },
+  { cle: "chat", recherche: "woman yelling at cat meme" },
+  { cle: "doge", recherche: "doge meme" },
+  { cle: "successkid", recherche: "success kid meme" },
+  { cle: "disastergirl", recherche: "disaster girl meme" },
+  { cle: "harold", recherche: "hide the pain harold" },
+  { cle: "changemymind", recherche: "change my mind meme" },
+  { cle: "pikachu", recherche: "surprised pikachu meme" },
+  { cle: "stonks", recherche: "stonks meme" },
+  { cle: "gigachad", recherche: "gigachad meme" },
 ] as const;
 
 export type MemeGif = (typeof MEMES_GIF)[number]["cle"];
