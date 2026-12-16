@@ -59,26 +59,28 @@ export function validerInfosPrivees(infos: InfosPrivees): string | null {
 
 export const MESSAGE_NOM_PRIS = "Ce nom d'utilisateur est déjà pris, choisis-en un autre.";
 
-// Idées de pseudo drôles, façon réseaux sociaux, construites à partir du prénom (« {p} » = prénom nettoyé).
-// Les mêmes dans toutes les langues : ce sont des références virales, pas des phrases à traduire.
+// Idées de pseudo, dans le style de ce que les 18-25 ans mettent vraiment sur Insta ou TikTok :
+// sobre, avec juste un clin d'œil (extension de fichier, lettre doublée…). « {p} » = prénom nettoyé,
+// « {pp} » = prénom avec la dernière lettre doublée (ines → inesss).
+// Les mêmes dans toutes les langues : ce sont des pseudos, pas des phrases à traduire.
 export const MODELES_PSEUDO = [
-  "{p}.goat",
-  "{p}_aura",
-  "pov.{p}",
-  "{p}.rizz",
-  "{p}.slay",
-  "{p}_main_char",
-  "{p}.no.skill.issue",
-  "{p}.lowkey.pro",
-  "t.es.pas.cap.{p}",
-  "{p}.aura.max",
-  "{p}_le_goat",
-  "{p}.sigma",
-  "not.{p}.again",
-  "{p}.npc.free",
-  "{p}.mode.boss",
-  "its.giving.{p}",
-];
+  "{p}.jpg",
+  "{p}_off",
+  "{pp}",
+  "_{p}_",
+  "{p}.mp4",
+  "its.{p}",
+  "{p}.png",
+  "{p}__",
+  "{p}.zip",
+  "{p}_ofc",
+  "{p}.irl",
+  "{p}.mov",
+  "{p}.bis",
+  "{p}.exe",
+  "{p}.raw",
+  "x.{p}",
+]
 
 // « Élodie-Anne » devient « elodieanne » : sans accent, minuscules, lettres et chiffres seulement.
 export function prenomPourPseudo(prenom: string): string {
@@ -98,8 +100,12 @@ export function ideesPseudo(prenom: string, depart = 0, nombre = 4): string[] {
   for (let i = 0; i < MODELES_PSEUDO.length && idees.length < nombre; i++) {
     const modele = MODELES_PSEUDO[(depart + i) % MODELES_PSEUDO.length];
     // Un prénom très long est raccourci pour que le pseudo tienne en 20 caractères.
-    const place = NOM_UTILISATEUR_MAX - (modele.length - 3);
-    const idee = modele.replace("{p}", p.slice(0, Math.max(place, 0)));
+    const double = modele.includes("{pp}");
+    const place = NOM_UTILISATEUR_MAX - (modele.length - (double ? 4 : 3)) - (double ? 2 : 0);
+    const court = p.slice(0, Math.max(place, 0));
+    const idee = double
+      ? modele.replace("{pp}", court + court.slice(-1).repeat(2))
+      : modele.replace("{p}", court);
     if (place >= 2 && isNomUtilisateur(idee) && !idees.includes(idee)) idees.push(idee);
   }
   return idees;
