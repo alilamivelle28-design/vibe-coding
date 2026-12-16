@@ -1,4 +1,4 @@
--- Tests de 015_notes.sql (Postgres local), après 001 à 014 et leurs tests.
+-- Tests de 016_notes.sql (Postgres local), après 001 à 015 et leurs tests.
 -- Personnes : Alila (1111…, campus Lyon), Sam (2222…), Léa (3333…), Nina (4444…).
 -- Demandes déjà là : Sam → Alila (photo, « Je propose », acceptée), Léa → Alila (photo, acceptée),
 -- Nina → Sam (web, « Je propose », acceptée), Alila → Sam (web, refusée).

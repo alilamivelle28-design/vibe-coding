@@ -14,7 +14,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const PODIUM = ["🥇", "🥈", "🥉"];
 
 // Les classements (top 10) : les mieux notés (au moins 3 notes) et le plus de missions remplies,
-// pour tous les campus ou un seul (le campus du profil). Calculés par la base (015_notes.sql).
+// pour tous les campus ou un seul (le campus du profil). Calculés par la base (016_notes.sql).
 export default async function PageClassement({ searchParams }: { searchParams: Filtres }) {
   const textesSite = await textes();
   const t = textesSite.classement;

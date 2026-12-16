@@ -33,7 +33,7 @@ export default async function Messagerie({ selection }: { selection?: string }) 
   const lienPhoto = (c: Conversation) => (c.photo ? (liens.get(c.photo) ?? null) : null);
 
   let messages: Message[] = [];
-  // La mission (terminée ? déjà notée ?) : seulement pour une demande acceptée (015_notes.sql).
+  // La mission (terminée ? déjà notée ?) : seulement pour une demande acceptée (016_notes.sql).
   let mission: EtatMission | null = null;
   if (choisie?.statut === "acceptee") {
     const [{ data: lus }, { data: etat }] = await Promise.all([

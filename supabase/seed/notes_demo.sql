@@ -1,5 +1,5 @@
 -- Missions et notes fictives pour la démo : le classement et les badges ne sont pas vides.
--- À coller dans Supabase › SQL Editor, après 015_notes.sql et supabase/seed/annonces_fictives.sql.
+-- À coller dans Supabase › SQL Editor, après 016_notes.sql et supabase/seed/annonces_fictives.sql.
 -- Peut être relancé sans doublon. Ne touche qu'aux comptes fictifs (f0000000-…), jamais à un vrai compte.
 -- Pour tout retirer : supabase/seed/retirer_annonces_fictives.sql (les missions et notes partent avec les comptes).
 

@@ -46,7 +46,7 @@ export async function chargerProfil(supabase: Supabase, id: string) {
       .eq("cloturee", false)
       .order("cree_le", { ascending: false })
       .overrideTypes<Annonce[], { merge: false }>(),
-    // Notes, avis et badges (015_notes.sql) : jamais l'auteur d'une note.
+    // Notes, avis et badges (016_notes.sql) : jamais l'auteur d'une note.
     supabase.rpc("stats_profil", { profil_id: id }).maybeSingle<StatsProfil>(),
     supabase.rpc("avis_profil", { profil_id: id }).limit(5),
     supabase.rpc("badges_profil", { profil_id: id }),

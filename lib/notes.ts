@@ -1,4 +1,4 @@
-// Notes en étoiles, badges et classements (voir supabase/migrations/015_notes.sql).
+// Notes en étoiles, badges et classements (voir supabase/migrations/016_notes.sql).
 // Les mêmes limites sont vérifiées par la base.
 export const COMMENTAIRE_MAX = 140;
 // Il faut au moins 3 notes pour entrer dans le classement des mieux notés.

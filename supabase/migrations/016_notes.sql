@@ -1,5 +1,5 @@
 -- Notes en étoiles, commentaire court, badges et classements.
--- À coller une seule fois dans Supabase › SQL Editor, après 014_evenements.sql.
+-- À coller une seule fois dans Supabase › SQL Editor, après 015_chiffres_vitrine.sql (ou après 014_evenements.sql si 015 n'est pas encore collée : elles sont indépendantes).
 -- Ne supprime rien et ne change AUCUNE règle RLS existante : on ajoute une colonne, une table et des fonctions.
 --
 -- Une « mission » = une demande de contact acceptée, puis marquée « terminée » par l'un des deux.

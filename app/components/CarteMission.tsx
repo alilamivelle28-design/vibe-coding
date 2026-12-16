@@ -8,7 +8,7 @@ import { useTextes } from "@/lib/i18n/client";
 
 // La mission d'une conversation acceptée, en haut du fil :
 // 1. l'un des deux la marque « terminée » ; 2. chacun note l'autre (1 à 5 étoiles, commentaire facultatif).
-// La base vérifie tout (015_notes.sql) : participant, mission terminée, une seule note, personne notée = l'autre.
+// La base vérifie tout (016_notes.sql) : participant, mission terminée, une seule note, personne notée = l'autre.
 export default function CarteMission({ demande, prenom, etat }: { demande: string; prenom: string; etat: EtatMission }) {
   const t = useTextes().mission;
   const router = useRouter();
