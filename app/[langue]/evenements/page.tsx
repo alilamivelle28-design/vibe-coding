@@ -105,12 +105,21 @@ async function ListeEvenements({ searchParams }: { searchParams: Filtres }) {
           </p>
         </div>
       ) : (
-        <ul className="mt-8 grid items-start gap-5 md:grid-cols-2">
-          {evenements.map((e, i) => (
-            <li key={e.id}>
-              <CarteEvenement evenement={e} rang={i} admin={estAdmin} t={textesSite} />
-            </li>
-          ))}
+        // Sans vides entre les cartes (hauteurs différentes) : sur ordinateur, deux colonnes qui s'empilent
+        // chacune de leur côté (1re, 3e, 5e… à gauche ; 2e, 4e… à droite, pour lire de gauche à droite).
+        // On les écrit donc dans cet ordre ; sur téléphone (une colonne), `order` remet l'ordre des dates.
+        <ul className="mt-8 flex flex-col gap-5 md:block md:columns-2 md:gap-5">
+          {[...evenements.entries()]
+            .sort(([a], [b]) => (a % 2) - (b % 2) || a - b)
+            .map(([i, e]) => (
+              <li
+                key={e.id}
+                style={{ order: i }}
+                className={`md:mb-5 md:break-inside-avoid ${i === 1 ? "md:break-before-column" : ""}`}
+              >
+                <CarteEvenement evenement={e} rang={i} admin={estAdmin} t={textesSite} />
+              </li>
+            ))}
         </ul>
       )}
     </>
