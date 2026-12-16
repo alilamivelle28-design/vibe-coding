@@ -394,6 +394,13 @@ const es: Dictionnaire = {
     reponseEchec: "La respuesta no se envió, inténtalo de nuevo.",
   },
 
+  relanceAnnonce: {
+    bientot: (jours: number) => `⏳ Desaparece de la lista en ${jours} día${jours > 1 ? "s" : ""}. ¿Sigue en pie?`,
+    expiree: "👻 Tu anuncio le hizo ghosting a la lista (30 días sin noticias). Reactívalo para que se vea otra vez.",
+    relancer: "Reactivar 30 días",
+    enCours: "Reactivando…",
+    echec: "No se pudo reactivar, inténtalo de nuevo.",
+  },
   supprimerAnnonce: {
     confirmer: (titre: string) => `¿Eliminar el anuncio «${titre}»? No se puede deshacer.`,
     suppression: "Eliminando…",

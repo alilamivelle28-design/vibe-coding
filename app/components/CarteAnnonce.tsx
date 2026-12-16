@@ -16,6 +16,8 @@ export type Annonce = {
   // Rempli par la base quand l'annonce vient d'une tâche d'un événement de l'école (014_evenements.sql).
   evenement?: string | null;
   cree_le: string;
+  // Dernière modification : 30 jours sans, l'annonce expire (lib/annonces.ts).
+  modifie_le?: string;
   // L'auteur : seulement des champs PUBLICS (profils_publics), jamais ses coordonnées.
   profils_publics: {
     prenom: string;
@@ -34,7 +36,7 @@ export type Annonce = {
 };
 
 export const COLONNES_ANNONCE =
-  "id, auteur, type, categorie, titre, description, remunere, campus, evenement, cree_le, profils_publics(prenom, personnage, accessoire, photo, campus, formation, alternance, alternance_entreprise, alternance_poste, competences(libelle))";
+  "id, auteur, type, categorie, titre, description, remunere, campus, evenement, cree_le, modifie_le, profils_publics(prenom, personnage, accessoire, photo, campus, formation, alternance, alternance_entreprise, alternance_poste, competences(libelle))";
 
 // Couleurs du type d'annonce, prises dans la palette ESP : violet pour « Je propose », jaune pour « Je cherche ».
 export const COULEUR_TYPE: Record<TypeAnnonce, string> = {

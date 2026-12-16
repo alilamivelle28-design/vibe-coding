@@ -74,3 +74,17 @@ test("choixStable : même id, même choix ; reste dans la liste ; ids différent
   assert.ok(vus.size > 10, "les étiquettes doivent varier d'une annonce à l'autre");
   assert.equal(choixStable(id, 0), 0);
 });
+
+test("une annonce expire 30 jours après sa dernière modification, sauf les tâches d'événements", async () => {
+  const { estEnLigne, joursAvantExpiration, dateLimiteEnLigne } = await import("./annonces.ts");
+  const maintenant = Date.parse("2026-12-31T12:00:00Z");
+  assert.equal(joursAvantExpiration("2026-12-31T12:00:00Z", maintenant), 30);
+  assert.equal(joursAvantExpiration("2026-12-25T12:00:00Z", maintenant), 24);
+  assert.equal(joursAvantExpiration("2026-12-01T12:00:00Z", maintenant), 0);
+  assert.ok(estEnLigne({ modifie_le: "2026-12-02T12:00:00Z" }, maintenant));
+  assert.ok(!estEnLigne({ modifie_le: "2026-12-01T12:00:00Z" }, maintenant));
+  assert.ok(!estEnLigne({ modifie_le: "2026-10-01T12:00:00Z" }, maintenant));
+  assert.ok(estEnLigne({ modifie_le: "2026-10-01T12:00:00Z", evenement: "e1" }, maintenant));
+  assert.ok(estEnLigne({}, maintenant));
+  assert.equal(dateLimiteEnLigne(maintenant), "2026-12-01T12:00:00.000Z");
+});

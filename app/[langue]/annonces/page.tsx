@@ -6,7 +6,7 @@ import EnTete from "@/app/components/EnTete";
 import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import VueAnnonces from "@/app/components/VueAnnonces";
 import type { Progression } from "@/app/components/JaugeGain";
-import { CAMPUS, estCampus, estCategorie, estTypeAnnonce, FAMILLES_CATEGORIES } from "@/lib/annonces";
+import { CAMPUS, estCampus, estCategorie, estEnLigne, estTypeAnnonce, FAMILLES_CATEGORIES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
 
@@ -191,7 +191,9 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
     chargerProgression(supabase, moi),
   ]);
   // Les pdp des auteurs : liens temporaires vers l'espace privé des photos.
-  const annonces = data ? await ajouterPhotos(supabase, data) : [];
+  // Les annonces sans modification depuis 30 jours sont expirées : elles sortent de la liste.
+  const maintenant = new Date().getTime();
+  const annonces = data ? await ajouterPhotos(supabase, data.filter((a) => estEnLigne(a, maintenant))) : [];
   const t = (await textes()).annonces;
 
   return (
