@@ -189,6 +189,10 @@ const es: Dictionnaire = {
 
   listes: {
     types: { propose: "Ofrezco", cherche: "Busco" },
+    typesAutre: {
+      propose: (prenom: string | null) => (prenom ? `${prenom} ofrece` : "Ofrece"),
+      cherche: (prenom: string | null) => (prenom ? `${prenom} busca` : "Busca"),
+    } as Record<string, (prenom: string | null) => string>,
     familles: ["Habilidades", "Vida estudiantil"],
     categories: {
       photo: "Foto",

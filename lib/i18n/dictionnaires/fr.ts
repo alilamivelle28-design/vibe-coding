@@ -192,6 +192,11 @@ const fr = {
   // Libellés des listes de lib/annonces.ts (les clés restent celles de la base).
   listes: {
     types: { propose: "Je propose", cherche: "Je cherche" } as Record<string, string>,
+    // Sur l'annonce d'un autre, l'étiquette parle de l'auteur (« Inès propose »), pas de moi.
+    typesAutre: {
+      propose: (prenom: string | null): string => (prenom ? `${prenom} propose` : "Propose"),
+      cherche: (prenom: string | null): string => (prenom ? `${prenom} cherche` : "Cherche"),
+    } as Record<string, (prenom: string | null) => string>,
     familles: ["Savoir-faire", "Vie étudiante"],
     categories: {
       photo: "Photo",

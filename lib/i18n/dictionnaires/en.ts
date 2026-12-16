@@ -189,6 +189,10 @@ const en: Dictionnaire = {
 
   listes: {
     types: { propose: "I'm offering", cherche: "I'm looking" },
+    typesAutre: {
+      propose: (prenom: string | null) => (prenom ? `${prenom} offers` : "Offers"),
+      cherche: (prenom: string | null) => (prenom ? `${prenom} is looking` : "Looking for"),
+    } as Record<string, (prenom: string | null) => string>,
     familles: ["Skills", "Student life"],
     categories: {
       photo: "Photo",
