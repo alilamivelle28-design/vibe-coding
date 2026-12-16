@@ -10,9 +10,9 @@
 - **Ce qu'on ne fait pas** :
   - aucun paiement en ligne. Une annonce peut seulement être marquée « Rémunéré » pour dire que le service peut comprendre une participation financière, à régler entre les deux personnes ;
   - pas d'appli mobile à télécharger : un site qui marche bien sur téléphone ;
-  - pas de notes ni d'avis sur les personnes ;
   - pas de compte sans adresse `@mail-esd.com`, ni de connexion par Google ou Facebook ;
   - pas de messagerie tant que le palier 1 ne marche pas.
+- **Notes et classement** : une fois une mission terminée (demande acceptée puis marquée « terminée »), chacun note l'autre de 1 à 5 étoiles, avec un commentaire court facultatif (mots proposés). Les notes sont anonymes. Le profil montre la moyenne, les missions remplies et des badges (3 missions dans une catégorie). Page Classement : les mieux notés (3 notes minimum) et le plus de missions, tous campus ou par campus.
 - **Palier visé** : le palier 1 en entier pour le 17 décembre. Le palier 2 (messagerie) se décide en séance 5, seulement si le palier 1 tient.
 - **Les 3 écrans de la démo** : les annonces (avec « Demander le contact »), la demande reçue (accepter, puis les coordonnées apparaissent), mon profil créé à partir du CV.
 

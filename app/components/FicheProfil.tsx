@@ -3,6 +3,7 @@ import Avatar from "./Avatar";
 import AnnoncesDuProfil from "./AnnoncesDuProfil";
 import { COLONNES_ANNONCE, type Annonce } from "./CarteAnnonce";
 import { CAMPUS } from "@/lib/annonces";
+import { formaterMoyenne, MEDAILLES, MISSIONS_BADGE, type Avis, type Badge, type StatsProfil } from "@/lib/notes";
 import {
   COLONNES_EXPERIENCE,
   COLONNES_PROFIL,
@@ -20,7 +21,15 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 // (profils_publics, competences, experiences, annonces). Jamais profils_prives : aucune coordonnée ici.
 // Renvoie null si la personne n'existe pas.
 export async function chargerProfil(supabase: Supabase, id: string) {
-  const [{ data: profil }, { data: competences }, { data: experiences }, { data: annonces }] = await Promise.all([
+  const [
+    { data: profil },
+    { data: competences },
+    { data: experiences },
+    { data: annonces },
+    { data: stats },
+    { data: avis },
+    { data: badges },
+  ] = await Promise.all([
     supabase.from("profils_publics").select(COLONNES_PROFIL).eq("id", id).maybeSingle<ProfilPublic>(),
     supabase.from("competences").select("libelle").eq("utilisateur", id).order("cree_le").order("libelle"),
     supabase
@@ -37,6 +46,10 @@ export async function chargerProfil(supabase: Supabase, id: string) {
       .eq("cloturee", false)
       .order("cree_le", { ascending: false })
       .overrideTypes<Annonce[], { merge: false }>(),
+    // Notes, avis et badges (016_notes.sql) : jamais l'auteur d'une note.
+    supabase.rpc("stats_profil", { profil_id: id }).maybeSingle<StatsProfil>(),
+    supabase.rpc("avis_profil", { profil_id: id }).limit(5),
+    supabase.rpc("badges_profil", { profil_id: id }),
   ]);
   if (!profil) return null;
   return {
@@ -45,6 +58,9 @@ export async function chargerProfil(supabase: Supabase, id: string) {
     competences: (competences ?? []).map((c: { libelle: string }) => c.libelle),
     experiences: experiences ?? [],
     annonces: annonces ?? [],
+    stats: stats ?? { moyenne: null, nb_notes: 0, nb_missions: 0 },
+    avis: (avis ?? []) as Avis[],
+    badges: (badges ?? []) as Badge[],
   };
 }
 
@@ -66,7 +82,7 @@ export default async function FicheProfil({
   moi: string;
   demandees?: string[];
 }) {
-  const { profil, lienPhoto: photo, competences, experiences, annonces } = donnees;
+  const { profil, lienPhoto: photo, competences, experiences, annonces, stats, avis, badges } = donnees;
   const estMoi = profil.id === moi;
   const textesSite = await textes();
   const t = textesSite.fiche;
@@ -142,9 +158,78 @@ export default async function FicheProfil({
               {t.pourTeTrouver}
             </p>
           )}
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="font-semibold">
+              {stats.nb_notes > 0 ? (
+t.noteMoyenne(formaterMoyenne(stats.moyenne, textesSite.locale), stats.nb_notes)
+              ) : (
+                <span className="text-noir/60">{t.pasEncoreNote}</span>
+              )}
+            </span>
+            <span className="text-noir/70">{t.missions(stats.nb_missions)}</span>
+            {badges.map((b) => (
+              <span key={b.categorie} title={`${t.niveaux[b.niveau]} · ${t.badge(textesSite.listes.categories[b.categorie] ?? b.categorie, b.missions)}`} aria-hidden>
+                {MEDAILLES[b.niveau]}
+              </span>
+            ))}
+          </p>
           <p className="mt-1 text-sm text-noir/50">{t.depuis(moisAnnee.format(new Date(profil.cree_le)))}</p>
         </div>
       </section>
+
+      {(stats.nb_notes > 0 || badges.length > 0 || estMoi) && (
+        <Bloc titre={t.avisEtBadges} couleur="bg-caramel">
+          <h3 className="text-xs font-bold uppercase tracking-wide text-noir/60">{t.badges}</h3>
+          {badges.length ? (
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {badges.map((b) => (
+                <li
+                  key={b.categorie}
+                  className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${b.niveau === "or" ? "bg-jaune" : b.niveau === "argent" ? "bg-gris" : "bg-rose"}`}
+                >
+                  <span aria-hidden className="text-lg leading-none">{MEDAILLES[b.niveau]}</span>
+                  <span>
+                    <span className="sr-only">{t.niveaux[b.niveau]} : </span>
+                    {t.badge(textesSite.listes.categories[b.categorie] ?? b.categorie, b.missions)}
+                    {b.moyenne !== null && <span className="font-normal text-noir/70"> · {formaterMoyenne(b.moyenne, textesSite.locale)} ★</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-noir/60">{t.aucunBadge(MISSIONS_BADGE)}</p>
+          )}
+          <h3 className="mt-5 text-xs font-bold uppercase tracking-wide text-noir/60">{t.derniersAvis}</h3>
+          {avis.length ? (
+            <ul className="mt-2 grid gap-3">
+              {avis.map((a, i) => (
+                <li key={i} className="rounded-2xl bg-lavande px-4 py-3">
+                  <p className="flex flex-wrap items-center gap-x-2 text-sm">
+                    <span className="tracking-wider text-caramel dark:text-caramel-fonce" aria-hidden>
+                      {"★".repeat(a.etoiles)}
+                      <span className="text-noir/25">{"★".repeat(5 - a.etoiles)}</span>
+                    </span>
+                    <span className="sr-only">{t.etoilesSur5(a.etoiles)}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-violet-fonce">
+                      {textesSite.listes.categories[a.categorie] ?? a.categorie}
+                    </span>
+                    <span className="text-xs text-noir/50">{moisAnnee.format(new Date(a.cree_le))}</span>
+                  </p>
+                  {a.commentaire && <p className="mt-1 text-noir/85">« {a.commentaire} »</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-noir/60">{t.aucunAvis}</p>
+          )}
+          <p className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-noir/60">
+            <span>🔒 {t.avisAnonymes}</span>
+            <Link href="/classement" className="font-semibold text-noir underline underline-offset-4 hover:text-rouge">
+              {t.voirClassement}
+            </Link>
+          </p>
+        </Bloc>
+      )}
 
       {(profil.a_propos || estMoi) && (
         <Bloc titre={t.aPropos} couleur="bg-jaune">
