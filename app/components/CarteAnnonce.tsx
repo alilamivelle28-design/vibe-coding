@@ -121,11 +121,14 @@ export function LigneAnnonce({
   jauge,
   moi,
   sansAuteur = false,
+  favori,
 }: {
   annonce: Annonce;
   t: Dictionnaire;
   moi?: string;
   children?: React.ReactNode;
+  // En haut à droite : le cœur « Ajouter aux favoris » (BoutonFavori).
+  favori?: React.ReactNode;
   // Sous le texte : la jauge « ce que tu y gagnes » (annonces « Je cherche » des autres).
   jauge?: React.ReactNode;
   // Sur le profil de l'auteur, inutile de répéter son prénom et ses compétences.
@@ -147,8 +150,9 @@ export function LigneAnnonce({
       >
         <p className="hidden -rotate-3 break-words font-manuscrit text-3xl leading-none sm:block">{listes.typesCourts[annonce.type]}</p>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
-        <div className="min-w-0 flex-1">
+      <div className="relative flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+        {favori && <div className="absolute right-1.5 top-1.5 z-10">{favori}</div>}
+        <div className={`min-w-0 flex-1 ${favori ? "pr-10" : ""}`}>
           {!sansAuteur && (
             <div className="mb-3 flex">
               <BandeauAuteur t={textesSite} annonce={annonce} />

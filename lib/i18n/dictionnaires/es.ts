@@ -156,6 +156,22 @@ const es: Dictionnaire = {
     demandesEnAttente: (n: number): string => (n > 1 ? ", solicitudes pendientes" : ", solicitud pendiente"),
     messagesNonLus: (n: number): string => (n > 1 ? " mensajes sin leer" : " mensaje sin leer"),
     demandesRecues: (n: number): string => (n > 1 ? `${n} nuevas` : `${n} nueva`),
+    favoris: "Mis favoritos",
+  },
+
+  favoris: {
+    ajouter: "Añadir a favoritos",
+    retirer: "Quitar de favoritos",
+    erreur: "El corazón ha fallado, inténtalo otra vez 💔",
+    titreMes: "Mis",
+    titreFavoris: "favoritos",
+    accroche: "tus flechazos, bien guardados.",
+    chargement: "Cargando tus favoritos…",
+    compte: (n: number): string => (n > 1 ? `${n} anuncios con like` : `${n} anuncio con like`),
+    vide: "Ningún crush por ahora 💔",
+    videTexte: "Toca el corazón de un anuncio: te esperará aquí, sin ghosting.",
+    voirAnnonces: "Ver los anuncios",
+    erreurChargement: "No se pueden cargar tus favoritos ahora. Inténtalo en un momento.",
   },
 
   menuCompte: {
@@ -183,6 +199,7 @@ const es: Dictionnaire = {
     messagerie: "Mensajes",
     conversation: "Conversación",
     classement: "Clasificación",
+    favoris: "Mis favoritos",
   },
 
   alternance: {

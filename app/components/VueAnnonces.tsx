@@ -5,6 +5,7 @@ import { CLE_ECARTEES, decisionSwipe, lireEcartees, type Decision } from "@/lib/
 import CarteAnnonce, { LigneAnnonce, type Annonce } from "./CarteAnnonce";
 import JaugeGain, { type Progression } from "./JaugeGain";
 import FenetreDemande from "./FenetreDemande";
+import BoutonFavori from "./BoutonFavori";
 import { useTextes } from "@/lib/i18n/client";
 import type { Dictionnaire } from "@/lib/i18n/textes";
 
@@ -33,10 +34,16 @@ export default function VueAnnonces({
   moi,
   demandees,
   progression,
+  favoris,
+  sansSwipe = false,
 }: {
   annonces: Annonce[];
   moi: string;
   demandees: string[];
+  // Les annonces que j'ai mises en favori ; null si la base ne les a pas données (pas de cœur affiché).
+  favoris: string[] | null;
+  // Page « Mes favoris » : seulement la liste, sans le mode « Swipe ».
+  sansSwipe?: boolean;
   // Pour la jauge « ce que tu y gagnes » ; null si mes missions n'ont pas pu être lues.
   progression: Progression | null;
 }) {
@@ -97,6 +104,7 @@ export default function VueAnnonces({
 
   return (
     <>
+      {!sansSwipe && (
       <div role="group" aria-label={t.affichage} className="mt-6 grid grid-cols-2 border border-noir md:hidden">
         {(["liste", "swipe"] as const).map((choix) => (
           <button
@@ -112,6 +120,7 @@ export default function VueAnnonces({
           </button>
         ))}
       </div>
+      )}
 
       {mode === "liste" && message && (
         <p role="status" className="mt-6 border border-noir bg-white px-4 py-3 text-center text-sm font-semibold">
@@ -151,6 +160,11 @@ export default function VueAnnonces({
               t={textesSite}
               annonce={annonce}
               moi={moi}
+              favori={
+                favoris && annonce.auteur !== moi ? (
+                  <BoutonFavori annonce={annonce.id} favori={favoris.includes(annonce.id)} />
+                ) : null
+              }
               jauge={
                 progression && annonce.type === "cherche" && annonce.auteur !== moi ? (
                   <JaugeGain t={textesSite} categorie={annonce.categorie} progression={progression} />

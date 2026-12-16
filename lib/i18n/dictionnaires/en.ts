@@ -156,6 +156,22 @@ const en: Dictionnaire = {
     demandesEnAttente: (n: number): string => (n > 1 ? ", pending requests" : ", pending request"),
     messagesNonLus: (n: number): string => (n > 1 ? " unread messages" : " unread message"),
     demandesRecues: (n: number): string => `${n} new`,
+    favoris: "My favourites",
+  },
+
+  favoris: {
+    ajouter: "Add to favourites",
+    retirer: "Remove from favourites",
+    erreur: "The heart glitched, try again 💔",
+    titreMes: "My",
+    titreFavoris: "favourites",
+    accroche: "your crushes, kept safe.",
+    chargement: "Loading your favourites…",
+    compte: (n: number): string => (n > 1 ? `${n} liked listings` : `${n} liked listing`),
+    vide: "No crush yet 💔",
+    videTexte: "Tap the heart on a listing: it'll wait for you here, no ghosting.",
+    voirAnnonces: "See the listings",
+    erreurChargement: "Your favourites can't be loaded right now. Try again in a moment.",
   },
 
   menuCompte: {
@@ -183,6 +199,7 @@ const en: Dictionnaire = {
     messagerie: "Messages",
     conversation: "Conversation",
     classement: "Rankings",
+    favoris: "My favourites",
   },
 
   alternance: {

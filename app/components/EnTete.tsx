@@ -10,15 +10,16 @@ import ChoixLangue from "./ChoixLangue";
 import MenuMobile from "./MenuMobile";
 
 // Deuxième ligne : le reste du menu. « Mon profil » est seulement dans le menu du compte (l'icône).
+// Favoris et Messagerie sont des icônes en haut, entre « Publier » et le compte (voir Raccourcis).
 const liens = [
   { href: "/annonces", cle: "annonces" },
   { href: "/campus", cle: "campus" },
   { href: "/evenements", cle: "evenements" },
-  { href: "/messagerie", cle: "messagerie" },
   { href: "/classement", cle: "classement" },
 ] as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge";
+const rond = `relative grid size-11 place-items-center rounded-full bg-lavande text-violet-fonce hover:bg-violet hover:text-noir ${focus}`;
 
 // En-tête des pages réservées aux étudiants connectés.
 // Ligne 1 : logo à gauche, « + Publier » et le menu du compte à droite.
@@ -41,6 +42,8 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
           >
             <span aria-hidden>+</span> {t.publier}
           </Link>
+          {/* Ordinateur : les icônes Favoris et Messagerie ici ; téléphone : à côté du bouton « Menu ». */}
+          <Raccourcis className="hidden md:flex" />
           <MenuCompte
             pastilleMenu={
               <Suspense fallback={null}>
@@ -61,18 +64,13 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
             <li key={lien.href}>
               <Link href={lien.href} className={`inline-flex items-center gap-1.5 py-1 hover:text-rouge ${focus}`}>
                 {t.liens[lien.cle]}
-                {lien.href === "/messagerie" && (
-                  <Suspense fallback={null}>
-                    <PastilleMessages />
-                  </Suspense>
-                )}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
       {/* Téléphone : un bouton « Menu » qui déroule la même liste. */}
-      <MenuMobile>
+      <MenuMobile aCote={<Raccourcis className="flex md:hidden" />}>
         <nav aria-label={t.menuPrincipal}>
           <ul className="text-sm font-semibold uppercase tracking-wide">
             {liens.map((lien) => (
@@ -82,11 +80,6 @@ export default async function EnTete({ chemin, fil }: { chemin?: Etape[]; fil?: 
                   className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-gris focus-visible:bg-gris focus-visible:outline-none"
                 >
                   {t.liens[lien.cle]}
-                  {lien.href === "/messagerie" && (
-                    <Suspense fallback={null}>
-                      <PastilleMessages />
-                    </Suspense>
-                  )}
                 </Link>
               </li>
             ))}
@@ -126,6 +119,29 @@ async function PastilleDemandes({ enClair = false }: { enClair?: boolean }) {
   );
 }
 
+// Les deux icônes rondes : le cœur (Mes favoris) et la bulle (Messagerie, avec le nombre de non-lus).
+async function Raccourcis({ className = "" }: { className?: string }) {
+  const t = (await textes()).entete;
+  return (
+    <div className={`items-center gap-2 sm:gap-3 ${className}`}>
+      <Link href="/favoris" aria-label={t.favoris} title={t.favoris} className={rond}>
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5">
+          <path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z" />
+        </svg>
+      </Link>
+      <Link href="/messagerie" title={t.liens.messagerie} className={rond}>
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5">
+          <path d="M4 5.5h16v10H9.5L5 19.5v-4H4z" />
+        </svg>
+        <span className="sr-only">{t.liens.messagerie}</span>
+        <Suspense fallback={null}>
+          <PastilleMessages />
+        </Suspense>
+      </Link>
+    </div>
+  );
+}
+
 // Nombre de messages reçus non lus, toutes conversations confondues (la base ne compte que les miennes).
 async function PastilleMessages() {
   const supabase = await createClient();
@@ -135,7 +151,7 @@ async function PastilleMessages() {
   const t = (await textes()).entete;
 
   return (
-    <span className="grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 tracking-normal text-white">
+    <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-rouge px-1.5 text-xs leading-5 text-white">
       {total}
       <span className="sr-only">{t.messagesNonLus(total)}</span>
     </span>
