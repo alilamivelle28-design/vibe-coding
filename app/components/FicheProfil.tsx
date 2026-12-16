@@ -212,6 +212,38 @@ t.noteMoyenne(formaterMoyenne(stats.moyenne, textesSite.locale), stats.nb_notes)
           ) : (
             <p className="mt-1 text-sm text-noir/60">{t.aucunBadge(MISSIONS_BADGE)}</p>
           )}
+          {/* Tous les badges encore à gagner, grisés : un par catégorie d'annonce. */}
+          {(() => {
+            const gagnes = new Set(badges.map((b) => b.categorie));
+            const restants = Object.keys(textesSite.listes.categories).filter((c) => !gagnes.has(c));
+            if (!restants.length) return <p className="mt-3 font-manuscrit text-xl text-rouge">{t.collectionComplete}</p>;
+            return (
+              <>
+                <h3 className="mt-5 text-xs font-bold uppercase tracking-wide text-noir/60">{t.aDebloquer(restants.length)}</h3>
+                <p className="font-manuscrit text-lg text-rouge">{t.aDebloquerIntro}</p>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {restants.map((c) => {
+                    const drole = t.badgesDroles[c];
+                    return (
+                      <li key={c} className="flex items-start gap-3 rounded-2xl border border-dashed border-noir/25 p-3 text-noir/55">
+                        <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-full bg-gris text-2xl opacity-60 grayscale">
+                          {EMOJIS_BADGE[c] ?? "⭐"}
+                          <span className="absolute -bottom-1 -right-1 text-sm leading-none grayscale-0">🔒</span>
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-titres text-lg uppercase leading-tight">{drole?.nom ?? textesSite.listes.categories[c]}</span>
+                          {drole && <span className="block text-xs italic leading-snug">{drole.slogan}</span>}
+                          <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wide">
+                            {t.verrou(MISSIONS_BADGE, textesSite.listes.categories[c] ?? c)}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            );
+          })()}
           <h3 className="mt-5 text-xs font-bold uppercase tracking-wide text-noir/60">{t.derniersAvis}</h3>
           {avis.length ? (
             <ul className="mt-2 grid gap-3">
