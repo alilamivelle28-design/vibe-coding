@@ -1,8 +1,58 @@
 # L'entraide du campus
 
-Une appli où chaque étudiant propose ce qu'il sait faire et cherche ce dont il a besoin. Projet du module Vibe Coding (M2 Data).
+**Le site en ligne : https://entraide-esp.vercel.app**
 
-La fiche d'identité du projet est dans [`CLAUDE.md`](CLAUDE.md).
+Une appli où chaque étudiant propose ce qu'il sait faire (photo, vidéo, dev, community management…) et cherche ce dont il a besoin (une coloc, un covoiturage, un coup de main). Un seul compte : la même personne propose et cherche, sans changer de rôle. Les coordonnées ne sont visibles qu'après accord.
+
+Projet du module Vibe Coding (M2 Data). La fiche d'identité du projet, relue par l'IA à chaque demande, est dans [`CLAUDE.md`](CLAUDE.md).
+
+## Le parcours
+
+1. **Sam crée son compte** avec son adresse `@mail-esd.com`, dépose son CV en PDF : l'IA propose ses compétences et ses expériences, il les relit, les corrige et valide.
+2. **Sam publie une annonce** (« Photos pour vos événements »). L'IA peut l'aider à trouver ses mots à partir d'une phrase brute.
+3. **Léa trouve l'annonce et demande le contact.** L'IA peut lui proposer un message poli et précis.
+4. **Sam accepte la demande.**
+5. **Les coordonnées apparaissent** pour les deux, et une conversation s'ouvre dans la messagerie.
+
+Une fois la mission terminée, chacun note l'autre (1 à 5 étoiles, anonyme) : moyenne, badges et classement par campus.
+
+## Paliers
+
+- **Palier 1, ça tourne** : comptes, annonce, demande acceptée, coordonnées visibles. En ligne.
+- **Palier 2, ça discute** : messagerie entre les deux personnes après une demande acceptée. En ligne.
+- **Palier 3, ça matche** : pas fait.
+
+## Les 3 règles d'or
+
+1. Mes coordonnées ne sont visibles qu'après mon accord.
+2. Je ne peux modifier que mes propres annonces.
+3. Une conversation n'est lisible que par ses deux participants.
+
+Elles sont protégées dans la base (RLS Supabase), pas seulement cachées à l'écran. Les infos publiques (prénom, nom d'utilisateur, profil) et confidentielles (e-mail, nom, téléphone, adresse) sont dans deux tables séparées : `profils_publics` et `profils_prives`. Les règles sont dans [`supabase/migrations/`](supabase/migrations) et leurs tests dans [`supabase/tests/`](supabase/tests).
+
+## Les 2 IA
+
+1. **Profil automatique à partir du CV** (imposée) : le CV est lu comme un texte, jamais comme des instructions. L'IA répond en JSON, l'étudiant relit et corrige avant d'enregistrer.
+2. **Assistant de rédaction** (la nôtre) : il écrit une annonce à partir d'une phrase brute (titre, description, catégorie) et une demande de contact à partir de l'annonce. Dans la messagerie, il propose aussi des idées de réponse. Rien n'est publié ni envoyé sans relecture.
+
+Si l'IA est lente ou en panne, un message s'affiche et l'étudiant écrit à la main. L'IA ne voit jamais les coordonnées de personne. Les prompts sont rangés à part dans [`lib/ia/prompts.ts`](lib/ia/prompts.ts).
+
+## Avec quoi
+
+- Next.js (App Router) + TypeScript + Tailwind CSS
+- Supabase : base de données et comptes
+- Vercel : mise en ligne automatique à chaque sauvegarde sur `main`
+- Gemini pour l'IA, appelé seulement côté serveur
+- Site en français, anglais et espagnol, avec un mode sombre
+
+Aucune clé dans le code : elles sont dans les variables d'environnement de Vercel (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `GIPHY_API_KEY`). Seule la clé publique Supabase est envoyée au navigateur, jamais la clé `service_role`.
+
+## Tests
+
+- **Règles du site** (e-mail `@mail-esd.com`, mot de passe, annonces, demandes, notes…) : `npm test`.
+- **Règles de la base** : les scripts de [`supabase/tests/`](supabase/tests) se lancent sur un Postgres local, après `mock_supabase.sql`, jamais sur la vraie base.
+- **IA du CV** : 3 CV de test dans [`cv-de-test/`](cv-de-test) (normal, presque vide, avec du texte caché), refaits avec `node cv-de-test/fabriquer.mjs`.
+- **Assistant de rédaction** : 10 phrases brutes écrites d'avance (normale, très courte, vide, avec une consigne cachée…) dans [`lib/redaction-phrases.ts`](lib/redaction-phrases.ts).
 
 ## Lancer en local
 
@@ -11,4 +61,4 @@ npm install
 npm run dev
 ```
 
-Puis ouvrir http://localhost:3000.
+Puis ouvrir http://localhost:3000 (il faut un fichier `.env.local` avec les variables ci-dessus).
