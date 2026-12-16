@@ -192,13 +192,14 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
   if (evenement) requete = requete.eq("evenement", evenement);
   // Le mot-clé est nettoyé (nettoyerRecherche) : ni virgule ni parenthèse ne peut changer le filtre.
   if (q) requete = requete.or(`titre.ilike.%${q}%,description.ilike.%${q}%`);
-  const [{ data, error }, { data: envoyees }, { data: infoEvenement }, progression] = await Promise.all([
+  const [{ data, error }, { data: envoyees }, { data: infoEvenement }, progression, favoris] = await Promise.all([
     requete.overrideTypes<Annonce[], { merge: false }>(),
     supabase.rpc("mes_demandes_envoyees").select("annonce"),
     evenement
       ? supabase.from("evenements").select("titre").eq("id", evenement).maybeSingle<{ titre: string }>()
       : Promise.resolve({ data: null }),
     chargerProgression(supabase, moi),
+    chargerMesFavoris(supabase),
   ]);
   // Les pdp des auteurs : liens temporaires vers l'espace privé des photos.
   const annonces = data ? await ajouterPhotos(supabase, data) : [];
@@ -240,7 +241,7 @@ async function ListeAnnonces({ searchParams }: { searchParams: Filtres }) {
           )}
         </div>
       ) : (
-        <VueAnnonces annonces={annonces} moi={moi} progression={progression} demandees={((envoyees ?? []) as { annonce: string }[]).map((d) => d.annonce)} />
+        <VueAnnonces annonces={annonces} moi={moi} progression={progression} favoris={favoris} demandees={((envoyees ?? []) as { annonce: string }[]).map((d) => d.annonce)} />
       )}
     </>
   );
@@ -282,4 +283,12 @@ async function chargerProgression(
     classementCampus = ((lignes ?? []) as { id: string; nb_missions: number }[]).map((l) => ({ id: l.id, nb_missions: l.nb_missions }));
   }
   return { moi, parCategorie, total, campus, classementCampus };
+}
+
+// Les annonces que j'ai mises en favori (la base ne renvoie que les miennes : 019_favoris.sql).
+// Si la table n'existe pas encore, pas de cœur : la page reste utilisable.
+async function chargerMesFavoris(supabase: Awaited<ReturnType<typeof exigerConnexion>>["supabase"]): Promise<string[] | null> {
+  const { data, error } = await supabase.from("favoris").select("annonce");
+  if (error || !data) return null;
+  return (data as { annonce: string }[]).map((f) => f.annonce);
 }

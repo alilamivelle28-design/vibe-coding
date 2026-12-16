@@ -159,6 +159,22 @@ const fr = {
     messagesNonLus: (n: number): string => (n > 1 ? " messages non lus" : " message non lu"),
     // Dans le menu du compte, à côté de « Mes demandes ».
     demandesRecues: (n: number): string => (n > 1 ? `${n} reçues` : `${n} reçue`),
+    favoris: "Mes favoris",
+  },
+
+  favoris: {
+    ajouter: "Ajouter aux favoris",
+    retirer: "Retirer des favoris",
+    erreur: "Le cœur a buggé, réessaie 💔",
+    titreMes: "Mes",
+    titreFavoris: "favoris",
+    accroche: "tes coups de cœur, gardés au chaud.",
+    chargement: "Chargement de tes favoris…",
+    compte: (n: number): string => (n > 1 ? `${n} annonces likées` : `${n} annonce likée`),
+    vide: "Aucun crush pour l'instant 💔",
+    videTexte: "Tape le cœur d'une annonce : elle t'attendra ici, sans ghosting.",
+    voirAnnonces: "Voir les annonces",
+    erreurChargement: "Impossible de charger tes favoris pour le moment. Réessaie dans un instant.",
   },
 
   menuCompte: {
@@ -186,6 +202,7 @@ const fr = {
     messagerie: "Messagerie",
     conversation: "Conversation",
     classement: "Classement",
+    favoris: "Mes favoris",
   },
 
   alternance: {
