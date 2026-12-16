@@ -4,7 +4,9 @@
 import { CATEGORIES, TYPES_ANNONCE, estTypeAnnonce } from "@/lib/annonces";
 import { proposerDemande } from "@/lib/ia/gemini";
 import { lireReponseDemande, masquerCoordonnees, verifierIdee } from "@/lib/redaction";
+import { COOKIE_LANGUE, langueDuCookie } from "@/lib/i18n/langues";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 
 export const maxDuration = 60;
 
@@ -49,6 +51,8 @@ export async function POST(requete: Request) {
 
   const profil = annonce.profils_publics as { prenom?: string } | { prenom?: string }[] | null;
   const prenom = (Array.isArray(profil) ? profil[0]?.prenom : profil?.prenom) ?? "";
+  // Les réponses de l'IA suivent la langue choisie sur le site (le français par défaut).
+  const langue = langueDuCookie((await cookies()).get(COOKIE_LANGUE)?.value);
   const resultat = await proposerDemande(
     {
       type: estTypeAnnonce(annonce.type) ? TYPES_ANNONCE[annonce.type] : "",
@@ -58,6 +62,7 @@ export async function POST(requete: Request) {
       prenom: masquerCoordonnees(prenom),
     },
     masquerCoordonnees(typeof corps.idee === "string" ? corps.idee.trim() : ""),
+    langue,
   );
   if (!resultat.ok) {
     return Response.json({ erreur: MESSAGES_PANNE[resultat.raison] }, { status: 503 });

@@ -3,7 +3,9 @@
 import { lireReponseIA, verifierFichierCV } from "@/lib/competences";
 import { lireExperiencesIA } from "@/lib/experiences-cv";
 import { extraireCompetencesDuCV } from "@/lib/ia/gemini";
+import { COOKIE_LANGUE, langueDuCookie } from "@/lib/i18n/langues";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 
 export const maxDuration = 60;
 
@@ -34,7 +36,9 @@ export async function POST(requete: Request) {
   const probleme = verifierFichierCV({ type: fichier.type, taille: pdf.byteLength, debut: new Uint8Array(pdf).subarray(0, 5) });
   if (probleme) return Response.json({ erreur: probleme }, { status: 400 });
 
-  const resultat = await extraireCompetencesDuCV(pdf);
+  // Les réponses de l'IA suivent la langue choisie sur le site (le français par défaut).
+  const langue = langueDuCookie((await cookies()).get(COOKIE_LANGUE)?.value);
+  const resultat = await extraireCompetencesDuCV(pdf, langue);
   if (!resultat.ok) {
     return Response.json({ erreur: MESSAGES_PANNE[resultat.raison] }, { status: 503 });
   }
