@@ -10,7 +10,8 @@ import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import { compteursMessagerie, etapesProfil, pourcentageProfil, salutation } from "@/lib/accueil";
 import { CAMPUS, type Campus } from "@/lib/annonces";
 import { aujourdhuiParis, COLONNES_EVENEMENT, estAVenir, nomCampus, pastilleDate, type Evenement } from "@/lib/evenements";
-import { classerCampus, formaterMoyenne, type LigneClassement } from "@/lib/notes";
+import { formaterMoyenne } from "@/lib/notes";
+import { chargerTopCampus } from "@/app/components/topCampus";
 import { CLASSES_ETIQUETTE, etiquetteStatut, type Conversation } from "@/lib/messagerie";
 import { estAccessoire, estPersonnage, ligneAlternance } from "@/lib/profil";
 import { exigerConnexion } from "@/lib/supabase/connexion";
@@ -571,83 +572,71 @@ async function ApercuCampus() {
   );
 }
 
-// ——— Le top des campus : classés par missions remplies, avec la star de chaque campus ———
-// Calculé à partir du classement « missions » de chaque campus (016_notes.sql) : seulement des données publiques.
+// ——— Le podium des campus : les 3 premiers, avec la star de chacun. Le détail est dans Classement › Campus ———
 
-const MEDAILLES_CAMPUS = ["🥇", "🥈", "🥉"];
+// Ordre d'affichage du podium : 2e à gauche, 1er au centre, 3e à droite.
+const PODIUM = [
+  { place: 1, ordre: "order-2", hauteur: "h-36 sm:h-44", avatar: "size-16 text-2xl sm:size-20", medaille: "🥇" },
+  { place: 2, ordre: "order-1", hauteur: "h-28 sm:h-36", avatar: "size-14 text-xl sm:size-16", medaille: "🥈" },
+  { place: 3, ordre: "order-3", hauteur: "h-24 sm:h-28", avatar: "size-14 text-xl sm:size-16", medaille: "🥉" },
+];
 
 async function TopCampus() {
   const { supabase, id: moi } = await exigerConnexion();
-  const campus = Object.keys(CAMPUS) as Campus[];
-  const reponses = await Promise.all(campus.map((c) => supabase.rpc("classement", { critere: "missions", campus_choisi: c })));
-  const erreur = reponses.some((r) => r.error);
-  // Les 4 premiers (une ligne sur ordinateur) ; la suite est sur la page Classement.
-  const top = classerCampus(campus.map((c, i) => [c, (reponses[i].data ?? []) as LigneClassement[]])).slice(0, 4);
-
-  const chemins = top.map((c) => c.meilleur.photo).filter((c): c is string => !!c);
-  const liens = new Map<string, string>();
-  if (chemins.length) {
-    const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
-    for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
-  }
+  const { top, erreur, lienPhoto } = await chargerTopCampus(supabase);
   const textesSite = await textes();
   const t = textesSite.accueil;
 
   return (
-    <Tuile titre={t.topCampus} couleur="bg-jaune" lien="/classement" texteLien={t.voirClassement} className="lg:col-span-3">
+    <Tuile titre={t.topCampus} couleur="bg-jaune" lien="/classement?critere=campus" texteLien={t.voirClassement} className="lg:col-span-3">
       {erreur && !top.length ? (
         <Erreur quoi={t.erreurTop} />
       ) : !top.length ? (
         <Vide>{t.aucunTop}</Vide>
       ) : (
         <>
-          <p className="-mt-2 mb-3 text-sm text-noir/60">{t.topIntro}</p>
-          <ol className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
-            {top.map((c, i) => {
-              const nom = CAMPUS[c.campus];
+          <p className="-mt-2 mb-4 text-sm text-noir/60">{t.topIntro}</p>
+          <ol className="mx-auto grid w-full max-w-3xl grid-cols-3 items-end gap-2 sm:gap-4">
+            {PODIUM.map(({ place, ordre, hauteur, avatar, medaille }) => {
+              const c = top[place - 1];
+              if (!c) return <li key={place} aria-hidden className={ordre} />;
               const star = c.meilleur;
               return (
-                <li key={c.campus} className="w-60 shrink-0 lg:w-auto">
-                  <article className={`flex h-full flex-col overflow-hidden rounded-[20px] ${i === 0 ? "bg-jaune/40" : "bg-lavande"}`}>
-                    <Link
-                      href={`/classement?critere=notes&campus=${c.campus}`}
-                      className={`group relative block aspect-[2/1] overflow-hidden ${focus}`}
-                    >
-                      <Image src={PHOTOS[c.campus]} alt="" placeholder="blur" fill sizes="280px" className="object-cover transition duration-300 group-hover:scale-105" />
-                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-encre/80 via-encre/10 to-transparent" />
-                      <span className="absolute left-2 top-2 grid min-w-8 place-items-center rounded-full bg-blanc px-2 py-0.5 font-titres text-lg leading-tight text-encre">
-                        {i < 3 ? <span aria-hidden>{MEDAILLES_CAMPUS[i]}</span> : <span aria-hidden>{t.rangCampus(i + 1)}</span>}
-                        <span className="sr-only">{t.rangCampus(i + 1)}</span>
-                      </span>
-                      <span className="absolute bottom-2 left-3 right-2 text-blanc">
-                        <span className="block font-titres text-2xl uppercase leading-none drop-shadow">{nom}</span>
-                        <span className="text-xs font-semibold">
-                          {t.missionsCampus(c.missions)}
-                          {c.moyenne !== null && ` · ★ ${formaterMoyenne(c.moyenne, textesSite.locale)}`}
-                        </span>
-                      </span>
-                    </Link>
-                    <Link
-                      href={star.id === moi ? "/profil" : `/profil/${star.id}`}
-                      className={`flex items-center gap-3 px-3 py-3 hover:bg-white/60 ${focus}`}
-                    >
+                <li key={c.campus} className={`flex min-w-0 flex-col items-center ${ordre}`}>
+                  <span className="sr-only">{t.rangCampus(place)} : </span>
+                  <Link
+                    href={star.id === moi ? "/profil" : `/profil/${star.id}`}
+                    className={`group flex min-w-0 max-w-full flex-col items-center text-center ${focus}`}
+                  >
+                    <span className="relative">
                       <Avatar
                         prenom={star.prenom}
-                        photo={star.photo ? (liens.get(star.photo) ?? null) : null}
+                        photo={lienPhoto(star.photo)}
                         personnage={estPersonnage(star.personnage) ? star.personnage : null}
                         accessoire={estAccessoire(star.accessoire) ? star.accessoire : null}
-                        className="size-11 text-lg"
+                        className={`${avatar} border-4 border-white`}
                       />
-                      <span className="min-w-0">
-                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-violet-fonce">⭐ {t.starDuCampus}</span>
-                        <span className="block truncate font-semibold">{star.prenom}</span>
-                        <span className="block text-xs text-noir/70">
-                          {star.nb_notes > 0 && `★ ${formaterMoyenne(star.moyenne, textesSite.locale)} · `}
-                          {t.missionsCampus(star.nb_missions)}
-                        </span>
-                      </span>
-                    </Link>
-                  </article>
+                      <span aria-hidden className="absolute -bottom-1 -right-1 text-2xl leading-none">{medaille}</span>
+                    </span>
+                    <span className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-violet-fonce sm:text-[11px]">⭐ {t.starDuCampus}</span>
+                    <span className="block max-w-full truncate font-semibold group-hover:text-rouge">{star.prenom}</span>
+                    <span className="block text-xs text-noir/70">
+                      {star.nb_notes > 0 ? `★ ${formaterMoyenne(star.moyenne, textesSite.locale)}` : t.missionsCampus(star.nb_missions)}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/classement?critere=campus"
+                    className={`group relative mt-2 flex w-full flex-col items-center justify-start overflow-hidden rounded-t-[18px] pt-3 text-blanc ${hauteur} ${focus}`}
+                  >
+                    <Image src={PHOTOS[c.campus]} alt="" placeholder="blur" fill sizes="(min-width: 768px) 260px, 33vw" className="object-cover transition duration-300 group-hover:scale-105" />
+                    <span aria-hidden className={`absolute inset-0 ${place === 1 ? "bg-violet-fonce/80 dark:bg-encre/70" : "bg-encre/65"}`} />
+                    <span className="relative font-titres text-4xl leading-none drop-shadow sm:text-5xl" aria-hidden>{place}</span>
+                    <span className="relative mt-1 max-w-full truncate px-1 font-titres text-lg uppercase leading-none drop-shadow sm:text-2xl">{CAMPUS[c.campus]}</span>
+                    <span className="relative mt-1 text-[11px] font-semibold sm:text-xs">
+                      {t.missionsCampus(c.missions)}
+                      {c.moyenne !== null && <span className="hidden sm:inline"> · ★ {formaterMoyenne(c.moyenne, textesSite.locale)}</span>}
+                    </span>
+                  </Link>
                 </li>
               );
             })}
