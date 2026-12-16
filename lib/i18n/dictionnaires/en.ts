@@ -392,6 +392,21 @@ const en: Dictionnaire = {
     refuser: "Decline",
     confirmerAccord: (prenom: string) => `Accept? ${prenom} will see your phone and email, and you'll see theirs.`,
     reponseEchec: "Your answer wasn't sent, try again.",
+    suivi: {
+      titre: "Request progress",
+      envoyee: "Sent",
+      recue: "Received",
+      acceptee: "Accepted",
+      refusee: "Declined",
+      coordonnees: "Contacts visible",
+      etapeFaite: "done",
+      etapeEnCours: "in progress",
+      etapeAVenir: "coming up",
+      phraseEnvoyee: "Cooking. The ball's in their court 🎾",
+      phraseRecue: "The ball's in your court. No ghosting 👻",
+      phraseAcceptee: "It's a match! You can now message each other ✨",
+      phraseRefusee: "Not this time. Next, plenty more listings 💪",
+    },
   },
 
   supprimerAnnonce: {
