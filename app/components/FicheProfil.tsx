@@ -14,6 +14,7 @@ import {
 } from "@/lib/profil";
 import type { createClient } from "@/lib/supabase/server";
 import { textes } from "@/lib/i18n/serveur";
+import { liensPhotos } from "./liensPhotos";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -64,11 +65,10 @@ export async function chargerProfil(supabase: Supabase, id: string) {
   };
 }
 
-// Les photos sont dans un espace privé : on crée un lien temporaire (1 h), seulement pour un étudiant connecté.
+// Le lien de la pdp : lien temporaire (1 h) vers l'espace privé, ou le GIF chez GIPHY (liensPhotos.ts).
 export async function lienPhoto(supabase: Supabase, chemin: string | null): Promise<string | null> {
   if (!chemin) return null;
-  const { data } = await supabase.storage.from("photos").createSignedUrl(chemin, 3600);
-  return data?.signedUrl ?? null;
+  return (await liensPhotos(supabase, [chemin])).get(chemin) ?? null;
 }
 
 // La fiche façon LinkedIn : en-tête (pastille, prénom, alternance, formation, campus), à propos,

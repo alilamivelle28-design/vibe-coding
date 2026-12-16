@@ -4,6 +4,8 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BoutonsReponse from "./BoutonsReponse";
 import { AideBrouillon, IdeesReponse } from "./AideMessage";
+import ChoixGif from "./ChoixGif";
+import { gifDuMessage, lienGif, texteGif } from "@/lib/giphy";
 import {
   ajouterMessage,
   COLONNES_MESSAGE,
@@ -115,10 +117,11 @@ export default function FilMessages({
     bas.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
-  async function envoyer(e?: React.FormEvent) {
+  // Un GIF part tout seul, comme sur Teams : son message vaut « [gif:<identifiant>] » (lib/giphy.ts).
+  async function envoyer(e?: React.FormEvent, gif?: string) {
     e?.preventDefault();
     if (envoi || !ouverte) return;
-    const probleme = validerTexte(texte);
+    const probleme = gif ? null : validerTexte(texte);
     if (probleme) {
       setErreur(traduireErreur(textesSite, probleme));
       return;
@@ -127,12 +130,17 @@ export default function FilMessages({
     setErreur(null);
     const { data, error } = await supabase
       .from("messages")
-      .insert({ demande, texte: texte.trim() })
+      .insert({ demande, texte: gif ? texteGif(gif) : texte.trim() })
       .select(COLONNES_MESSAGE)
       .single();
     setEnvoi(false);
     if (error || !data) {
       setErreur(t.echecEnvoi);
+      return;
+    }
+    if (gif) {
+      setMessages((avant) => ajouterMessage(avant, data as Message));
+      router.refresh();
       return;
     }
     setTexte("");
@@ -210,6 +218,7 @@ export default function FilMessages({
             const deMoi = m.auteur === moi;
             const nouveauJour = !memeJour(i === 0 ? demande_le : messages[i - 1].cree_le, m.cree_le);
             const suiteDuMeme = !nouveauJour && i > 0 && messages[i - 1].auteur === m.auteur;
+            const gif = gifDuMessage(m.texte);
             return (
               <Fragment key={m.id}>
                 {nouveauJour && (
@@ -224,7 +233,12 @@ export default function FilMessages({
                     }`}
                   >
                     <span className="sr-only">{deMoi ? t.auteurToi : prenom} : </span>
-                    <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
+                    {gif ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- GIF animé hébergé par GIPHY
+                      <img src={lienGif(gif)} alt={t.gifEnvoye} loading="lazy" className="w-48 max-w-full rounded-xl" />
+                    ) : (
+                      <p className="whitespace-pre-line break-words leading-snug">{m.texte}</p>
+                    )}
                     <p className={`mt-0.5 text-right text-[11px] ${deMoi ? "text-noir/60" : "text-noir/50"}`}>
                       {heureMessage(m.cree_le, dates.locale)}
                       {deMoi && m.lu_le && <span>{t.lu}</span>}
@@ -272,6 +286,7 @@ export default function FilMessages({
             signalerErreur={signalerErreurIA}
             enCours={(oui) => setNoteIA((note) => (oui ? { sorte: "attente", texte: t.aideCharge } : note?.sorte === "attente" ? null : note))}
           />
+          <ChoixGif desactive={!ouverte || envoi} envoyer={(id) => envoyer(undefined, id)} />
           <label htmlFor={`texte-${demande}`} className="sr-only">
             {t.tonMessageA(prenom)}
           </label>

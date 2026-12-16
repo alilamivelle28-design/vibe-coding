@@ -1,6 +1,7 @@
 import { CAMPUS, type Campus } from "@/lib/annonces";
 import { classerCampus, type LigneClassement, type TopCampus } from "@/lib/notes";
 import type { createClient } from "@/lib/supabase/server";
+import { liensPhotos } from "./liensPhotos";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -14,12 +15,7 @@ export async function chargerTopCampus(supabase: Supabase) {
   const top: TopCampus<Campus>[] = classerCampus(parCampus);
   const etudiants = new Map(parCampus);
 
-  const chemins = [...new Set([...etudiants.values()].flat().map((l) => l.photo).filter((c): c is string => !!c))];
-  const liens = new Map<string, string>();
-  if (chemins.length) {
-    const { data: signes } = await supabase.storage.from("photos").createSignedUrls(chemins, 3600);
-    for (const l of signes ?? []) if (l.path && l.signedUrl) liens.set(l.path, l.signedUrl);
-  }
+  const liens = await liensPhotos(supabase, [...etudiants.values()].flat().map((l) => l.photo));
   return {
     top,
     etudiants,

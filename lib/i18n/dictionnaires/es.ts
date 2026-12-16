@@ -555,6 +555,21 @@ const es: Dictionnaire = {
     sansAccessoire: "Sin accesorio",
     aucun: "Ninguno",
     retirePhoto: "Elegir un personaje quita tu foto.",
+    ouMeme: "O un meme en GIF, para el aura:",
+    retirerGif: "Quitar el GIF",
+    gifEchec: "No se pudo guardar el GIF, inténtalo de nuevo.",
+    memesGif: {
+      thisisfine: "This is fine",
+      travolta: "Travolta confundido",
+      pikachu: "Pikachu sorprendido",
+      blinking: "El chico que parpadea",
+      dicaprio: "DiCaprio brindando",
+      mindblown: "Mind blown",
+      homer: "Homer en los arbustos",
+      mrbean: "Mr Bean esperando",
+      rollsafe: "Roll Safe",
+      drake: "Drake no / sí",
+    } as Record<string, string>,
     couleurs: {
       violet: "Violeta",
       prune: "Ciruela",
@@ -740,6 +755,18 @@ const es: Dictionnaire = {
     supprimerEvenement: "Eliminar el evento",
   },
 
+  // Los GIF de GIPHY (foto de perfil y mensajes)
+  gif: {
+    bouton: "Enviar un GIF",
+    titre: "Busca un GIF",
+    placeholder: "Ej.: gracias, goat, pov…",
+    chargement: "Llegan los GIF…",
+    aucun: "Ningún GIF para eso. Skill issue de GIPHY, prueba otra palabra.",
+    sansCle: "Los GIF aún no están conectados al sitio.",
+    panne: "GIPHY no responde ahora mismo, inténtalo en un momento.",
+    envoyerGif: (titre: string): string => `Enviar el GIF «${titre}»`,
+  },
+
   messagerie: {
     mesConversations: "Mis conversaciones",
     erreur: "No se han podido cargar las conversaciones. Recarga la página en un momento.",
@@ -773,6 +800,8 @@ const es: Dictionnaire = {
     fermee: "Conversación cerrada",
     attenteAcceptation: "Esperando la aceptación…",
     envoyer: "Enviar",
+    apercuGif: "GIF 🎞️",
+    gifEnvoye: "GIF",
     enTrop: (n: number) => `${n} carácter${n > 1 ? "es" : ""} de más`,
     restants: (n: number) => `${n} carácter${n > 1 ? "es" : ""} restante${n > 1 ? "s" : ""}`,
     // Ayuda de la IA para escribir (como en Teams)
