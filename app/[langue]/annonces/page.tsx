@@ -6,7 +6,7 @@ import EnTete from "@/app/components/EnTete";
 import { ajouterPhotos } from "@/app/components/photosAnnonces";
 import VueAnnonces from "@/app/components/VueAnnonces";
 import type { Progression } from "@/app/components/JaugeGain";
-import { CAMPUS, estCampus, estCategorie, estTypeAnnonce, FAMILLES_CATEGORIES, TYPES_ANNONCE } from "@/lib/annonces";
+import { CAMPUS, estCampus, estCategorie, estTypeAnnonce, FAMILLES_CATEGORIES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/supabase/connexion";
 import { textes } from "@/lib/i18n/serveur";
 
@@ -27,6 +27,10 @@ export default async function Annonces({ searchParams }: { searchParams: Filtres
           {t.annonces.titreLes} <span className="bg-jaune px-2">{t.annonces.titreAnnonces}</span>
         </h1>
         <p className="mt-2 -rotate-1 font-manuscrit text-3xl text-violet-fonce">{t.annonces.accroche}</p>
+        {/* Les deux sous-pages (offres / demandes) : des onglets qui gardent les autres filtres. */}
+        <Suspense fallback={null}>
+          <OngletsType searchParams={searchParams} />
+        </Suspense>
         {/* Une seule ligne : le menu des filtres à gauche, « Publier une annonce » à droite. */}
         <div className="mt-6 flex items-start justify-between gap-3">
           <Suspense fallback={<BoutonFiltres actifs={0} />}>
@@ -76,7 +80,7 @@ async function BoutonFiltres({ actifs }: { actifs: number }) {
 // Sur ordinateur il s'ouvre par-dessus la liste ; sur téléphone il prend toute la largeur.
 async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
   const { type, categorie, campus } = await lireFiltres(searchParams);
-  const actifs = [type, categorie, campus].filter(Boolean).length;
+  const actifs = [categorie, campus].filter(Boolean).length;
   const textesSite = await textes();
   const t = textesSite.annonces;
   const listes = textesSite.listes;
@@ -90,17 +94,8 @@ async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
         method="get"
         className="absolute left-0 z-20 mt-2 grid w-[calc(100vw-2.5rem)] gap-3 rounded-[28px] bg-lavande p-5 shadow-lg sm:w-96"
       >
-        <label className="text-sm font-semibold">
-          {t.type}
-          <select name="type" defaultValue={type} className={choix}>
-            <option value="">{t.tout}</option>
-            {Object.keys(TYPES_ANNONCE).map((valeur) => (
-              <option key={valeur} value={valeur}>
-                {listes.types[valeur]}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* Le type se choisit avec les onglets : on le garde quand on applique les filtres. */}
+        {type && <input type="hidden" name="type" value={type} />}
         <label className="text-sm font-semibold">
           {t.categorie}
           <select name="categorie" defaultValue={categorie} className={choix}>
@@ -131,14 +126,44 @@ async function MenuFiltres({ searchParams }: { searchParams: Filtres }) {
           <button type="submit" className="flex-1 bg-noir px-5 py-2.5 font-titres text-lg uppercase tracking-wide text-white hover:bg-rouge">
             {t.appliquer}
           </button>
-          {(type || categorie || campus) && (
-            <Link href="/annonces" className="self-center text-sm font-semibold underline underline-offset-4 hover:text-rouge">
+          {(categorie || campus) && (
+            <Link href={type ? `/annonces?type=${type}` : "/annonces"} className="self-center text-sm font-semibold underline underline-offset-4 hover:text-rouge">
               {t.toutEffacer}
             </Link>
           )}
         </div>
       </form>
     </details>
+  );
+}
+
+// Les onglets « Tout / Offres d'aide / Demandes d'aide » : chacun est une sous-page (?type=…).
+async function OngletsType({ searchParams }: { searchParams: Filtres }) {
+  const { type, categorie, campus, evenement } = await lireFiltres(searchParams);
+  const t = (await textes()).annonces.onglets;
+  const lien = (valeur: string) => {
+    const params = new URLSearchParams();
+    if (valeur) params.set("type", valeur);
+    if (categorie) params.set("categorie", categorie);
+    if (campus) params.set("campus", campus);
+    if (evenement) params.set("evenement", evenement);
+    const texte = params.toString();
+    return texte ? `/annonces?${texte}` : "/annonces";
+  };
+  const onglet = (actif: boolean) =>
+    `flex-1 px-2 py-2.5 text-center font-titres text-sm uppercase tracking-wide sm:px-4 sm:text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge ${actif ? "bg-noir text-white" : "bg-white hover:bg-lavande"}`;
+  return (
+    <nav aria-label={t.titre} className="mt-6 flex overflow-hidden rounded-full border-2 border-noir">
+      <Link href={lien("")} aria-current={!type ? "page" : undefined} className={onglet(!type)}>
+        {t.tout}
+      </Link>
+      <Link href={lien("propose")} aria-current={type === "propose" ? "page" : undefined} className={`border-x-2 border-noir ${onglet(type === "propose")}`}>
+        {t.propose}
+      </Link>
+      <Link href={lien("cherche")} aria-current={type === "cherche" ? "page" : undefined} className={onglet(type === "cherche")}>
+        {t.cherche}
+      </Link>
+    </nav>
   );
 }
 

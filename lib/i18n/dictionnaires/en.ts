@@ -189,6 +189,21 @@ const en: Dictionnaire = {
 
   listes: {
     types: { propose: "I'm offering", cherche: "I'm looking" },
+    // Le mot court de la vignette de gauche (liste des annonces).
+    typesCourts: { propose: "Offer", cherche: "Request" } as Record<string, string>,
+    // Funny labels on other people's listings, picked at random (but always the same for a listing).
+    etiquettesAutre: {
+      propose: [
+        "Here for you", "Special offer", "Plug available 🔌", "Green flag 🟢", "Served with a smile",
+        "Hidden talent", "Smooth as butter", "Hot deal", "I got this 😎", "Helping hand on offer",
+        "Ready to help out", "Service included", "Leave it to me", "Free & fired up", "The hero is here",
+      ],
+      cherche: [
+        "Help!", "Quest available", "SOS 🆘", "Need a plug", "Calling for backup 📢",
+        "Wanted 🤠", "Hero wanted", "Open mission", "Help me, please 🙏", "Search notice",
+        "Who's got this?", "Helping hand wanted", "Struggling 😅", "Who's on it?", "Backup needed",
+      ],
+    } as Record<string, string[]>,
     familles: ["Skills", "Student life"],
     categories: {
       photo: "Photo",
@@ -231,6 +246,7 @@ const en: Dictionnaire = {
     rienDansFiltre: "empty shelf for this filter. try another?",
     aucune: "empty shelf. it fills up fast, promise.",
     lanceToi: "Go for it: the first listing might be yours.",
+    onglets: { titre: "Offers or requests", tout: "All", propose: "Offers", cherche: "Requests" },
     affichage: "View",
     liste: "List",
     swipe: "Swipe",

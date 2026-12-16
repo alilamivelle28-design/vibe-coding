@@ -121,7 +121,7 @@ export default function VueAnnonces({
       {mode === "swipe" && (
         <div className="-mx-5 mt-6 overflow-x-hidden px-5 pb-2 md:hidden">
           {pile.length > 0 ? (
-            <PileSwipe t={textesSite} annonce={pile[0]} suivante={pile[1]} reste={pile.length} decider={decider} progression={progression} />
+            <PileSwipe t={textesSite} annonce={pile[0]} suivante={pile[1]} reste={pile.length} decider={decider} progression={progression} moi={moi} />
           ) : (
             <div className="rounded-[28px] border border-dashed border-noir/40 p-8 text-center">
               <p className="font-manuscrit text-3xl text-rouge">{t.toutVu}</p>
@@ -150,6 +150,7 @@ export default function VueAnnonces({
             <LigneAnnonce
               t={textesSite}
               annonce={annonce}
+              moi={moi}
               jauge={
                 progression && annonce.type === "cherche" && annonce.auteur !== moi ? (
                   <JaugeGain t={textesSite} categorie={annonce.categorie} progression={progression} />
@@ -186,7 +187,9 @@ function PileSwipe({
   reste,
   decider,
   progression,
+  moi,
 }: {
+  moi: string;
   t: Dictionnaire;
   annonce: Annonce;
   suivante?: Annonce;
@@ -242,7 +245,7 @@ function PileSwipe({
       <div className="relative">
         {suivante && (
           <div aria-hidden className="pointer-events-none absolute inset-0 scale-95 opacity-60">
-            <CarteAnnonce t={textesSite} annonce={suivante} />
+            <CarteAnnonce t={textesSite} annonce={suivante} moi={moi} />
           </div>
         )}
         <div
@@ -258,7 +261,7 @@ function PileSwipe({
           }}
           className="relative cursor-grab select-none active:cursor-grabbing"
         >
-          <CarteAnnonce t={textesSite} annonce={annonce}>
+          <CarteAnnonce t={textesSite} annonce={annonce} moi={moi}>
             {progression && annonce.type === "cherche" && (
               <JaugeGain t={textesSite} categorie={annonce.categorie} progression={progression} />
             )}

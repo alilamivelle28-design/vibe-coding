@@ -189,6 +189,21 @@ const es: Dictionnaire = {
 
   listes: {
     types: { propose: "Ofrezco", cherche: "Busco" },
+    // Le mot court de la vignette de gauche (liste des annonces).
+    typesCourts: { propose: "Oferta", cherche: "Pedido" } as Record<string, string>,
+    // Etiquetas graciosas de los anuncios de otros, elegidas al azar (pero siempre la misma para un anuncio).
+    etiquettesAutre: {
+      propose: [
+        "Disponible para ti", "Oferta especial", "Plug disponible 🔌", "Green flag 🟢", "Servido con una sonrisa",
+        "Talento oculto", "Pan comido", "El chollo", "Yo me encargo 😎", "Echo una mano",
+        "Listo para ayudar", "Servicio incluido", "Déjamelo a mí", "Libre y con ganas", "Llegó el héroe",
+      ],
+      cherche: [
+        "¡Socorro!", "Misión disponible", "SOS 🆘", "Busco un plug", "Pido refuerzos 📢",
+        "Wanted 🤠", "Se busca héroe", "Misión abierta", "Help me, please 🙏", "Se busca",
+        "¿Quién se apunta?", "Busco una mano", "En apuros 😅", "¿Quién se encarga?", "Necesito refuerzos",
+      ],
+    } as Record<string, string[]>,
     familles: ["Habilidades", "Vida estudiantil"],
     categories: {
       photo: "Foto",
@@ -231,6 +246,7 @@ const es: Dictionnaire = {
     rienDansFiltre: "estante vacío con este filtro. ¿probamos otro?",
     aucune: "estante vacío. se llena rápido, prometido.",
     lanceToi: "Anímate: el primer anuncio quizá sea el tuyo.",
+    onglets: { titre: "Ofertas o pedidos", tout: "Todo", propose: "Ofertas", cherche: "Pedidos" },
     affichage: "Vista",
     liste: "Lista",
     swipe: "Swipe",

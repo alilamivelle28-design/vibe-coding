@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Avatar from "./Avatar";
-import { CAMPUS, type Campus, type TypeAnnonce } from "@/lib/annonces";
+import { CAMPUS, choixStable, type Campus, type TypeAnnonce } from "@/lib/annonces";
 import { ligneAlternance, PERSONNAGES, type Accessoire, type Personnage } from "@/lib/profil";
 import type { Dictionnaire } from "@/lib/i18n/textes";
 
@@ -45,6 +45,15 @@ export const COULEUR_TYPE: Record<TypeAnnonce, string> = {
 // Sur la carte, on montre quelques compétences de l'auteur (publiques, comme le prénom).
 const COMPETENCES_SUR_CARTE = 4;
 
+// L'étiquette du type vue par celui qui lit : « Je propose » sur mes annonces ; sur celles des autres,
+// une étiquette drôle tirée de la liste du dictionnaire, toujours la même pour une annonce donnée.
+// Sans `moi` (page qui ne sait pas qui lit), on garde « Je propose ».
+export function etiquetteType(t: Dictionnaire, annonce: Annonce, moi?: string): string {
+  if (moi === undefined || annonce.auteur === moi) return t.listes.types[annonce.type];
+  const liste = t.listes.etiquettesAutre[annonce.type];
+  return liste[choixStable(annonce.id, liste.length)];
+}
+
 // Les textes (`t`) viennent du parent : ce composant sert côté serveur comme côté client.
 const dateCourte = (t: Dictionnaire, date: string) =>
   new Intl.DateTimeFormat(t.locale, { day: "numeric", month: "long" }).format(new Date(date));
@@ -52,10 +61,13 @@ const dateCourte = (t: Dictionnaire, date: string) =>
 export default function CarteAnnonce({
   annonce,
   t: textesSite,
+  moi,
   children,
 }: {
   annonce: Annonce;
   t: Dictionnaire;
+  // La personne connectée, pour écrire l'étiquette de son point de vue.
+  moi?: string;
   children?: React.ReactNode;
 }) {
   const t = textesSite.annonces;
@@ -70,7 +82,7 @@ export default function CarteAnnonce({
       style={{ borderTopColor: corps }}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span className={`rounded-full px-2.5 py-1 ${COULEUR_TYPE[annonce.type]}`}>{listes.types[annonce.type]}</span>
+        <span className={`rounded-full px-2.5 py-1 ${COULEUR_TYPE[annonce.type]}`}>{etiquetteType(textesSite, annonce, moi)}</span>
         <span className="rounded-full border border-noir px-2.5 py-1">{listes.categories[annonce.categorie]}</span>
         {annonce.campus && <span className="rounded-full bg-white px-2.5 py-1">📍 {CAMPUS[annonce.campus]}</span>}
         {annonce.remunere && <span className="rounded-full bg-caramel-fonce px-2.5 py-1 text-white">{t.remunere}</span>}
@@ -107,10 +119,12 @@ export function LigneAnnonce({
   t: textesSite,
   children,
   jauge,
+  moi,
   sansAuteur = false,
 }: {
   annonce: Annonce;
   t: Dictionnaire;
+  moi?: string;
   children?: React.ReactNode;
   // Sous le texte : la jauge « ce que tu y gagnes » (annonces « Je cherche » des autres).
   jauge?: React.ReactNode;
@@ -131,7 +145,7 @@ export function LigneAnnonce({
         aria-hidden
         className={`flex w-2 shrink-0 items-center justify-center text-center sm:w-40 sm:p-2 ${COULEUR_TYPE[annonce.type]}`}
       >
-        <p className="hidden -rotate-3 font-manuscrit text-3xl leading-none sm:block">{listes.types[annonce.type]}</p>
+        <p className="hidden -rotate-3 break-words font-manuscrit text-3xl leading-none sm:block">{listes.typesCourts[annonce.type]}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
         <div className="min-w-0 flex-1">
@@ -141,9 +155,9 @@ export function LigneAnnonce({
             </div>
           )}
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            {/* Sur téléphone, la vignette devient un liseré : le type passe ici. Lu aussi par les lecteurs d'écran. */}
-            <span className={`rounded-full px-2.5 py-0.5 sm:sr-only ${COULEUR_TYPE[annonce.type]}`}>
-              {listes.types[annonce.type]}
+            {/* La vignette de gauche dit « Offre » ou « Demande » ; ici l'étiquette drôle (ou « Je propose » sur mes annonces). */}
+            <span className={`rounded-full px-2.5 py-0.5 ${COULEUR_TYPE[annonce.type]}`}>
+              {etiquetteType(textesSite, annonce, moi)}
             </span>
             <span className="rounded-full border border-noir px-2.5 py-0.5">{listes.categories[annonce.categorie]}</span>
             {annonce.campus && (

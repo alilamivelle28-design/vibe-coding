@@ -40,7 +40,7 @@ export default function AnnoncesDuProfil({
       <ul className="mt-4 flex flex-col gap-4">
         {annonces.map((annonce) => (
           <li key={annonce.id}>
-            <LigneAnnonce t={textesSite} annonce={annonce} sansAuteur>
+            <LigneAnnonce t={textesSite} annonce={annonce} moi={moi} sansAuteur>
               {annonce.auteur === moi ? (
                 <p className="text-sm font-semibold text-noir/60 sm:text-center">{t.tonAnnonce}</p>
               ) : dejaDemandee(annonce.id) ? (

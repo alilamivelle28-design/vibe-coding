@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import Avatar from "@/app/components/Avatar";
-import { COLONNES_ANNONCE, COULEUR_TYPE, type Annonce } from "@/app/components/CarteAnnonce";
+import { COLONNES_ANNONCE, COULEUR_TYPE, etiquetteType, type Annonce } from "@/app/components/CarteAnnonce";
 import EnTete from "@/app/components/EnTete";
 import FenetreFonctionnement from "@/app/components/FenetreFonctionnement";
 import { chargerProfil } from "@/app/components/FicheProfil";
@@ -241,7 +241,7 @@ async function ApercuAnnonces() {
                   className={`flex h-full flex-col rounded-[20px] border-2 border-noir/10 p-4 hover:border-noir ${focus}`}
                 >
                   <span className="flex flex-wrap gap-1.5 text-xs font-semibold">
-                    <span className={`rounded-full px-2.5 py-0.5 ${COULEUR_TYPE[annonce.type]}`}>{t.listes.types[annonce.type]}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 ${COULEUR_TYPE[annonce.type]}`}>{etiquetteType(t, annonce, moi)}</span>
                     <span className="rounded-full border border-noir px-2.5 py-0.5">{t.listes.categories[annonce.categorie] ?? annonce.categorie}</span>
                   </span>
                   <span className="mt-2 line-clamp-2 flex-1 font-titres text-xl uppercase leading-tight">{annonce.titre}</span>
