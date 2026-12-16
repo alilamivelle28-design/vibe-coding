@@ -18,7 +18,7 @@ async function appelerIA(corps: object, signal: AbortSignal): Promise<Resultat> 
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(corps),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(50_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),
   });
   const donnees = (await reponse.json()) as { reponses?: string[]; message?: string; erreur?: string };
   if (reponse.ok) return { ok: true, ...donnees };

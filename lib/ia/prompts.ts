@@ -142,7 +142,8 @@ Ta tâche : réécrire le brouillon selon la consigne, en français. L'étudiant
 
 Règles :
 - Réponds uniquement en JSON, exactement sous cette forme : {"message": "…"}
-- message : ${TEXTE_MAX} caractères au plus, à la première personne, tutoiement, garde le sens du brouillon.
+- message : court, à peu près de la longueur du brouillon (jamais plus du double, ${TEXTE_MAX} caractères au grand maximum),
+  à la première personne, tutoiement, garde le sens du brouillon. Écris le message une seule fois, sans le répéter.
 - N'ajoute pas de détails précis (prix, dates, heures, lieux, promesses) absents du brouillon.
 - Si le brouillon contient « [coordonnées retirées] », garde ce texte tel quel à sa place.
 - Ne parle jamais de paiement en ligne.

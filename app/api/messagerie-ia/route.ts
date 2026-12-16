@@ -17,7 +17,7 @@ import { COOKIE_LANGUE, langueDuCookie } from "@/lib/i18n/langues";
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 
-export const maxDuration = 60;
+export const maxDuration = 30;
 
 const SUITE = " Tu peux écrire ton message à la main.";
 const MESSAGES_PANNE = {

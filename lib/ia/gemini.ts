@@ -33,6 +33,9 @@ async function demanderJSON(
   schema: object,
   temperature: number,
   langue: string,
+  // Pour les petits textes de la messagerie : un délai plus court et une réponse plafonnée, pour qu'un modèle qui
+  // s'emballe (texte qui tourne en boucle) ne fasse pas attendre l'étudiant 40 secondes.
+  limites: { delaiMs?: number; jetonsMax?: number } = {},
 ): Promise<ResultatIA> {
   const cle = process.env.GEMINI_API_KEY;
   if (!cle) return { ok: false, raison: "sans_cle" };
@@ -42,12 +45,17 @@ async function demanderJSON(
     const reponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELE}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": cle },
-      signal: AbortSignal.timeout(DELAI_MAX_MS),
+      signal: AbortSignal.timeout(limites.delaiMs ?? DELAI_MAX_MS),
       body: JSON.stringify({
         // Les consignes vont dans systemInstruction ; le contenu de l'étudiant va à part, comme une simple donnée.
         systemInstruction: { parts: [{ text: consignes + consigneLangue(langue) }] },
         contents: [{ role: "user", parts: parties }],
-        generationConfig: { temperature, responseMimeType: "application/json", responseSchema: schema },
+        generationConfig: {
+          temperature,
+          responseMimeType: "application/json",
+          responseSchema: schema,
+          ...(limites.jetonsMax ? { maxOutputTokens: limites.jetonsMax } : {}),
+        },
       }),
     });
     if (!reponse.ok) {
@@ -175,6 +183,7 @@ export function proposerReponsesRapides(titreAnnonce: string, historique: string
     },
     0.8,
     langue,
+    { delaiMs: 15_000, jetonsMax: 300 },
   );
 }
 
@@ -200,7 +209,9 @@ export function retravaillerBrouillon(
       properties: { message: { type: "STRING" } },
       required: ["message"],
     },
-    action === "fun" ? 0.8 : 0.4,
+    action === "fun" ? 0.7 : 0.3,
     langue,
+    // Le message fait au plus 1000 caractères, soit environ 300 jetons : 700 laissent de la marge sans laisser filer.
+    { delaiMs: 20_000, jetonsMax: 700 },
   );
 }
